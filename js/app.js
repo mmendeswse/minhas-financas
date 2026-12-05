@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.620";
+  const VERSAO_APP = "3.6.621";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1823,6 +1823,10 @@
       relatorios: renderRelatorios, metas: renderMetas, configuracoes: renderConfiguracoes
     };
     const fn = mapa[ROTA.secao] || renderDashboard;
+    // a linha do tempo do ano aparece (ou some) ANTES de montar a guia: as telas
+    // que esticam um quadro até o rodapé (Bancos, Configurações) medem o espaço
+    // com ela já no lugar certo; antes ela sumia depois e deixava uma faixa vazia
+    renderLinhaAno(true);
     const cont = document.getElementById("conteudo"), chaveTela = ROTA.secao + "|" + (ROTA.param || "");
     // a animação de entrada só ao abrir a guia: nos redesenhos (cotações,
     // sincronização) os quadros ficam parados no lugar
@@ -1852,7 +1856,6 @@
     }
     atualizarBadgeNotificacoes();
     atualizarTicker();
-    renderLinhaAno(true);
     atualizarSidebarMeta();
     atualizarRodape();
     renderDolar();
