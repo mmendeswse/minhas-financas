@@ -92,18 +92,26 @@
   // O plano gratuito da brapi aceita só 1 ativo por chamada, então
   // consultamos um ticker de cada vez (em sequência, para não estourar
   // o limite de requisições). Um ticker que falhar não derruba os outros.
-  // Pede também o histórico diário dos últimos 3 meses (range=3mo), para o
+  // Pede também o histórico diário do último ano (range=1y, ou 3mo), para o
   // gráfico da ação mostrar a evolução do preço mesmo de um papel recém-cadastrado.
   // Se o plano da brapi não aceitar o histórico, repete a busca sem ele.
+  // Histórico de 1 ano (para o zoom do gráfico chegar a 1 ano); se o plano
+  // da brapi não aceitar, passa para 3 meses — e lembra disso até recarregar.
+  var faixaBrapi = "1y";
   function buscarUm(ticker, token) {
-    return buscarUmComHistorico(ticker, token, true).catch(function (e) {
+    var semHistorico = function (e) {
       if (/não encontrado/.test(e.message)) throw e;
       return buscarUmComHistorico(ticker, token, false);
-    });
+    };
+    if (faixaBrapi === "3mo") return buscarUmComHistorico(ticker, token, "3mo").catch(semHistorico);
+    return buscarUmComHistorico(ticker, token, "1y").catch(function (e) {
+      if (/não encontrado/.test(e.message)) throw e;
+      return buscarUmComHistorico(ticker, token, "3mo").then(function (q) { faixaBrapi = "3mo"; return q; });
+    }).catch(semHistorico);
   }
-  function buscarUmComHistorico(ticker, token, comHistorico) {
+  function buscarUmComHistorico(ticker, token, faixa) {
     var params = [];
-    if (comHistorico) params.push("range=3mo", "interval=1d");
+    if (faixa) params.push("range=" + faixa, "interval=1d");
     if (token) params.push("token=" + encodeURIComponent(token));
     var url = URL_BRAPI + encodeURIComponent(ticker) + (params.length ? "?" + params.join("&") : "");
     var opts = { cache: "no-store", headers: token ? { Authorization: "Bearer " + token } : {} };
