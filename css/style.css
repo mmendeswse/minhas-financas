@@ -3564,8 +3564,8 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 @media (max-width: 760px) { .la-ok { display: none; } }   /* no celular só cabem as abreviações */
 
 /* Botões só com ícone (Buscar e Novo): o texto fica para leitores de tela e para a dica */
-.btn.so-icone { gap: 0; padding-left: 0; padding-right: 0; width: 36px; justify-content: center; flex: none; }
-.card > header:has(.resumo-pills) .btn.so-icone { width: 34px; }
+.btn.so-icone { gap: 0; padding: 0 !important; width: 34px; height: 34px; min-height: 0; align-self: center; justify-content: center; flex: none; }   /* mesmo tamanho em todas as telas (igual ao + de Despesas) */
+.card > header .btn.so-icone { width: 34px; height: 34px; }
 .btn.so-icone .rot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .btn.so-icone svg { width: 16px; height: 16px; margin: 0; }
 
