@@ -143,7 +143,8 @@
   }
   function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
   function alvo(d) { const c = cfg(d); return app.desejados(d, c.itens).map((x) => ({ chave: x.chave, corpo: corpoEvento(x) })); }
-  function hashTudo(d) { const c = cfg(d); return hash(estavel([c.itens, alvo(d)])); }
+  // "v2": muda o resumo uma vez, para a próxima atualização limpar as agendas que sobraram
+  function hashTudo(d) { const c = cfg(d); return hash(estavel(["v2", c.itens, alvo(d)])); }
 
   // ---------------------------------------------------------------------
   // enviar para a agenda
@@ -162,6 +163,19 @@
     })
       .catch((e) => { if (e.status === 404) { c.calendarioId = null; return criar(); } throw e; });
   }
+  // agendas "Finanças" que sobraram de conexões antigas (ex.: desconectou sem
+  // internet, ou dois aparelhos criaram uma cada um): repetiam todos os eventos
+  // no Google Agenda. Apaga as que não são a agenda atual. A permissão do
+  // sistema só alcança as agendas que ele mesmo criou, então as outras da
+  // pessoa nunca são tocadas.
+  function limparAgendasSobrando(token, atual) {
+    const nomes = [NOME_AGENDA, "Muller Mendes Finanças"];
+    return api(token, "GET", "/users/me/calendarList?maxResults=250&fields=items(id,summary,description,accessRole)")
+      .then((j) => Promise.all((j && j.items || [])
+        .filter((x) => x.id !== atual && x.accessRole === "owner" && nomes.includes(x.summary) && /Para mudar, altere no sistema/.test(x.description || ""))
+        .map((x) => api(token, "DELETE", `/calendars/${encodeURIComponent(x.id)}`).catch(() => null))))
+      .catch(() => null);   // sem permissão de listar: segue como antes
+  }
   function listar(token, cal) {
     const tudo = [];
     const pagina = (pt) => api(token, "GET", `/calendars/${encodeURIComponent(cal)}/events?maxResults=2500&showDeleted=false&fields=items(id,extendedProperties),nextPageToken${pt ? "&pageToken=" + encodeURIComponent(pt) : ""}`)
@@ -174,7 +188,7 @@
     st.rodando = true; st.erro = null; avisar();
     const lista = alvo(d);
     const n = { novos: 0, mudados: 0, removidos: 0 };
-    return garantirCalendario(token, d).then((cal) => listar(token, cal).then((atuais) => {
+    return garantirCalendario(token, d).then((cal) => limparAgendasSobrando(token, cal).then(() => cal)).then((cal) => listar(token, cal).then((atuais) => {
       const porChave = {};
       atuais.forEach((e) => { const k = e.extendedProperties && e.extendedProperties.private && e.extendedProperties.private.mm; if (k) { if (porChave[k]) porChave[k + "#dup" + e.id] = e; else porChave[k] = e; } else porChave["?" + e.id] = e; });
       const tarefas = [], quer = {};
