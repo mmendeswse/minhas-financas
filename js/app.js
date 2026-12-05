@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.639";
+  const VERSAO_APP = "3.6.640";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -6861,7 +6861,7 @@
   // subtítulo da linha: a classificação (1ª parte, antes do " · ") vira um selo
   // no estilo do chip da caixinha — "CDB · 113% CDI" → [CDB] 113% CDI
   const subComTipo = (txt) => { const i = String(txt || "").indexOf(" · "); const tipo = i >= 0 ? txt.slice(0, i) : txt, resto = i >= 0 ? txt.slice(i + 3) : "";
-    return tipo ? `<span class="chip-tipo" style="--c:${corTipoInvestimento(tipo)}">${esc(tipo)}</span>${resto ? " " + esc(resto) : ""}` : ""; };
+    return tipo ? `<span class="chip-tipo" style="--c:${corTipoInvestimento(tipo)}">${esc(tipo)}${resto ? '<i class="chip-ponto" aria-hidden="true"></i>' + esc(resto) : ""}</span>` : ""; };
   // uma cor para cada tipo de investimento (o mesmo tipo tem sempre a mesma cor)
   const CORES_TIPO_INV = [
     [/^tesouro selic/i, "#2EE59D"], [/^tesouro prefixado/i, "#7CE38B"], [/^tesouro ipca/i, "#B5E655"], [/^tesouro/i, "#2EE59D"],
