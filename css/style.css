@@ -3629,3 +3629,5 @@ table.tab-investimentos { min-width: 0; }
 }
 /* detalhe da ação: botão Editar com a mesma altura das abas de período (34px) */
 .card > header .btn.btn-icone[data-acao="editar-acao"] { width: 34px; height: 34px; min-height: 0; padding: 0; align-self: center; flex: none; }
+/* detalhe do investimento: selo do tipo com a mesma cor do chip da tabela */
+.selo-tag.selo-tipo { color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
