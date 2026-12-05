@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.669";
+  const VERSAO_APP = "3.6.670";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -9512,7 +9512,7 @@
           </div>`)}</div>
         <div class="cfg-agenda">${card("", "Google Agenda", "Alertas", "", `
           <div class="body pad" id="agendaCorpo">${corpoCartaoAgenda()}</div>`)}</div>
-        <div class="cfg-sync">${card("", "Sincronização", "conta com código · celular, iPad e computador", "", `
+        <div class="cfg-sync">${card("", "Sincronização", "código", "", `
           <div class="body pad" id="syncCorpo">${corpoCartaoSync()}</div>`)}</div>
         <div class="cfg-cotacoes">${card("", "Cotações automáticas", "dólar e ações · AwesomeAPI e brapi", "", `
           <div class="body pad">
