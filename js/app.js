@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.643";
+  const VERSAO_APP = "3.6.644";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -43,7 +43,7 @@
     if (typeof centralizarNomeLogo === "function") requestAnimationFrame(() => centralizarNomeLogo());
     const rod = document.getElementById("rodapeNome"); if (rod) rod.textContent = `${n} v1.0`;
   }
-  const CATS_ENTRADA = ["Salário", "13º salário", "Férias", "Bônus / PLR", "Benefícios (VR/VA)", "Pró-labore", "Freelance", "Venda", "Aluguel recebido",
+  const CATS_ENTRADA = ["Salário", "13º Salário", "Férias", "Bônus / PLR", "Benefícios (VR/VA)", "Pró-labore", "Freelance", "Venda", "Aluguel recebido",
     "Dividendos", "Juros", "Rendimentos", "Reembolso", "Restituição de IR", "Cashback", "Presente", "Outros"];
   const CATS_DESPESA = ["Alimentação", "Supermercado", "Restaurante", "Delivery", "Moradia", "Aluguel", "Condomínio", "Energia", "Água", "Gás",
     "Internet e telefone", "Transporte", "Combustível", "Estacionamento e pedágio", "Saúde", "Farmácia", "Plano de saúde", "Educação", "Lazer", "Viagem",
@@ -58,7 +58,7 @@
     "Salário": "💼", "Freelance": "💻", "Venda": "🏷️", "Dividendos": "📈", "Juros": "🏦", "Cashback": "🔁",
     "Alimentação": "🍽️", "Moradia": "🏠", "Transporte": "🚗", "Saúde": "🩺", "Educação": "📚", "Lazer": "🎬",
     "Compras": "🛍️", "Assinaturas": "📺", "Cartão de crédito": "💳", "Impostos": "🧾", "Investimentos": "📈", "Outros": "📦",
-    "13º salário": "💰", "Férias": "🏖️", "Bônus / PLR": "🎉", "Benefícios (VR/VA)": "🍱", "Pró-labore": "🧑‍💼", "Aluguel recebido": "🏘️",
+    "13º Salário": "💰", "Férias": "🏖️", "Bônus / PLR": "🎉", "Benefícios (VR/VA)": "🍱", "Pró-labore": "🧑‍💼", "Aluguel recebido": "🏘️",
     "Rendimentos": "💹", "Reembolso": "↩️", "Restituição de IR": "🏛️", "Presente": "🎁",
     "Supermercado": "🛒", "Restaurante": "🍴", "Delivery": "🛵", "Aluguel": "🔑", "Condomínio": "🏢", "Energia": "💡", "Água": "💧", "Gás": "🔥",
     "Internet e telefone": "📶", "Combustível": "⛽", "Estacionamento e pedágio": "🅿️", "Farmácia": "💊", "Plano de saúde": "🏥", "Viagem": "✈️",
@@ -200,6 +200,8 @@
     let mudou = false;
     ["entradas", "despesas", "contasPagar"].forEach((col) => (DADOS[col] || []).forEach((x) => {
       if (x.recorrencia === FREQ_4DU_ANTIGA) { x.recorrencia = FREQ_PERS; x.regraRep = { ...REGRA_PADRAO }; mudou = true; }
+      // categoria com S maiúsculo: "13º salário" → "13º Salário"
+      if (col === "entradas" && /^13\s*[º°o]\s*sal[aá]rio$/i.test(String(x.categoria || "").trim()) && x.categoria !== "13º Salário") { x.categoria = "13º Salário"; mudou = true; }
     }));
     if (corrigirNomesBancos(DADOS)) mudou = true;
     if (mudou) A.salvarDados(DADOS, true, true);
@@ -332,7 +334,7 @@
     ].filter((x) => !(d.entradas || []).some((e) => descIgual(e.descricao, x.descricao)));
     novas.forEach((x) => {
       const regraRep = { tipo: "diaUtil", n: x.n, ajuste: "proximo", intervalo: 12 };
-      d.entradas.push({ id: A.novoId(), data: dataDoMesRegra(regraRep, x.mes), descricao: x.descricao, emoji: "💰", categoria: "13º salário",
+      d.entradas.push({ id: A.novoId(), data: dataDoMesRegra(regraRep, x.mes), descricao: x.descricao, emoji: "💰", categoria: "13º Salário",
         bancoId, valor: x.valor, tipo: "Fixa", recorrencia: FREQ_PERS, recorrente: true, regraRep, obs: x.obs, previsto: true });
     });
     return novas.length ? "13º salário cadastrado nas Entradas: 2ª parcela em dezembro e 1ª parcela em abril, todo ano." : "";
