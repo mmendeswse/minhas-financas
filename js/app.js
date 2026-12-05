@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.667";
+  const VERSAO_APP = "3.6.674";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3135,7 +3135,9 @@
     const meses = serie.map((s, i) => {
       const fase = i < mesAt ? "passado" : i === mesAt ? "atual" : "futuro";
       const nome = new Date(ano, i, 1).toLocaleDateString("pt-BR", { month: "long" });
-      const rot = s.rotulo.charAt(0).toUpperCase() + s.rotulo.slice(1);
+      // número do mês na frente do nome: "01 - Janeiro", "12 - Dez"
+      const num = `<span class="la-num">${String(i + 1).padStart(2, "0")}</span><span class="la-sep"> - </span>`;
+      const rot = num + `<span class="la-txt">${s.rotulo.charAt(0).toUpperCase() + s.rotulo.slice(1)}</span>`;
       if (fase === "futuro") {
         return `<div class="la-mes futuro" title="${nome} de ${ano}"><span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></div>`;
       }
@@ -3146,7 +3148,7 @@
       // vermelho faltou; zerado fica na cor neutra); a barra continua azul
       const saldo = fase === "passado" ? ` saldo-${Math.round(sobra * 100) > 0 ? "pos" : Math.round(sobra * 100) < 0 ? "neg" : "zero"}` : "";
       const nomeRot = fase === "passado"
-        ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
+        ? `<span class="la-longo">${num}${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
         : rot;
       return `<button type="button" class="la-mes ${fase}${saldo}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>
         <span class="la-rot">${fase === "passado" ? '<span class="la-ok" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.2 6.3l1.9 1.9 3.7-4"/></svg></span>' : ""}<span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small>` : ""}</span>
@@ -9482,7 +9484,7 @@
     const comSenha = window.Bloqueio && Bloqueio.ativo();
     return `
       <div class="grid g-top cfg-grid">
-        <div class="cfg-backup">${card("", "Backup Dados", A.ehDesktop ? "arquivo do programa · cópia automática" : "dados salvos somente neste navegador", "", `
+        <div class="cfg-backup">${card("", "Backup Dados", A.ehDesktop ? "arquivo do programa · cópia automática" : "dados salvos", "", `
           <div class="body pad">
             ${A.ehDesktop ? `<p class="cfg-texto" id="caminhoBanco">Local do banco: carregando…</p>` : ""}
             <p class="cfg-texto"${opc(4)}>Guarde uma cópia dos seus dados de vez em quando. O arquivo de backup leva bancos, lançamentos, investimentos, ações e metas (sem o token da sincronização).</p>
@@ -9497,7 +9499,7 @@
               <button class="btn primario" data-acao="exportar-backup">Exportar</button>
               <button class="btn primario" data-acao="importar-escolher">Importar</button>`)}
           </div>`)}</div>
-        <div class="cfg-senha">${card("", "Senha Acesso", "protege sistema neste aparelho", "", `
+        <div class="cfg-senha">${card("", "Senha Acesso", "protege sistema", "", `
           <div class="body pad">
             <p class="cfg-texto">${comSenha ? "A senha está <b>ativa</b>: o sistema pede a senha sempre que é aberto neste aparelho." : "Sem senha: qualquer pessoa com acesso a este aparelho consegue abrir o sistema."}</p>
             ${comSenha ? `<div id="areaBiometria" class="cfg-biometria"></div>` : ""}
@@ -9512,9 +9514,9 @@
           </div>`)}</div>
         <div class="cfg-agenda">${card("", "Google Agenda", "Alertas", "", `
           <div class="body pad" id="agendaCorpo">${corpoCartaoAgenda()}</div>`)}</div>
-        <div class="cfg-sync">${card("", "Sincronização", "conta com código · celular, iPad e computador", "", `
+        <div class="cfg-sync">${card("", "Sincronização", "código", "", `
           <div class="body pad" id="syncCorpo">${corpoCartaoSync()}</div>`)}</div>
-        <div class="cfg-cotacoes">${card("", "Cotações automáticas", "dólar e ações · AwesomeAPI e brapi", "", `
+        <div class="cfg-cotacoes">${card("", "Cotações automáticas", "dólar e ações", "", `
           <div class="body pad">
             <label class="chk-linha"><input type="checkbox" id="cfgCotacoesAuto" ${configCotacoes().auto ? "checked" : ""}> Atualizar cotações a cada 5 min</label>
             <div class="campo"><label for="cfgBrapiToken">Token</label>
@@ -9609,11 +9611,15 @@
       [...pad.childNodes].filter((n) => !(n.nodeType === 1 && n.classList.contains("cfg-acoes"))).forEach((n) => area.appendChild(n));
       pad.insertBefore(area, pad.firstChild);
     });
-    // quadro apertado: tira as linhas opcionais, a menos importante (n maior) primeiro
-    const corpos = [...grade.querySelectorAll(".card .cfg-rolar")];
-    const apertado = () => corpos.some((c) => c.scrollHeight > c.clientHeight + 1);
-    const fila = opcionais.sort((a, b) => Number(b.dataset.opc) - Number(a.dataset.opc));
-    for (let i = 0; i < fila.length && apertado(); i++) fila[i].hidden = true;
+    // quadro apertado: tira as linhas opcionais DESSE quadro, a menos importante
+    // (n maior) primeiro — os outros quadros continuam com as suas, usando o
+    // espaço que têm (antes um quadro apertado tirava as linhas de todos e
+    // sobrava espaço vazio nos outros)
+    grade.querySelectorAll(".card .cfg-rolar").forEach((c) => {
+      const apertado = () => c.scrollHeight > c.clientHeight + 1;
+      const fila = [...c.querySelectorAll(".cfg-opc")].sort((a, b) => Number(b.dataset.opc) - Number(a.dataset.opc));
+      for (let i = 0; i < fila.length && apertado(); i++) fila[i].hidden = true;
+    });
     ajustarZonaResumo();
     ajustarQuadrosToque(grade);
   }
@@ -9627,6 +9633,22 @@
     if (!ehToque() || window.innerWidth < 700) return;
     areas.forEach((a) => {
       let escala = 1;
+      // sobrou espaço no quadro: o conteúdo cresce (até 25%) para ocupá-lo
+      // (a Zona Risco já ocupa com o resumo, que estica)
+      const natural = () => [...a.children].reduce((t, c) => t + (c.hidden ? 0 : c.getBoundingClientRect().height), 0) + (parseFloat(getComputedStyle(a).rowGap) || 0) * Math.max(0, a.children.length - 1);
+      if (!a.querySelector(".zona-resumo") && natural() < a.clientHeight - 8) {
+        const estreitos = [...a.querySelectorAll(".chk-linha, input, .sync-estado")];
+        const jaCortados = new Set(estreitos.filter((e) => e.scrollWidth > e.clientWidth + 1));
+        for (let i = 0; i < 6; i++) {
+          const prox = Math.min(1.25, escala * (a.clientHeight - 4) / natural());
+          if (prox <= escala + 0.01) break;
+          escala = prox;
+          [...a.children].forEach((c) => { c.style.zoom = escala.toFixed(3); });
+        }
+        const largo = () => a.scrollWidth > a.clientWidth + 1 || estreitos.some((e) => !jaCortados.has(e) && e.scrollWidth > e.clientWidth + 1);
+        while (escala > 1 && (a.scrollHeight > a.clientHeight + 1 || natural() > a.clientHeight || largo())) { escala = Math.max(1, escala - 0.02); [...a.children].forEach((c) => { c.style.zoom = escala.toFixed(3); }); }
+        return;
+      }
       for (let i = 0; i < 10; i++) {
         const falta = a.scrollHeight - a.clientHeight;
         if (falta <= 0) break;
