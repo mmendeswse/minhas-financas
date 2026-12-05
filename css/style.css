@@ -3576,8 +3576,6 @@ html { -webkit-tap-highlight-color: transparent; }
 /* título em flex (cabeçalho em uma linha): o espaço antes do selo verde some — devolve o respiro */
 .card > header > div:first-child > h2 .selo-tag { margin-left: 8px; }
 
-/* Meus bancos: DEPOSITAR e TRANSFERIR com a mesma altura do + ao lado */
-.card > header .acoes > .btn[data-acao="depositar-banco"], .card > header .acoes > .btn[data-acao="nova-transferencia"] { height: 34px; padding-top: 0; padding-bottom: 0; align-self: center; }
 
 /* metas: sem a bolinha entre os valores (⏰ · 📥), só um respiro */
 .sit-curto .mv + .mv { margin-left: 4px; }
