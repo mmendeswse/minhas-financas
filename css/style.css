@@ -3562,3 +3562,9 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 @media (min-width: 761px) and (max-width: 1000px) { .la-mes.passado .la-rot { gap: 2px; font-size: 10px; letter-spacing: -0.02em; } .la-ok { width: 1em; height: 1em; } }
 @media (min-width: 761px) and (max-width: 860px) { .la-mes.passado { padding-left: 0; padding-right: 0; } .la-mes.passado .la-rot { gap: 1px; letter-spacing: -0.035em; } .la-ok { width: .85em; height: .85em; } }
 @media (max-width: 760px) { .la-ok { display: none; } }   /* no celular só cabem as abreviações */
+
+/* Botões só com ícone (Buscar e Novo): o texto fica para leitores de tela e para a dica */
+.btn.so-icone { gap: 0; padding-left: 0; padding-right: 0; width: 36px; justify-content: center; flex: none; }
+.card > header:has(.resumo-pills) .btn.so-icone { width: 34px; }
+.btn.so-icone .rot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.btn.so-icone svg { width: 16px; height: 16px; margin: 0; }

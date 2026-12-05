@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.627";
+  const VERSAO_APP = "3.6.628";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -4674,7 +4674,7 @@
     return `
       ${faixaDemo(d)}
       <div class="grid g-top">
-        <div class="c12">${card("c12", "Meus bancos", `${bancos.length} ${bancos.length === 1 ? "Conta" : "Contas"}`, `${d.bancos.length ? `<button class="btn" data-acao="depositar-banco" title="Somar um valor a um banco (entra em Entradas)">DEPOSITAR</button>` : ""}${d.bancos.length > 1 ? `<button class="btn" data-acao="nova-transferencia" title="Passar dinheiro de um banco para outro">⇄ TRANSFERIR</button>` : ""}<button class="btn primario" data-acao="nova-banco"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg>NOVO</button>`, listaHtml)}</div>
+        <div class="c12">${card("c12", "Meus bancos", `${bancos.length} ${bancos.length === 1 ? "Conta" : "Contas"}`, `${d.bancos.length ? `<button class="btn" data-acao="depositar-banco" title="Somar um valor a um banco (entra em Entradas)">DEPOSITAR</button>` : ""}${d.bancos.length > 1 ? `<button class="btn" data-acao="nova-transferencia" title="Passar dinheiro de um banco para outro">⇄ TRANSFERIR</button>` : ""}<button class="btn primario so-icone" data-acao="nova-banco" title="Novo" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`, listaHtml)}</div>
       </div>
       <div class="grid">
         <div class="c12">${card("", "Saldo bancos", mesesBancos ? `Movimentação · ${mesesBancos} ${mesesBancos === 1 ? "mês" : "meses"} de ${anoBancos}` : "comparação entre contas",
@@ -6054,7 +6054,7 @@
     }
     return `
       <div class="grid g-top">
-        <div class="c12">${card("c12", `Entradas ${resumoPills([["pago", "Pagas", "+" + brl(totalMes), totalMes], ["prevista", "Previstas", "+" + brl(totalPrevisto), totalPrevisto]], "filtrar-entradas", filtroEntradas)}`, "", `${abasMeses12("mes-entradas", mesEntradas, "anoEntradas", anosDisponiveis(d))}<button class="btn primario" data-acao="nova-entrada" title="Nova entrada"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg>NOVO</button>`, corpo)}</div>
+        <div class="c12">${card("c12", `Entradas ${resumoPills([["pago", "Pagas", "+" + brl(totalMes), totalMes], ["prevista", "Previstas", "+" + brl(totalPrevisto), totalPrevisto]], "filtrar-entradas", filtroEntradas)}`, "", `${abasMeses12("mes-entradas", mesEntradas, "anoEntradas", anosDisponiveis(d))}<button class="btn primario so-icone" data-acao="nova-entrada" title="Nova entrada" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`, corpo)}</div>
       </div>
     `;
   }
@@ -6294,7 +6294,7 @@
     return `
       <div class="grid g-top">
         <div class="c12">${card("c12", `Despesas ${resumoPills([["pago", "Pagas", "+" + brl(totalMes), totalMes], ["prevista", "Previstas", "−" + brl(emAberto), emAberto], ["atrasado", "Atrasadas", "−" + brl(atrasadas), atrasadas]], "filtrar-despesas", filtroDespesas)}`, "",
-          `${abasMeses12("mes-despesas", mesDespesas, "anoDespesas", anosDisponiveis(d))}<button class="btn primario" data-acao="nova-despesa" title="Nova despesa"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg>NOVO</button>`,
+          `${abasMeses12("mes-despesas", mesDespesas, "anoDespesas", anosDisponiveis(d))}<button class="btn primario so-icone" data-acao="nova-despesa" title="Nova despesa" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`,
           corpo)}</div>
       </div>
     `;
@@ -6476,7 +6476,7 @@
     }
     return `
       <div class="grid g-top">
-        <div class="c12">${card("c12", "Cartões de crédito", `${plural(cartoes.length, "cartão", "cartões")}`, `<button class="btn primario" data-acao="novo-cartao"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg>Novo cartão</button>`, corpo)}</div>
+        <div class="c12">${card("c12", "Cartões de crédito", `${plural(cartoes.length, "cartão", "cartões")}`, `<button class="btn primario so-icone" data-acao="novo-cartao" title="Novo cartão" aria-label="Novo cartão"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">Novo cartão</span></button>`, corpo)}</div>
       </div>
     `;
   }
@@ -6928,8 +6928,8 @@
         <div class="c12">${card("", "Investimentos", "renda fixa, tesouro, fundos e cripto",
           `<div class="pilulas-cripto"><div class="dolar-pill cripto-pill" id="criptoBTC" style="display:none"></div>
            <div class="dolar-pill cripto-pill" id="criptoETH" style="display:none"></div></div>
-           <button class="btn" data-acao="buscar-investimentos" title="Atualizar os investimentos pelos índices do Banco Central (CDI, Selic, IPCA)">↻ Buscar</button>
-           <button class="btn primario" data-acao="novo-investimento"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg>NOVO</button>`,
+           <button class="btn so-icone" data-acao="buscar-investimentos" title="Atualizar os investimentos pelos índices do Banco Central (CDI, Selic, IPCA)" aria-label="Buscar">↻ <span class="rot">Buscar</span></button>
+           <button class="btn primario so-icone" data-acao="novo-investimento" title="Novo" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`,
           corpo,
           `<span class="dim">Total líquido</span><b class="creme" style="font-size:14px;font-weight:800">${brlSinal(t.liquido)}</b>`)}</div>
       </div>
@@ -7421,7 +7421,7 @@
       <div class="grid g-top">
         <div class="c12">${card("", `USD/BRL <span class="selo-tag selo-acao">moeda</span>`,
           "dólar comercial · AwesomeAPI",
-          `${botoesIndicadores()}${abasPeriodo()}<button class="btn" data-acao="buscar-cotacoes">↻ Buscar</button>`,
+          `${botoesIndicadores()}${abasPeriodo()}<button class="btn so-icone" data-acao="buscar-cotacoes" title="Buscar cotações agora" aria-label="Buscar">↻ <span class="rot">Buscar</span></button>`,
           filtrada.length >= 2
             ? `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-dolar"></canvas></div>`
             : `<div class="empty">${buscandoSerieDolar ? "Carregando o histórico do dólar…" : "Não foi possível carregar o histórico agora. Verifique a internet e toque em ↻ Buscar."}</div>`)}</div>
@@ -7479,7 +7479,7 @@
       <div class="grid g-top">
         <div class="c12">${card("", `${m}/BRL <span class="selo-tag selo-acao">cripto</span>`,
           `${CRIPTOS[m].toLowerCase()} · AwesomeAPI`,
-          `${botoesIndicadores()}${abasPeriodo()}<button class="btn" data-acao="buscar-cotacoes">↻ Buscar</button>${btnQtd}`,
+          `${botoesIndicadores()}${abasPeriodo()}<button class="btn so-icone" data-acao="buscar-cotacoes" title="Buscar cotações agora" aria-label="Buscar">↻ <span class="rot">Buscar</span></button>${btnQtd}`,
           filtrada.length >= 2
             ? `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-cripto"></canvas></div>`
             : `<div class="empty">${promessasSerieCripto[m] ? `Carregando o histórico do ${CRIPTOS[m]}…` : "Não foi possível carregar o histórico agora. Verifique a internet e toque em ↻ Buscar."}</div>`,
@@ -8824,8 +8824,8 @@
       <div class="grid g-top">
         <div class="c12">${card("", "Painel ativos", (configCotacoes().auto ? '<span class="selo-tag selo-acao">cotação automática · brapi.dev</span>' : '<span class="selo-tag selo-cat">preço atualizado manualmente</span>'),
           `<div class="pilulas-cotacao"><div class="dolar-pill" id="dolarTopbar" title="Dólar comercial (AwesomeAPI)" style="display:none"></div></div>
-           <button class="btn" data-acao="buscar-cotacoes" title="Buscar cotações na internet agora">↻ Buscar</button>
-           <button class="btn primario" data-acao="novo-ativo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg>NOVO</button>`,
+           <button class="btn so-icone" data-acao="buscar-cotacoes" title="Buscar cotações na internet agora" aria-label="Buscar">↻ <span class="rot">Buscar</span></button>
+           <button class="btn primario so-icone" data-acao="novo-ativo" title="Novo" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`,
           corpo,
           `<span class="dim">Total Carteira</span><b class="creme" style="font-size:14px;font-weight:800">${brlSinal(I.totalCarteiraAcoes(d))}</b>`, "painelAtivos")}</div>
       </div>
