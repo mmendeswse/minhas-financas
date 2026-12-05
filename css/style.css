@@ -3487,15 +3487,15 @@ a, a:hover, a:focus, button, button:hover, button:focus, .link-acao, .av-link, .
    meses que passaram cheios, o atual enchendo dia a dia, os próximos apagados
    ======================================================================= */
 /* quadro separado da faixa de cotações, com o visual e as margens dos quadros de baixo */
-.linha-ano { flex: none; box-sizing: border-box; width: calc(100% - 52px); max-width: calc(1700px - 52px); margin: 20px auto 0; background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(10px, 0.8vw, 14px) clamp(14px, 1.2vw, 20px) clamp(10px, 0.8vw, 14px); }
+.linha-ano { flex: none; box-sizing: border-box; width: calc(100% - 52px); max-width: calc(1700px - 52px); margin: 20px auto 0; background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(5px, 0.4vw, 8px) clamp(12px, 1vw, 18px); }
 .la-meses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
-.la-mes { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 4px 3px; border: 0; border-radius: var(--raio-sm); background: none; color: var(--dim); font: inherit; text-align: center; }
+.la-mes { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 3px 3px; line-height: 1.2; border: 0; border-radius: var(--raio-sm); background: none; color: var(--dim); font: inherit; text-align: center; }
 button.la-mes { cursor: pointer; }
 button.la-mes:hover { background: var(--painel-2); }
 button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px; }
 .la-rot { display: flex; justify-content: center; align-items: baseline; gap: 4px; font-size: clamp(11px, 0.8vw, 13px); font-weight: 600; overflow: hidden; }
 .la-rot small { font-size: .82em; font-weight: 600; color: var(--dim); font-variant-numeric: tabular-nums; }
-.la-barra { position: relative; display: block; height: 6px; border-radius: 6px; background: var(--linha-2); }
+.la-barra { position: relative; display: block; height: 5px; border-radius: 6px; background: var(--linha-2); }
 .la-barra i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; }
 .la-val { font-size: clamp(10.5px, 0.74vw, 12.5px); font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* meses que já passaram */
@@ -3506,8 +3506,6 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .la-mes.saldo-neg .la-val { color: rgba(255,92,106,.85); }
 /* iPad em pé: valor com "R$" um pouco menor, para caber na coluna do mês */
 @media (min-width: 761px) and (max-width: 1000px) { .la-meses { gap: 2px; } .la-mes { padding-left: 1px; padding-right: 1px; } .la-val { font-size: 9.5px; letter-spacing: -0.03em; } }
-/* saldo zerado: valor em amarelo */
-.la-val.zero { color: rgba(255,210,63,.9); }
 .la-mes.passado:hover .la-barra i { filter: brightness(1.3); }
 /* nome completo do mês finalizado; abreviado onde não cabe */
 .la-curto { display: none; }
@@ -3526,6 +3524,8 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .la-mes.futuro .la-barra { background: transparent; border: 1px dashed var(--linha-2); }
 @media (prefers-reduced-motion: reduce) { .la-mes.atual .la-barra i::after { animation: none; } }
 /* mês atual: nome abreviado e dia/mês ("Dez 05/12") em qualquer tela a partir de 761px */
+/* espaço entre a linha do tempo e o primeiro quadro igual ao dos quadros (16px) */
+#conteudo.com-linha-ano { padding-top: 16px; }
 /* mesmas margens do conteúdo em telas até 980px */
 @media (max-width: 980px) { .linha-ano { width: calc(100% - 28px); margin-top: 16px; } }
 /* tablet estreito / celular: só o essencial (sem a sobra embaixo de cada mês) */

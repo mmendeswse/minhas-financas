@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.617";
+  const VERSAO_APP = "3.6.618";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3084,6 +3084,9 @@
     // só aparece na guia Dashboard
     const naGuia = ROTA.secao === "dashboard";
     el.style.display = naGuia ? "" : "none";
+    // com a linha do tempo, o conteúdo começa a 16px dela: o mesmo espaço entre os quadros
+    const cont = document.getElementById("conteudo");
+    if (cont) cont.classList.toggle("com-linha-ano", naGuia);
     if (!naGuia) { diaLinhaAno = ""; return; }
     const agora = new Date(), hoje = isoLocal(agora);
     if (!forcar && hoje === diaLinhaAno) return;
@@ -3107,7 +3110,7 @@
       const pct = fase === "atual" ? (dia / diasMes) * 100 : 100;
       const dica = `${nome} de ${ano}${fase === "atual" ? ` · dia ${dia} de ${diasMes}` : ""}\nReceitas: ${brl(s.entradas)}\nDespesas: ${brl(s.despesas)}\nSobra: ${brlSinal(sobra)}`;
       // mês finalizado: nome completo e o valor na cor do saldo (verde sobrou,
-      // vermelho faltou, amarelo zerado); a barra continua azul
+      // vermelho faltou; zerado fica na cor neutra); a barra continua azul
       const saldo = fase === "passado" ? ` saldo-${Math.round(sobra * 100) > 0 ? "pos" : Math.round(sobra * 100) < 0 ? "neg" : "zero"}` : "";
       const nomeRot = fase === "passado"
         ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
@@ -3115,7 +3118,7 @@
       return `<button type="button" class="la-mes ${fase}${saldo}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>
         <span class="la-rot"><span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small>` : ""}</span>
         <span class="la-barra"><i style="width:${pct.toFixed(1)}%"></i></span>
-        <span class="la-val ${corSinal(sobra) || "zero"}">${sobra ? curto(sobra) : "R$ 0"}</span>
+        <span class="la-val ${corSinal(sobra)}">${sobra ? curto(sobra) : "R$ 0"}</span>
       </button>`;
     }).join("");
     el.innerHTML = `<div class="la-meses">${meses}</div>`;
