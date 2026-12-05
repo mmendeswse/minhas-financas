@@ -3645,3 +3645,5 @@ html.mercado-fechado .selo-tag.selo-mercado { background: rgba(255, 77, 109, .14
   .zona-resumo .zona-contagem { flex: 1 1 auto; grid-auto-rows: 1fr; }
   .zona-resumo .zona-contagem div { justify-content: center; }
 }
+/* mês atual: a data com o ano (05/12/2026); em telas estreitas, sem o ano */
+@media (max-width: 1100px) { .la-ano { display: none; } }
