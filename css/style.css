@@ -3509,7 +3509,10 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .la-mes.passado:hover .la-barra i { filter: brightness(1.5); }
 /* nome completo do mês finalizado; abreviado onde não cabe */
 .la-curto { display: none; }
-@media (max-width: 1240px) { .la-longo { display: none; } .la-curto { display: inline; } }
+/* só no celular (até 760px) o nome fica abreviado; no iPad vai completo,
+   com a letra um pouco menor nas telas mais estreitas */
+@media (max-width: 760px) { .la-longo { display: none; } .la-curto { display: inline; } }
+@media (min-width: 761px) and (max-width: 1100px) { .la-mes.passado { padding-left: 1px; padding-right: 1px; } .la-mes.passado .la-rot { font-size: 10.5px; letter-spacing: -0.01em; } }
 /* mês atual: em destaque, com o ponto de "hoje" na ponta da barra */
 .la-mes.atual { background: rgba(0,229,255,.08); box-shadow: inset 0 0 0 1px rgba(0,229,255,.35); }
 .la-mes.atual .la-rot { color: var(--cy); font-weight: 800; }
