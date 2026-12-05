@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.647";
+  const VERSAO_APP = "3.6.651";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -6894,7 +6894,7 @@
   // uma cor para cada tipo de investimento (o mesmo tipo tem sempre a mesma cor)
   const CORES_TIPO_INV = [
     [/^tesouro selic/i, "#2EE59D"], [/^tesouro prefixado/i, "#7CE38B"], [/^tesouro ipca/i, "#B5E655"], [/^tesouro/i, "#2EE59D"],
-    [/^cdb/i, "#38B6FF"], [/^rdb/i, "#818CF8"], [/^lci/i, "#FFB020"], [/^lca/i, "#FFD54F"], [/^lc$/i, "#4DD0E1"],
+    [/^cdb/i, "#38B6FF"], [/^rdb/i, "#FF6B6B"], [/^lci/i, "#FFB020"], [/^lca/i, "#FFD54F"], [/^lc$/i, "#4DD0E1"],
     [/^cri/i, "#FF8A65"], [/^cra/i, "#F06292"], [/^deb[eê]nture/i, "#FF7043"],
     [/^poupan/i, "#FFCA28"], [/^fundo di/i, "#64B5F6"], [/^fundo multi/i, "#F48FB1"], [/^fundo imob|^fii/i, "#4DB6AC"], [/^fundo/i, "#7986CB"],
     [/^cripto/i, "#FF9800"], [/^renda fixa/i, "#38B6FF"]
@@ -8831,7 +8831,7 @@
           ? `<input class="campo-preco moeda" data-id="${a.id}" type="text" inputmode="decimal" value="${valorCampoMoeda(a.precoAtual)}" onclick="event.stopPropagation()">`
           : `<span class="${forte}">${brl(a.precoAtual)}</span>`;
         return `<tr data-acao="ir" data-secao="detalhe-acao" data-id="${a.id}">
-          <td class="papel">${logoAcao(a.ticker)}${esc(a.ticker)}${nomeEmpresaAcao(a) ? `<span class="papel-empresa">${esc(nomeEmpresaAcao(a))}</span>` : ""}<small>${esc([a.categoria, a.banco].filter(Boolean).join(" · "))}</small></td>
+          <td class="papel">${logoAcao(a.ticker)}${esc(a.ticker)}${nomeEmpresaAcao(a) ? `<span class="papel-empresa">${esc(nomeEmpresaAcao(a))}</span>` : ""}</td>
           <td class="r">${brl(a.valorInvestido)}</td>
           <td class="r">${ultima}</td>
           <td class="r"><span class="${v.valor >= 0 ? "cel-up" : "cel-down"}">${v.valor >= 0 ? "+" : "−"}${brl(Math.abs(v.valor))}</span></td>
