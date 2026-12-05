@@ -3634,3 +3634,11 @@ table.tab-investimentos { min-width: 0; }
 .selo-tag.selo-tipo { color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 /* AÇÃO e "cotação automática": verdes com o mercado aberto, vermelhos com ele fechado */
 html.mercado-fechado .selo-tag.selo-mercado { background: rgba(255, 77, 109, .14); color: var(--down); }
+/* iPad e Android: o resumo da Zona Risco cresce e ocupa o espaço vazio do
+   quadro (as caixas com as contagens ficam mais altas, em vez de sobrar um
+   vão entre o resumo e o botão Apagar) */
+@media (hover: none) and (pointer: coarse) and (min-width: 700px) {
+  .cfg-grid .cfg-rolar > .zona-resumo { flex: 1 0 auto; }
+  .zona-resumo .zona-contagem { flex: 1 1 auto; grid-auto-rows: 1fr; }
+  .zona-resumo .zona-contagem div { justify-content: center; }
+}
