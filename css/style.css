@@ -3487,7 +3487,7 @@ a, a:hover, a:focus, button, button:hover, button:focus, .link-acao, .av-link, .
    meses que passaram cheios, o atual enchendo dia a dia, os próximos apagados
    ======================================================================= */
 /* quadro separado da faixa de cotações, com o visual e as margens dos quadros de baixo */
-.linha-ano { flex: none; box-sizing: border-box; width: calc(100% - 52px); max-width: calc(1700px - 52px); margin: 20px auto 0; background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(5px, 0.4vw, 8px) clamp(12px, 1vw, 18px); }
+.linha-ano { flex: none; box-sizing: border-box; width: calc(100% - 52px); max-width: calc(1700px - 52px); margin: 16px auto 0; background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(5px, 0.4vw, 8px) clamp(12px, 1vw, 18px); }
 .la-meses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
 .la-mes { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 3px 3px; line-height: 1.2; border: 0; border-radius: var(--raio-sm); background: none; color: var(--dim); font: inherit; text-align: center; }
 button.la-mes { cursor: pointer; }
@@ -3505,7 +3505,9 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .la-mes.saldo-pos .la-val { color: rgba(46,229,157,.8); }
 .la-mes.saldo-neg .la-val { color: rgba(255,92,106,.85); }
 /* iPad em pé: valor com "R$" um pouco menor, para caber na coluna do mês */
-@media (min-width: 761px) and (max-width: 1000px) { .la-meses { gap: 2px; } .la-mes { padding-left: 1px; padding-right: 1px; } .la-val { font-size: 9.5px; letter-spacing: -0.03em; } }
+@media (min-width: 761px) and (max-width: 1000px) { .la-meses { gap: 2px; } .la-mes { padding-left: 1px; padding-right: 1px; } .la-val { font-size: 9.5px; letter-spacing: -0.03em; } .la-rs { display: none; } }
+/* valor exato com centavos: letra um pouco menor nas telas médias para caber */
+@media (min-width: 1001px) and (max-width: 1240px) { .la-meses { gap: 3px; } .la-mes { padding-left: 1px; padding-right: 1px; } .la-val { font-size: 10px; letter-spacing: -0.03em; } }
 .la-mes.passado:hover .la-barra i { filter: brightness(1.3); }
 /* nome completo do mês finalizado; abreviado onde não cabe */
 .la-curto { display: none; }
