@@ -3645,3 +3645,11 @@ html.mercado-fechado .selo-tag.selo-mercado { background: rgba(255, 77, 109, .14
   .zona-resumo .zona-contagem { flex: 1 1 auto; grid-auto-rows: 1fr; }
   .zona-resumo .zona-contagem div { justify-content: center; }
 }
+/* linha do ano com o número do mês ("01 - Janeiro"): sem quebrar a linha;
+   em telas mais estreitas, a forma curta ("01 - Jan") */
+.la-nome { white-space: nowrap; }
+@media (max-width: 1300px) { .la-longo { display: none; } .la-curto { display: inline; } }
+/* tablet em pé: sem a data pequena do mês atual (05/12), para caber "12 - Dez" */
+@media (max-width: 900px) { .la-mes.atual .la-rot small { display: none; } }
+/* celular: só o número do mês (01 … 12) */
+@media (max-width: 760px) { .la-sep, .la-txt { display: none; } }
