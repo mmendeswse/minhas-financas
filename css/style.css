@@ -3505,7 +3505,9 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .la-mes.saldo-pos .la-val { color: rgba(46,229,157,.8); }
 .la-mes.saldo-neg .la-val { color: rgba(255,92,106,.85); }
 /* iPad em pé: valor com "R$" um pouco menor, para caber na coluna do mês */
-@media (min-width: 761px) and (max-width: 1000px) { .la-meses { gap: 2px; } .la-mes { padding-left: 1px; padding-right: 1px; } .la-val { font-size: 9.5px; letter-spacing: -0.03em; } }
+@media (min-width: 761px) and (max-width: 1000px) { .la-meses { gap: 2px; } .la-mes { padding-left: 1px; padding-right: 1px; } .la-val { font-size: 9.5px; letter-spacing: -0.03em; } .la-rs { display: none; } }
+/* valor exato com centavos: letra um pouco menor nas telas médias para caber */
+@media (min-width: 1001px) and (max-width: 1240px) { .la-meses { gap: 3px; } .la-mes { padding-left: 1px; padding-right: 1px; } .la-val { font-size: 10px; letter-spacing: -0.03em; } }
 .la-mes.passado:hover .la-barra i { filter: brightness(1.3); }
 /* nome completo do mês finalizado; abreviado onde não cabe */
 .la-curto { display: none; }
