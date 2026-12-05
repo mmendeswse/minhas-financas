@@ -3555,3 +3555,10 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .card > header > div:first-child > h2 + .sub { margin-top: 0; min-width: 0; white-space: nowrap; }
 .card > header > div:first-child > h2:has(+ .sub)::after { content: ""; flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--dim); margin-left: 9px; align-self: center; }   /* separador cinza das listas de Ações, centralizado na altura do texto */
 /* se o subtítulo não couber e descer, a bolinha fica no fim do título */
+
+/* Linha do tempo: ícone redondo com check antes do nome dos meses concluídos */
+.la-ok { flex: none; align-self: center; display: inline-grid; place-items: center; width: 1.05em; height: 1.05em; border-radius: 50%; background: rgba(0,229,255,.16); border: 1px solid rgba(0,229,255,.55); }
+.la-ok svg { width: 78%; height: 78%; fill: none; stroke: var(--cy); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 761px) and (max-width: 1000px) { .la-mes.passado .la-rot { gap: 2px; font-size: 10px; letter-spacing: -0.02em; } .la-ok { width: 1em; height: 1em; } }
+@media (min-width: 761px) and (max-width: 860px) { .la-mes.passado { padding-left: 0; padding-right: 0; } .la-mes.passado .la-rot { gap: 1px; letter-spacing: -0.035em; } .la-ok { width: .85em; height: .85em; } }
+@media (max-width: 760px) { .la-ok { display: none; } }   /* no celular só cabem as abreviações */

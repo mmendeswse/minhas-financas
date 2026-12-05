@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.626";
+  const VERSAO_APP = "3.6.627";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3115,7 +3115,7 @@
         ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
         : rot;
       return `<button type="button" class="la-mes ${fase}${saldo}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>
-        <span class="la-rot"><span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small>` : ""}</span>
+        <span class="la-rot">${fase === "passado" ? '<span class="la-ok" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.2 6.3l1.9 1.9 3.7-4"/></svg></span>' : ""}<span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small>` : ""}</span>
         <span class="la-barra"><i style="width:${pct.toFixed(1)}%"></i></span>
         <span class="la-val ${corSinal(sobra)}">${brlSinal(sobra).replace(/R\$\s?/, () => '<span class="la-rs">R$\u00a0</span>')}</span>
       </button>`;
