@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.625";
+  const VERSAO_APP = "3.6.626";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -4442,7 +4442,7 @@
             </div>
             <div class="legenda">${legendaComp}</div>
           </div>`)}</div>
-        <div class="c4 dash-metas">${card("", "Metas", resumoMetas(d), `<div class="filtro-mes">` + abasMeses("periodo-metas", periodoMetas, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }]) + `</div>`, metasMini(d))}</div>
+        <div class="c4 dash-metas">${card("", "Metas", resumoMetas(d), "", metasMini(d))}</div>
       </div>
 
       <!-- Receitas x despesas na largura toda -->
