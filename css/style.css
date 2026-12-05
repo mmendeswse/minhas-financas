@@ -3551,5 +3551,5 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .card > header > div:first-child:has(> h2 + .sub) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
 .card > header > div:first-child > h2 { flex: none; white-space: nowrap; }
 .card > header > div:first-child > h2 + .sub { margin-top: 0; min-width: 0; white-space: nowrap; }
-.card > header > div:first-child > h2:has(+ .sub)::after { content: ""; display: inline-block; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--cy); opacity: .85; margin-left: 8px; vertical-align: .2em; align-self: center; }
+.card > header > div:first-child > h2:has(+ .sub)::after { content: "·"; flex: none; margin-left: 8px; color: var(--dim); font-weight: 400; font-size: 12px; letter-spacing: 0; }   /* mesmo separador "·" das listas de Ações */
 /* se o subtítulo não couber e descer, a bolinha fica no fim do título */
