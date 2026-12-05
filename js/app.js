@@ -3106,8 +3106,8 @@
       const sobra = s.entradas - s.despesas;
       const pct = fase === "atual" ? (dia / diasMes) * 100 : 100;
       const dica = `${nome} de ${ano}${fase === "atual" ? ` · dia ${dia} de ${diasMes}` : ""}\nReceitas: ${brl(s.entradas)}\nDespesas: ${brl(s.despesas)}\nSobra: ${brlSinal(sobra)}`;
-      // mês finalizado: nome completo e a barra na cor do saldo (verde sobrou,
-      // vermelho faltou, amarelo zerado), mais escura que a do mês em andamento
+      // mês finalizado: nome completo e o valor na cor do saldo (verde sobrou,
+      // vermelho faltou, amarelo zerado); a barra continua azul
       const saldo = fase === "passado" ? ` saldo-${Math.round(sobra * 100) > 0 ? "pos" : Math.round(sobra * 100) < 0 ? "neg" : "zero"}` : "";
       const nomeRot = fase === "passado"
         ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
