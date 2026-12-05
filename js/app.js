@@ -3809,7 +3809,7 @@
       ${extratoBancoHtml(d, b)}
       <div class="modal-acoes acoes-iguais">
         <button class="btn" id="btnSaldoReal" title="Alterar o saldo do banco">Alterar</button>
-        <button class="btn btn-com-icone so-icone" id="btnEditarBanco" title="Editar os dados do banco" aria-label="Editar">${ICONE_EDITAR}<span class="rot">Editar</span></button>
+        <button class="btn btn-com-icone" id="btnEditarBanco" title="Editar os dados do banco">${ICONE_EDITAR}Editar</button>
         <button class="btn" id="btnFecharPainel">Fechar</button>
       </div>`);
     document.getElementById("modal").classList.add("modal-extrato");
@@ -4034,7 +4034,7 @@
       "metas", { rotulo: "Depositar", acao: () => abrirModalDeposito(m.id) });
     // Editar ao lado de Depositar, no mesmo padrão do quadro do banco
     const fechar = document.getElementById("btnFecharPainel");
-    fechar.insertAdjacentHTML("beforebegin", `<button class="btn btn-com-icone so-icone" id="btnEditarMeta" title="Editar a meta" aria-label="Editar">${ICONE_EDITAR}<span class="rot">Editar</span></button>`);
+    fechar.insertAdjacentHTML("beforebegin", `<button class="btn btn-com-icone" id="btnEditarMeta" title="Editar a meta">${ICONE_EDITAR}Editar</button>`);
     document.getElementById("btnEditarMeta").onclick = () => { fecharModal(); abrirModalMeta(m.id); };
   }
 
