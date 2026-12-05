@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.655";
+  const VERSAO_APP = "3.6.656";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3180,15 +3180,18 @@
   // classe do selo de categoria sem acento: "Ação" → selo-acao (a mesma do
   // selo MOEDA), "FII" → selo-fii, "ETF" → selo-etf
   function classeSelo(categoria) {
-    return "selo-" + String(categoria || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const c = "selo-" + String(categoria || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return c === "selo-acao" ? c + " selo-mercado" : c;
   }
 
   // bolinha da barra de data e hora: verde e pulsando com o mercado aberto
   // (dias úteis, 9h às 18h de Brasília), vermelha com o mercado fechado
   function renderStatusMercado(agora) {
     const dot = document.querySelector("#statusVivo .dot-vivo"), caixa = document.getElementById("statusVivo");
-    if (!dot) return;
     const aberto = mercadoDolarAberto(agora);
+    // selos que seguem o mercado (AÇÃO, cotação automática): verdes aberto, vermelhos fechado
+    document.documentElement.classList.toggle("mercado-fechado", !aberto);
+    if (!dot) return;
     dot.classList.toggle("fechado", !aberto);
     if (caixa) caixa.title = aberto ? "Mercado Aberto (dias úteis, das 09 às 18 horas)" : "Mercado Fechado (Abertura nos dias úteis às 09 horas)";
   }
@@ -8871,7 +8874,7 @@
 
     return `
       <div class="grid g-top">
-        <div class="c12">${card("", "Painel ativos", (configCotacoes().auto ? '<span class="selo-tag selo-acao">cotação automática · brapi.dev</span>' : '<span class="selo-tag selo-cat">preço atualizado manualmente</span>'),
+        <div class="c12">${card("", "Painel ativos", (configCotacoes().auto ? '<span class="selo-tag selo-acao selo-mercado">cotação automática · brapi.dev</span>' : '<span class="selo-tag selo-cat">preço atualizado manualmente</span>'),
           `<div class="pilulas-cotacao"><div class="dolar-pill" id="dolarTopbar" title="Dólar comercial (AwesomeAPI)" style="display:none"></div></div>
            <button class="btn so-icone" data-acao="buscar-cotacoes" title="Buscar cotações na internet agora" aria-label="Buscar">↻ <span class="rot">Buscar</span></button>
            <button class="btn primario so-icone" data-acao="novo-ativo" title="Novo" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`,
