@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.658";
+  const VERSAO_APP = "3.6.659";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -7158,7 +7158,7 @@
       <div class="grid g-top">
         <div class="c12">${card("", `<span title="${esc(inv.nome)}">${esc(nomeCurtoInvestimento(inv.nome))}</span> <span class="selo-tag selo-tipo" style="--c:${corTipoInvestimento(inv.tipoAtivo || inv.categoria)}">${esc(inv.tipoAtivo || inv.categoria)}</span>`,
           `${esc(inv.emissor || "emissor não informado")}${inv.indexador ? " · " + esc(inv.indexador) + (inv.taxaContratada ? " " + f2(inv.taxaContratada) + "%" : "") : ""}`,
-          `${abasPeriodo()}<button class="btn so-icone" data-acao="editar-investimento" data-id="${inv.id}" title="Editar o investimento" aria-label="Editar"><span class="rot">Editar</span></button>`,
+          `${abasPeriodo(true)}<button class="btn primario btn-icone" data-acao="editar-investimento" data-id="${inv.id}" title="Editar investimento" aria-label="Editar investimento"><span class="rot-oculto">Editar</span></button>`,
           hist.length >= 2
             ? `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-valor-investimento"></canvas></div>`
             : `<div class="empty">Ainda não há histórico suficiente para o gráfico.<br>Cada importação do extrato (ou edição do valor atual) acrescenta um ponto na linha.</div>`)}</div>
