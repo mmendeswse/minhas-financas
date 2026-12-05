@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.668";
+  const VERSAO_APP = "3.6.669";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -9497,7 +9497,7 @@
               <button class="btn primario" data-acao="exportar-backup">Exportar</button>
               <button class="btn primario" data-acao="importar-escolher">Importar</button>`)}
           </div>`)}</div>
-        <div class="cfg-senha">${card("", "Senha Acesso", "protege sistema neste aparelho", "", `
+        <div class="cfg-senha">${card("", "Senha Acesso", "protege sistema", "", `
           <div class="body pad">
             <p class="cfg-texto">${comSenha ? "A senha está <b>ativa</b>: o sistema pede a senha sempre que é aberto neste aparelho." : "Sem senha: qualquer pessoa com acesso a este aparelho consegue abrir o sistema."}</p>
             ${comSenha ? `<div id="areaBiometria" class="cfg-biometria"></div>` : ""}
