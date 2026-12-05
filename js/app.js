@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.659";
+  const VERSAO_APP = "3.6.660";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -9179,9 +9179,9 @@
     if (indAcao.mm21) sob.push({ valores: IND.mms(fech, 21), cor: COR_IND.mm21, rotulo: "MMA 21" });
     return sob;
   }
-  // semLongos: sem "6 meses" e "1 ano" (detalhe das ações)
+  // semLongos: sem "6 meses" (detalhe das ações e dos investimentos)
   function abasPeriodo(semLongos) {
-    return `<div class="abas abas-periodo">${PERIODOS_GRAFICO.filter((op) => !semLongos || !["180d", "365d"].includes(op.chave)).map((op) =>
+    return `<div class="abas abas-periodo">${PERIODOS_GRAFICO.filter((op) => !semLongos || op.chave !== "180d").map((op) =>
       `<button class="${periodoGrafico === op.chave ? "ativo" : ""}" data-acao="periodo-grafico" data-periodo="${op.chave}">${op.rotulo}</button>`).join("")}</div>`;
   }
 
