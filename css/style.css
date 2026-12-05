@@ -3538,3 +3538,11 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
   .la-rot { font-size: 10.5px; }
   .la-barra { height: 5px; }
 }
+
+/* =======================================================================
+   CABEÇALHO DOS QUADROS MAIS COMPACTO (título + subtítulo + TOTAL)
+   ======================================================================= */
+.card > header { padding: 9px 16px 7px; align-items: center; gap: 6px 12px; margin-bottom: 4px; }
+.card header .sub { margin-top: 1px; line-height: 1.25; }
+.card h2 { line-height: 1.25; }
+.card header .pill-periodo { padding: 3px 9px; border-radius: 7px; }
