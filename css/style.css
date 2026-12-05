@@ -3572,3 +3572,6 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 /* iPad/celular: sem o realce cinza do toque em nenhum lugar (ele podia ficar
    preso escurecendo o menu de cima depois de salvar uma janela) */
 html { -webkit-tap-highlight-color: transparent; }
+
+/* título em flex (cabeçalho em uma linha): o espaço antes do selo verde some — devolve o respiro */
+.card > header > div:first-child > h2 .selo-tag { margin-left: 8px; }

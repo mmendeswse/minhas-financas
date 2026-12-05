@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.629";
+  const VERSAO_APP = "3.6.630";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -7473,7 +7473,9 @@
     const filtrada = filtrarPeriodo(serie.map((p) => ({ data: p.data, preco: p.preco })), periodoGrafico);
     const c = cripto && cripto[m];
     const q = qtdCripto(m);
-    const btnQtd = `<button class="btn primario" data-cripto-qtd="${m}">${q ? "✎ Editar" : `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg>Adicionar`}</button>`;
+    const btnQtd = q
+      ? `<button class="btn primario so-icone" data-cripto-qtd="${m}" title="Editar quantos ${m} você tem" aria-label="Editar">✎ <span class="rot">Editar</span></button>`
+      : `<button class="btn primario so-icone" data-cripto-qtd="${m}" title="Adicionar quantos ${m} você tem" aria-label="Adicionar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">Adicionar</span></button>`;
     const v = c ? c.variacaoPct || 0 : 0;
     const rodape = `<span class="cripto-rodape"><span class="dim">Cotação</span><b class="creme">${c ? brl(c.valor) : "—"}</b>${c ? `<span class="${v >= 0 ? "up" : "down"}">${v >= 0 ? "▲" : "▼"} ${Math.abs(v).toFixed(2).replace(".", ",")}%</span>` : ""}</span>
       <span class="cripto-rodape"><span class="dim">${q ? `Você tem ${fmtQtdCripto(q)} ${m}` : `Você ainda não informou quantos ${m} tem`}</span>${q && precoCriptoAtual(m) ? `<b class="creme" style="font-size:14px;font-weight:800">${brl(q * precoCriptoAtual(m))}</b>` : ""}</span>`;
