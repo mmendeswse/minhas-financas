@@ -144,37 +144,73 @@
   function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
   function alvo(d) { const c = cfg(d); return app.desejados(d, c.itens).map((x) => ({ chave: x.chave, corpo: corpoEvento(x) })); }
   // "v2": muda o resumo uma vez, para a próxima atualização limpar as agendas que sobraram
-  function hashTudo(d) { const c = cfg(d); return hash(estavel(["v2", c.itens, alvo(d)])); }
+  function hashTudo(d) { const c = cfg(d); return hash(estavel(["v3", c.itens, alvo(d)])); }
 
   // ---------------------------------------------------------------------
   // enviar para a agenda
   // ---------------------------------------------------------------------
   const st = { rodando: false, msg: "", erro: null };
   function avisar() { try { app.aoMudarEstado(st); } catch (e) { /* tela */ } }
+  // todas as agendas que o sistema já criou nesta conta, em qualquer aparelho
+  // (config.agenda.agendas, um objeto: na sincronização as chaves se somam).
+  // Assim, se o iPad e o navegador criarem uma agenda cada um, o próximo envio
+  // fica com uma só e apaga a outra — antes cada aparelho seguia na sua e
+  // todos os eventos apareciam duas vezes.
+  function conhecidas(d) {
+    const c = cfg(d), loc = lerLocal().agendas || {};
+    return Array.from(new Set(Object.keys(c.agendas || {}).concat(Object.keys(loc)))).filter(Boolean);
+  }
+  function lembrar(d, id) {
+    const c = cfg(d);
+    if (!c.agendas || typeof c.agendas !== "object" || Array.isArray(c.agendas)) c.agendas = {};
+    if (!c.agendas[id]) c.agendas[id] = new Date().toISOString();
+    const s = lerLocal(); s.agendas = s.agendas || {}; if (!s.agendas[id]) { s.agendas[id] = 1; gravarLocal(s); }
+  }
+  function esquecer(d, id) {
+    const c = cfg(d); if (c.agendas) delete c.agendas[id];
+    const s = lerLocal(); if (s.agendas && s.agendas[id]) { delete s.agendas[id]; gravarLocal(s); }
+  }
   function garantirCalendario(token, d) {
     const c = cfg(d);
     const criar = () => api(token, "POST", "/calendars", { summary: NOME_AGENDA, description: DESCRICAO_AGENDA, timeZone: fuso() })
-      .then((cal) => { c.calendarioId = cal.id; app.salvar(d); return cal.id; });
-    if (!c.calendarioId) return criar();
-    return api(token, "GET", `/calendars/${encodeURIComponent(c.calendarioId)}`).then((cal) => {
-      // agenda criada com o nome antigo ("Muller Mendes Finanças"): passa a se chamar "Finanças"
-      if (cal && cal.summary !== NOME_AGENDA) return api(token, "PATCH", `/calendars/${encodeURIComponent(c.calendarioId)}`, { summary: NOME_AGENDA, description: DESCRICAO_AGENDA }).catch(() => null).then(() => c.calendarioId);
-      return c.calendarioId;
-    })
-      .catch((e) => { if (e.status === 404) { c.calendarioId = null; return criar(); } throw e; });
+      .then((cal) => { c.calendarioId = cal.id; lembrar(d, cal.id); app.salvar(d); return cal.id; });
+    // tenta usar uma agenda que já existe (a atual ou outra criada por outro aparelho)
+    const tentar = (ids) => {
+      if (!ids.length) return criar();
+      const id = ids[0];
+      return api(token, "GET", `/calendars/${encodeURIComponent(id)}`).then((cal) => {
+        if (c.calendarioId !== id) c.calendarioId = id;
+        lembrar(d, id); app.salvar(d);
+        // agenda criada com o nome antigo ("Muller Mendes Finanças"): passa a se chamar "Finanças"
+        if (cal && cal.summary !== NOME_AGENDA) return api(token, "PATCH", `/calendars/${encodeURIComponent(id)}`, { summary: NOME_AGENDA, description: DESCRICAO_AGENDA }).catch(() => null).then(() => id);
+        return id;
+      }).catch((e) => {
+        if (e.status !== 404 && e.status !== 410 && e.status !== 403) throw e;
+        esquecer(d, id); if (c.calendarioId === id) c.calendarioId = null;
+        return tentar(ids.slice(1));
+      });
+    };
+    const outras = conhecidas(d).filter((id) => id !== c.calendarioId);
+    return tentar((c.calendarioId ? [c.calendarioId] : []).concat(outras));
   }
   // agendas "Finanças" que sobraram de conexões antigas (ex.: desconectou sem
   // internet, ou dois aparelhos criaram uma cada um): repetiam todos os eventos
   // no Google Agenda. Apaga as que não são a agenda atual. A permissão do
   // sistema só alcança as agendas que ele mesmo criou, então as outras da
   // pessoa nunca são tocadas.
-  function limparAgendasSobrando(token, atual) {
+  function limparAgendasSobrando(token, atual, d) {
     const nomes = [NOME_AGENDA, "Muller Mendes Finanças"];
-    return api(token, "GET", "/users/me/calendarList?maxResults=250&fields=items(id,summary,description,accessRole)")
+    // as que o sistema lembra de ter criado (em qualquer aparelho)
+    const sobrando = conhecidas(d).filter((id) => id !== atual);
+    const apagarConhecidas = Promise.all(sobrando.map((id) => api(token, "DELETE", `/calendars/${encodeURIComponent(id)}`)
+      .then(() => esquecer(d, id), (e) => { if (e.status === 404 || e.status === 410 || e.status === 403) esquecer(d, id); })))
+      .then(() => { if (sobrando.length) app.salvar(d); });
+    return apagarConhecidas.then(() => api(token, "GET", "/users/me/calendarList?maxResults=250&fields=items(id,summary,description,accessRole)")
       .then((j) => Promise.all((j && j.items || [])
         .filter((x) => x.id !== atual && x.accessRole === "owner" && nomes.includes(x.summary) && /Para mudar, altere no sistema/.test(x.description || ""))
         .map((x) => api(token, "DELETE", `/calendars/${encodeURIComponent(x.id)}`).catch(() => null))))
-      .catch(() => null);   // sem permissão de listar: segue como antes
+      .catch(() => null))   // sem permissão de listar: segue como antes
+      .catch(() => null);
   }
   function listar(token, cal) {
     const tudo = [];
@@ -188,7 +224,7 @@
     st.rodando = true; st.erro = null; avisar();
     const lista = alvo(d);
     const n = { novos: 0, mudados: 0, removidos: 0 };
-    return garantirCalendario(token, d).then((cal) => limparAgendasSobrando(token, cal).then(() => cal)).then((cal) => listar(token, cal).then((atuais) => {
+    return garantirCalendario(token, d).then((cal) => limparAgendasSobrando(token, cal, d).then(() => cal)).then((cal) => listar(token, cal).then((atuais) => {
       const porChave = {};
       atuais.forEach((e) => { const k = e.extendedProperties && e.extendedProperties.private && e.extendedProperties.private.mm; if (k) { if (porChave[k]) porChave[k + "#dup" + e.id] = e; else porChave[k] = e; } else porChave["?" + e.id] = e; });
       const tarefas = [], quer = {};
@@ -257,12 +293,13 @@
     return pedirToken(true).then((t) => { const d = app.dados(); cfg(d).ativa = true; app.salvar(d); return enviar(t); });
   }
   function desconectar() {
-    const d = app.dados(), c = cfg(d), cal = c.calendarioId;
+    const d = app.dados(), c = cfg(d);
+    const todas = Array.from(new Set((c.calendarioId ? [c.calendarioId] : []).concat(conhecidas(d))));
     const tok = tokenValido();
-    return (tok ? Promise.resolve(tok) : pedirToken(false)).then((t) => (cal ? api(t, "DELETE", `/calendars/${encodeURIComponent(cal)}`).catch(() => {}) : null).then(() => {
+    return (tok ? Promise.resolve(tok) : pedirToken(false)).then((t) => Promise.all(todas.map((cal) => api(t, "DELETE", `/calendars/${encodeURIComponent(cal)}`).catch(() => {}))).then(() => {
       try { global.google.accounts.oauth2.revoke(t, () => {}); } catch (e) { /* ignora */ }
     })).catch(() => {}).then(() => {
-      Object.assign(c, { ativa: false, calendarioId: null, ultimoHash: null, ultimaVez: null });
+      Object.assign(c, { ativa: false, calendarioId: null, ultimoHash: null, ultimaVez: null, agendas: {} });
       gravarLocal({}); app.salvar(d); avisar();
     });
   }
