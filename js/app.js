@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.621";
+  const VERSAO_APP = "3.6.622";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -2002,6 +2002,7 @@
     m.className = "modal on" + (largo ? " largo" : "");
     m.style.width = "";   // a largura ajustada de um histórico não passa para o próximo quadro
     m.innerHTML = html;
+    m.scrollTop = 0;   // todo quadro abre no topo, nunca na rolagem do anterior
     ligarSetasNumero(m);
     document.getElementById("scrim").classList.add("on");
     const primeiro = m.querySelector("input, select, textarea");
@@ -3574,9 +3575,9 @@
       else navegarPara(secao);
     };
     document.getElementById("btnFecharPainel").onclick = fecharModal;
-    // o extrato abre já no fim, onde está o saldo atual
+    // o extrato abre sempre no primeiro item
     const ext = document.querySelector(".extrato-banco");
-    if (ext) ext.scrollTop = ext.scrollHeight;
+    if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
   }
 
   // Histórico da conta: os lançamentos do período escolhido, cada um com o
@@ -3641,7 +3642,7 @@
       document.getElementById("extratoConteudo").innerHTML = extratoBancoCorpo(DADOS, b, { ini: a, fim: z });
       contarExtrato();
       const ext = document.querySelector("#modal .extrato-banco");
-      if (ext) ext.scrollTop = ext.scrollHeight;
+      if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
     };
     // quantos lançamentos no período, na linha do título
     const contarExtrato = () => {
@@ -3817,7 +3818,7 @@
     document.getElementById("btnFecharPainel").onclick = fecharModal;
     ligarPeriodoExtrato(b);
     const ext = document.querySelector("#modal .extrato-banco");
-    if (ext) ext.scrollTop = ext.scrollHeight;   // abre no fim, onde está o saldo atual
+    if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
     // o foco automático no primeiro campo abriria o calendário no iPad
     if (document.activeElement && document.activeElement.blur) setTimeout(() => document.activeElement.blur(), 40);
   }
@@ -3954,7 +3955,7 @@
     document.getElementById("btnVoltarPainel").onclick = () => explicarKPI(origemHistorico || "patrimonio");
     document.getElementById("btnFecharPainel").onclick = fecharModal;
     const ext = document.querySelector("#modal .extrato-banco");
-    if (ext) ext.scrollTop = ext.scrollHeight;   // abre no fim, onde está o total atual
+    if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
     ajustarLarguraHistorico();
   }
   // descrição numa linha só: o quadro ganha a largura exata para a maior descrição
@@ -4239,7 +4240,7 @@
     document.getElementById("btnIrPainel").onclick = () => { fecharModal(); navegarPara(secao); };
     document.getElementById("btnFecharPainel").onclick = fecharModal;
     const ext = document.querySelector("#modal .extrato-banco");
-    if (ext) ext.scrollTop = ext.scrollHeight;   // abre no fim, onde está o total do período
+    if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
     ajustarLarguraHistorico();
   }
 
