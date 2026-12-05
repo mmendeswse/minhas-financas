@@ -3639,6 +3639,9 @@ html.mercado-fechado .selo-tag.selo-mercado { background: rgba(255, 77, 109, .14
    vão entre o resumo e o botão Apagar) */
 @media (hover: none) and (pointer: coarse) and (min-width: 700px) {
   .cfg-grid .cfg-rolar > .zona-resumo { flex: 1 0 auto; }
+  /* os outros quadros: o que sobra de altura vira espaço entre os blocos
+     (texto, lista, última informação), em vez de um vão só antes dos botões */
+  .cfg-grid .cfg-rolar { justify-content: space-between; }
   .zona-resumo .zona-contagem { flex: 1 1 auto; grid-auto-rows: 1fr; }
   .zona-resumo .zona-contagem div { justify-content: center; }
 }

@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.672";
+  const VERSAO_APP = "3.6.673";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -9609,11 +9609,15 @@
       [...pad.childNodes].filter((n) => !(n.nodeType === 1 && n.classList.contains("cfg-acoes"))).forEach((n) => area.appendChild(n));
       pad.insertBefore(area, pad.firstChild);
     });
-    // quadro apertado: tira as linhas opcionais, a menos importante (n maior) primeiro
-    const corpos = [...grade.querySelectorAll(".card .cfg-rolar")];
-    const apertado = () => corpos.some((c) => c.scrollHeight > c.clientHeight + 1);
-    const fila = opcionais.sort((a, b) => Number(b.dataset.opc) - Number(a.dataset.opc));
-    for (let i = 0; i < fila.length && apertado(); i++) fila[i].hidden = true;
+    // quadro apertado: tira as linhas opcionais DESSE quadro, a menos importante
+    // (n maior) primeiro — os outros quadros continuam com as suas, usando o
+    // espaço que têm (antes um quadro apertado tirava as linhas de todos e
+    // sobrava espaço vazio nos outros)
+    grade.querySelectorAll(".card .cfg-rolar").forEach((c) => {
+      const apertado = () => c.scrollHeight > c.clientHeight + 1;
+      const fila = [...c.querySelectorAll(".cfg-opc")].sort((a, b) => Number(b.dataset.opc) - Number(a.dataset.opc));
+      for (let i = 0; i < fila.length && apertado(); i++) fila[i].hidden = true;
+    });
     ajustarZonaResumo();
     ajustarQuadrosToque(grade);
   }
@@ -9627,6 +9631,22 @@
     if (!ehToque() || window.innerWidth < 700) return;
     areas.forEach((a) => {
       let escala = 1;
+      // sobrou espaço no quadro: o conteúdo cresce (até 25%) para ocupá-lo
+      // (a Zona Risco já ocupa com o resumo, que estica)
+      const natural = () => [...a.children].reduce((t, c) => t + (c.hidden ? 0 : c.getBoundingClientRect().height), 0) + (parseFloat(getComputedStyle(a).rowGap) || 0) * Math.max(0, a.children.length - 1);
+      if (!a.querySelector(".zona-resumo") && natural() < a.clientHeight - 8) {
+        const estreitos = [...a.querySelectorAll(".chk-linha, input, .sync-estado")];
+        const jaCortados = new Set(estreitos.filter((e) => e.scrollWidth > e.clientWidth + 1));
+        for (let i = 0; i < 6; i++) {
+          const prox = Math.min(1.25, escala * (a.clientHeight - 4) / natural());
+          if (prox <= escala + 0.01) break;
+          escala = prox;
+          [...a.children].forEach((c) => { c.style.zoom = escala.toFixed(3); });
+        }
+        const largo = () => a.scrollWidth > a.clientWidth + 1 || estreitos.some((e) => !jaCortados.has(e) && e.scrollWidth > e.clientWidth + 1);
+        while (escala > 1 && (a.scrollHeight > a.clientHeight + 1 || natural() > a.clientHeight || largo())) { escala = Math.max(1, escala - 0.02); [...a.children].forEach((c) => { c.style.zoom = escala.toFixed(3); }); }
+        return;
+      }
       for (let i = 0; i < 10; i++) {
         const falta = a.scrollHeight - a.clientHeight;
         if (falta <= 0) break;
