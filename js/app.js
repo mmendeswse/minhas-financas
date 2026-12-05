@@ -3091,10 +3091,10 @@
     const ano = agora.getFullYear(), mesAt = agora.getMonth(), dia = agora.getDate();
     const diasMes = new Date(ano, mesAt + 1, 0).getDate();
     const serie = serieMensalPeriodo(DADOS, `${ano}-01-01`, `${ano}-12-31`);
-    const curto = (v) => {   // "+1,2 mil", "−850"
+    const curto = (v) => {   // "+R$ 1,2 mil", "−R$ 850"
       const n = Math.round(Number(v) || 0), a = Math.abs(n);
       const txt = a >= 1e6 ? (a / 1e6).toFixed(1).replace(".", ",") + " mi" : a >= 1000 ? (a / 1000).toFixed(1).replace(".", ",") + " mil" : String(a);
-      return (n > 0 ? "+" : n < 0 ? "−" : "") + txt.replace(",0 ", " ");
+      return (n > 0 ? "+" : n < 0 ? "−" : "") + "R$ " + txt.replace(",0 ", " ");
     };
     const meses = serie.map((s, i) => {
       const fase = i < mesAt ? "passado" : i === mesAt ? "atual" : "futuro";
@@ -3115,7 +3115,7 @@
       return `<button type="button" class="la-mes ${fase}${saldo}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>
         <span class="la-rot"><span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR")}</small>` : ""}</span>
         <span class="la-barra"><i style="width:${pct.toFixed(1)}%"></i></span>
-        <span class="la-val ${corSinal(sobra) || "zero"}">${sobra ? curto(sobra) : "0"}</span>
+        <span class="la-val ${corSinal(sobra) || "zero"}">${sobra ? curto(sobra) : "R$ 0"}</span>
       </button>`;
     }).join("");
     el.innerHTML = `<div class="la-meses">${meses}</div>`;
