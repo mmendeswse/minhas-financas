@@ -2081,6 +2081,10 @@
   function fecharModal() {
     painelReabrir = null;
     if (window.Sincronizacao) Sincronizacao.pararLeitor();   // a câmera do "Ler QR code" não fica ligada
+    // no iPad, esconder um campo ainda em foco deixa o teclado/realce presos
+    // (a parte de cima da tela ficava escurecida depois de salvar): solta o foco antes
+    const ativo = document.activeElement;
+    if (ativo && ativo !== document.body && document.getElementById("modal").contains(ativo) && ativo.blur) ativo.blur();
     document.getElementById("modal").classList.remove("on");
     document.getElementById("scrim").classList.remove("on");
   }

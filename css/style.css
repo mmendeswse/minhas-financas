@@ -3568,3 +3568,7 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .card > header:has(.resumo-pills) .btn.so-icone { width: 34px; }
 .btn.so-icone .rot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .btn.so-icone svg { width: 16px; height: 16px; margin: 0; }
+
+/* iPad/celular: sem o realce cinza do toque em nenhum lugar (ele podia ficar
+   preso escurecendo o menu de cima depois de salvar uma janela) */
+html { -webkit-tap-highlight-color: transparent; }
