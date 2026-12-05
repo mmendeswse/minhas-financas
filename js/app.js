@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.628";
+  const VERSAO_APP = "3.6.629";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3809,7 +3809,7 @@
       ${extratoBancoHtml(d, b)}
       <div class="modal-acoes acoes-iguais">
         <button class="btn" id="btnSaldoReal" title="Alterar o saldo do banco">Alterar</button>
-        <button class="btn btn-com-icone" id="btnEditarBanco" title="Editar os dados do banco">${ICONE_EDITAR}Editar</button>
+        <button class="btn btn-com-icone so-icone" id="btnEditarBanco" title="Editar os dados do banco" aria-label="Editar">${ICONE_EDITAR}<span class="rot">Editar</span></button>
         <button class="btn" id="btnFecharPainel">Fechar</button>
       </div>`);
     document.getElementById("modal").classList.add("modal-extrato");
@@ -4034,7 +4034,7 @@
       "metas", { rotulo: "Depositar", acao: () => abrirModalDeposito(m.id) });
     // Editar ao lado de Depositar, no mesmo padrão do quadro do banco
     const fechar = document.getElementById("btnFecharPainel");
-    fechar.insertAdjacentHTML("beforebegin", `<button class="btn btn-com-icone" id="btnEditarMeta" title="Editar a meta">${ICONE_EDITAR}Editar</button>`);
+    fechar.insertAdjacentHTML("beforebegin", `<button class="btn btn-com-icone so-icone" id="btnEditarMeta" title="Editar a meta" aria-label="Editar">${ICONE_EDITAR}<span class="rot">Editar</span></button>`);
     document.getElementById("btnEditarMeta").onclick = () => { fecharModal(); abrirModalMeta(m.id); };
   }
 
@@ -7108,7 +7108,7 @@
       <div class="grid g-top">
         <div class="c12">${card("", `<span title="${esc(inv.nome)}">${esc(nomeCurtoInvestimento(inv.nome))}</span> <span class="selo-tag selo-acao">${esc(inv.tipoAtivo || inv.categoria)}</span>`,
           `${esc(inv.emissor || "emissor não informado")}${inv.indexador ? " · " + esc(inv.indexador) + (inv.taxaContratada ? " " + f2(inv.taxaContratada) + "%" : "") : ""}`,
-          `${abasPeriodo()}<button class="btn" data-acao="editar-investimento" data-id="${inv.id}">Editar</button>`,
+          `${abasPeriodo()}<button class="btn so-icone" data-acao="editar-investimento" data-id="${inv.id}" title="Editar o investimento" aria-label="Editar"><span class="rot">Editar</span></button>`,
           hist.length >= 2
             ? `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-valor-investimento"></canvas></div>`
             : `<div class="empty">Ainda não há histórico suficiente para o gráfico.<br>Cada importação do extrato (ou edição do valor atual) acrescenta um ponto na linha.</div>`)}</div>

@@ -3568,3 +3568,4 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .card > header:has(.resumo-pills) .btn.so-icone { width: 34px; }
 .btn.so-icone .rot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .btn.so-icone svg { width: 16px; height: 16px; margin: 0; }
+.modal-acoes.acoes-iguais > .btn.so-icone { flex: 0 0 44px !important; width: 44px; }   /* Editar só com ícone: quadrado ao lado dos outros */
