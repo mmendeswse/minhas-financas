@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.640";
+  const VERSAO_APP = "3.6.642";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -6888,11 +6888,11 @@
         <tr data-acao="ir" data-secao="detalhe-investimento" data-id="${inv.id}">
           <td class="papel" title="${esc(inv.nome)}">${logoInvestimento(inv)}${caixinhaDe(inv.nome)
             // caixinha do Nubank: "Caixinha Turbo Croma" no nome e "RDB · Imediato"/"RDB · Planejado" embaixo
-            ? `Caixinha ${esc(caixinhaDe(inv.nome))}<small>${subComTipo(tipoRdbCurto(inv.nome))}</small>`
+            ? `Caixinha ${esc(caixinhaDe(inv.nome))}</td><td class="col-tipo">${subComTipo(tipoRdbCurto(inv.nome))}`
             : (() => {
               // "CDB Pós-fixado 113% CDI" → "CDB Pós-Fixado" no nome e "CDB · 113% CDI" embaixo
               const { titulo, taxa } = separarTaxaNome(nomeCurtoInvestimento(inv.nome));
-              return `${esc(titulo)}<small>${subComTipo([inv.tipoAtivo || inv.categoria, taxa].filter(Boolean).join(" · "))}</small>`;
+              return `${esc(titulo)}</td><td class="col-tipo">${subComTipo([inv.tipoAtivo || inv.categoria, taxa].filter(Boolean).join(" · "))}`;
             })()}</td>
           <td class="col-contratada">${esc(inv.indexador || "—")}${inv.taxaContratada ? " " + f2(inv.taxaContratada) + "%" : ""}</td>
           <td class="r">${fmtData(inv.dataAplicacao)}</td>
@@ -6911,14 +6911,14 @@
         </tr>`).join("");
       corpo = `<div class="terminal-scroll"><table class="terminal tab-investimentos">
         <thead><tr>
-          <th>Ativo</th><th class="col-contratada">Rentab. contratada</th><th class="r">Aplicação</th>
+          <th>Ativo</th><th class="col-tipo">Tipo</th><th class="col-contratada">Rentab. contratada</th><th class="r">Aplicação</th>
           <th class="r">Cotas</th><th class="r">Aplicado</th><th class="r">Resultado</th><th class="r">Bruto</th>
           <th class="r col-ir">IR</th><th class="r">Imposto</th><th class="r">Líquido</th><th class="r">Faltam</th><th class="r">Vencimento</th>
           <th class="r">Rent. bruta</th><th class="r">Rent. líquida</th><th class="r">Ao ano</th>
         </tr></thead>
         <tbody>${linhas}</tbody>
         <tfoot><tr>
-          <td><span class="logo-acao logo-espaco" aria-hidden="true"></span>TOTAL</td><td class="col-contratada"></td><td></td><td></td>
+          <td><span class="logo-acao logo-espaco" aria-hidden="true"></span>TOTAL</td><td class="col-tipo"></td><td class="col-contratada"></td><td></td><td></td>
           <td class="r creme">${brl(t.aplicado)}</td>
           <td class="r ${corSinal(t.resultado)}">${brlSinal(t.resultado)}</td>
           <td class="r creme">${brl(t.bruto)}</td>

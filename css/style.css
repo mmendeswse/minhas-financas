@@ -3594,3 +3594,6 @@ html { -webkit-tap-highlight-color: transparent; }
 .chip-tipo { --c: #C9A7FF; display: inline-block; margin-right: 4px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: normal; white-space: nowrap; vertical-align: 1px;
   color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }   /* cada tipo de investimento com a sua cor (--c) */
 .chip-tipo .chip-ponto { display: inline-block; width: 3px; height: 3px; margin: 0 5px; border-radius: 50%; background: currentColor; vertical-align: middle; }   /* RDB · Imediato no mesmo chip */
+/* Investimentos: coluna Tipo com o chip alinhado à direita */
+table.terminal.tab-investimentos td.col-tipo { white-space: nowrap; }
+table.terminal.tab-investimentos td.col-tipo .chip-tipo { margin-right: 0; }
