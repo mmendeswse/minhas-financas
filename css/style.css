@@ -3548,8 +3548,10 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .card header .pill-periodo { padding: 3px 9px; border-radius: 7px; }
 
 /* Cabeçalho dos quadros em uma linha só: TÍTULO • SUBTÍTULO (reduz a altura) */
-.card > header > div:first-child:has(> h2 + .sub) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
+.card > header > div:first-child:has(> h2 + .sub) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-width: 0; }
 .card > header > div:first-child > h2 { flex: none; white-space: nowrap; }
+.card > header > div:first-child > h2:has(+ .sub) { display: flex; align-items: center; }
+#conteudo .grid .card > header > div:first-child > h2:has(+ .sub)::before { margin-right: .3em; }   /* no flex o espaço do "(a) " some */
 .card > header > div:first-child > h2 + .sub { margin-top: 0; min-width: 0; white-space: nowrap; }
-.card > header > div:first-child > h2:has(+ .sub)::after { content: "·"; flex: none; margin-left: 8px; color: var(--dim); font-weight: 700; font-size: 22px; line-height: 0; letter-spacing: 0; align-self: center; }   /* mesmo separador "·" das listas de Ações */
+.card > header > div:first-child > h2:has(+ .sub)::after { content: ""; flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--dim); margin-left: 9px; align-self: center; }   /* separador cinza das listas de Ações, centralizado na altura do texto */
 /* se o subtítulo não couber e descer, a bolinha fica no fim do título */
