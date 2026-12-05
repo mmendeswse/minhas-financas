@@ -3113,7 +3113,7 @@
         ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
         : rot;
       return `<button type="button" class="la-mes ${fase}${saldo}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>
-        <span class="la-rot"><span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR")}</small>` : ""}</span>
+        <span class="la-rot"><span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small>` : ""}</span>
         <span class="la-barra"><i style="width:${pct.toFixed(1)}%"></i></span>
         <span class="la-val ${corSinal(sobra) || "zero"}">${sobra ? curto(sobra) : "R$ 0"}</span>
       </button>`;
