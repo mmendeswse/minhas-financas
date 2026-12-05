@@ -3595,3 +3595,7 @@ html { -webkit-tap-highlight-color: transparent; }
 /* Investimentos: coluna Tipo com o chip alinhado à direita */
 table.terminal.tab-investimentos td.col-tipo { white-space: nowrap; }
 table.terminal.tab-investimentos td.col-tipo .chip-tipo { margin-right: 0; }
+/* Investimentos e Ações: linhas com a mesma altura (41px), sem o chip ou o nome mudarem a altura */
+table.terminal.tab-investimentos tbody td, table.terminal.tab-acoes tbody td { height: 41px; box-sizing: border-box; }
+table.terminal.tab-investimentos td.papel, table.terminal.tab-acoes td.papel { white-space: nowrap; }
+table.terminal.tab-investimentos td.col-tipo .chip-tipo { line-height: 1.2; vertical-align: middle; }
