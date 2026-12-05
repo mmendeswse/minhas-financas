@@ -3581,3 +3581,15 @@ html { -webkit-tap-highlight-color: transparent; }
 
 /* metas: sem a bolinha entre os valores (⏰ · 📥), só um respiro */
 .sit-curto .mv + .mv { margin-left: 4px; }
+
+/* Metas: 💵, 📥 e ⏳ na mesma altura em qualquer aparelho — as três colunas
+   centralizadas e com a mesma altura de linha (no iPad o emoji da Apple é mais
+   alto e a coluna do meio, com overflow, subia/descia em relação às outras) */
+.meta-rodape-3 { align-items: center; }
+.meta-rodape-3 > * { line-height: 1.3; }
+.meta-rodape-3 .meta-situacao-meio { display: flex; align-items: center; justify-content: center; }
+.meta-rodape-3 .meta-situacao-meio > span { line-height: 1.3; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Investimentos: a classificação no subtítulo (CDB, RDB, Tesouro Selic…) no estilo do chip da caixinha */
+.chip-tipo { --c: #C9A7FF; display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: 999px; font-size: .95em; font-weight: 700; line-height: 1.5; white-space: nowrap; vertical-align: 1px;
+  color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }   /* cada tipo de investimento com a sua cor (--c) */

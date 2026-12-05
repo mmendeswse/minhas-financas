@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.633";
+  const VERSAO_APP = "3.6.636";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -6858,6 +6858,19 @@
   }
   // "RDB Resgate Imediato (Caixinha X)" → "RDB · Imediato" (mesmo separador de Ações)
   const tipoRdbCurto = (nome) => { const n = nomeCurtoInvestimento(nome); const m = /^(\w+)\s+(?:Resgate\s+)?(.+)$/i.exec(n); return m ? `${m[1]} · ${m[2]}` : n; };
+  // subtítulo da linha: a classificação (1ª parte, antes do " · ") vira um selo
+  // no estilo do chip da caixinha — "CDB · 113% CDI" → [CDB] 113% CDI
+  const subComTipo = (txt) => { const i = String(txt || "").indexOf(" · "); const tipo = i >= 0 ? txt.slice(0, i) : txt, resto = i >= 0 ? txt.slice(i + 3) : "";
+    return tipo ? `<span class="chip-tipo" style="--c:${corTipoInvestimento(tipo)}">${esc(tipo)}</span>${resto ? " " + esc(resto) : ""}` : ""; };
+  // uma cor para cada tipo de investimento (o mesmo tipo tem sempre a mesma cor)
+  const CORES_TIPO_INV = [
+    [/^tesouro selic/i, "#2EE59D"], [/^tesouro prefixado/i, "#7CE38B"], [/^tesouro ipca/i, "#B5E655"], [/^tesouro/i, "#2EE59D"],
+    [/^cdb/i, "#38B6FF"], [/^rdb/i, "#C9A7FF"], [/^lci/i, "#FFB020"], [/^lca/i, "#FFD54F"], [/^lc$/i, "#4DD0E1"],
+    [/^cri/i, "#FF8A65"], [/^cra/i, "#F06292"], [/^deb[eê]nture/i, "#FF7043"],
+    [/^poupan/i, "#FFCA28"], [/^fundo di/i, "#64B5F6"], [/^fundo multi/i, "#F48FB1"], [/^fundo imob|^fii/i, "#4DB6AC"], [/^fundo/i, "#7986CB"],
+    [/^cripto/i, "#FF9800"], [/^renda fixa/i, "#38B6FF"]
+  ];
+  const corTipoInvestimento = (tipo) => (CORES_TIPO_INV.find(([re]) => re.test(String(tipo).trim())) || [0, "#A0AEC0"])[1];
   const nomeCurtoInvestimento = (nome) => String(nome || "").replace(/\s*\([^)]*\)/g, "").replace(/\s{2,}/g, " ").trim() || String(nome || "");
   function renderInvestimentos(d) {
     const lista = I.listaInvestimentosComCalculo(d);
@@ -6875,11 +6888,11 @@
         <tr data-acao="ir" data-secao="detalhe-investimento" data-id="${inv.id}">
           <td class="papel" title="${esc(inv.nome)}">${logoInvestimento(inv)}${caixinhaDe(inv.nome)
             // caixinha do Nubank: "Caixinha Turbo Croma" no nome e "RDB · Imediato"/"RDB · Planejado" embaixo
-            ? `Caixinha<span class="chip-caixinha" title="Caixinha ${esc(caixinhaDe(inv.nome))}">${esc(caixinhaDe(inv.nome))}</span><small>${esc(tipoRdbCurto(inv.nome))}</small>`
+            ? `Caixinha ${esc(caixinhaDe(inv.nome))}<small>${subComTipo(tipoRdbCurto(inv.nome))}</small>`
             : (() => {
               // "CDB Pós-fixado 113% CDI" → "CDB Pós-Fixado" no nome e "CDB · 113% CDI" embaixo
               const { titulo, taxa } = separarTaxaNome(nomeCurtoInvestimento(inv.nome));
-              return `${esc(titulo)}<small>${esc([inv.tipoAtivo || inv.categoria, taxa].filter(Boolean).join(" · "))}</small>`;
+              return `${esc(titulo)}<small>${subComTipo([inv.tipoAtivo || inv.categoria, taxa].filter(Boolean).join(" · "))}</small>`;
             })()}</td>
           <td class="col-contratada">${esc(inv.indexador || "—")}${inv.taxaContratada ? " " + f2(inv.taxaContratada) + "%" : ""}</td>
           <td class="r">${fmtData(inv.dataAplicacao)}</td>
