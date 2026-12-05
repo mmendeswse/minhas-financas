@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.642";
+  const VERSAO_APP = "3.6.643";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -310,6 +310,32 @@
     }
     d.config.migracaoVrVtDestino = true;
     return feitos.length ? `Ao marcar ${feitos.join(" e ")} como pag${feitos.length === 1 ? "a" : "as"}, o valor vai para o ${inter.nome}.` : "";
+  }
+
+  // Cadastro único: o 13º salário da Defensoria Pública de SP em duas entradas anuais.
+  // 1ª metade (adiantamento do mês de aniversário, LC 817/96 e Decreto 42.564/97): vem
+  // com o salário, no 4º dia útil (holerite 3/2026, crédito 07/04/2026, R$ 2.399,90).
+  // 2ª metade (folha 13): em 2026 caiu no 6º dia útil de dezembro (08/12/2026, R$ 3.374,05).
+  // A 1ª metade de 2026 já passou e não é lançada, para não mexer no saldo de hoje.
+  function migrar13Defensoria() {
+    const d = DADOS;
+    d.config = d.config || {};
+    if (d.config.migracao13Dpesp) return "";
+    d.config.migracao13Dpesp = true;
+    if (!d.bancos || !d.bancos.length) return "";
+    const ehSal = (e) => /^sal[aá]rio$/i.test(String(e.categoria || ""));
+    const sal = (d.entradas || []).filter((e) => ehSal(e) && e.bancoId && !e.origemRecorrente).sort((a, b) => dataReg(b).localeCompare(dataReg(a)))[0];
+    const bancoId = sal && d.bancos.some((b) => b.id === sal.bancoId) ? sal.bancoId : d.bancos[0].id;
+    const novas = [
+      { descricao: "13º salário – 1ª parcela", valor: 2399.90, mes: "2027-04", n: 4, obs: "Defensoria SP: adiantamento de 50% do 13º no mês de aniversário, pago com o salário (4º dia útil)." },
+      { descricao: "13º salário – 2ª parcela", valor: 3374.05, mes: "2026-12", n: 6, obs: "Defensoria SP: folha do 13º em dezembro (em 2026, 6º dia útil: 08/12)." }
+    ].filter((x) => !(d.entradas || []).some((e) => descIgual(e.descricao, x.descricao)));
+    novas.forEach((x) => {
+      const regraRep = { tipo: "diaUtil", n: x.n, ajuste: "proximo", intervalo: 12 };
+      d.entradas.push({ id: A.novoId(), data: dataDoMesRegra(regraRep, x.mes), descricao: x.descricao, emoji: "💰", categoria: "13º salário",
+        bancoId, valor: x.valor, tipo: "Fixa", recorrencia: FREQ_PERS, recorrente: true, regraRep, obs: x.obs, previsto: true });
+    });
+    return novas.length ? "13º salário cadastrado nas Entradas: 2ª parcela em dezembro e 1ª parcela em abril, todo ano." : "";
   }
 
   // legenda dos gráficos Receitas x despesas, no cabeçalho do quadro (no celular fica no gráfico)
@@ -1712,7 +1738,8 @@
       if (cfgSync().token && !syncBaixado) return;
       const msg = migrarVrVtParaTransferencia();
       const msgDestino = migrarVrVtDestinoInter();
-      if (msg || msgDestino) { salvarEAtualizar([msg, msgDestino].filter(Boolean).join(" ")); renderRota(); }
+      const msg13 = migrar13Defensoria();
+      if (msg || msgDestino || msg13) { salvarEAtualizar([msg, msgDestino, msg13].filter(Boolean).join(" ")); renderRota(); }
     });
     setInterval(() => { if (document.visibilityState !== "hidden") sincronizar(true); }, 30 * 1000);
     document.addEventListener("visibilitychange", () => {
