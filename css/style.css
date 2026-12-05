@@ -3546,3 +3546,10 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .card header .sub { margin-top: 1px; line-height: 1.25; }
 .card h2 { line-height: 1.25; }
 .card header .pill-periodo { padding: 3px 9px; border-radius: 7px; }
+
+/* Cabeçalho dos quadros em uma linha só: TÍTULO • SUBTÍTULO (reduz a altura) */
+.card > header > div:first-child:has(> h2 + .sub) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
+.card > header > div:first-child > h2 { flex: none; white-space: nowrap; }
+.card > header > div:first-child > h2 + .sub { margin-top: 0; min-width: 0; white-space: nowrap; }
+.card > header > div:first-child > h2:has(+ .sub)::after { content: ""; display: inline-block; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--cy); opacity: .85; margin-left: 8px; vertical-align: .2em; align-self: center; }
+/* se o subtítulo não couber e descer, a bolinha fica no fim do título */
