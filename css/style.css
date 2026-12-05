@@ -3627,3 +3627,5 @@ table.tab-investimentos { min-width: 0; }
   table.terminal.tab-investimentos td.col-tipo { white-space: normal; }
   table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 9px; padding: 1px 5px; white-space: normal; max-width: 92px; line-height: 1.25; }
 }
+/* detalhe da ação: botão Editar com a mesma altura das abas de período (34px) */
+.card > header .btn.btn-icone[data-acao="editar-acao"] { width: 34px; height: 34px; min-height: 0; padding: 0; align-self: center; flex: none; }
