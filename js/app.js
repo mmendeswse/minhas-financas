@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.674";
+  const VERSAO_APP = "3.6.675";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3135,9 +3135,7 @@
     const meses = serie.map((s, i) => {
       const fase = i < mesAt ? "passado" : i === mesAt ? "atual" : "futuro";
       const nome = new Date(ano, i, 1).toLocaleDateString("pt-BR", { month: "long" });
-      // número do mês na frente do nome: "01 - Janeiro", "12 - Dez"
-      const num = `<span class="la-num">${String(i + 1).padStart(2, "0")}</span><span class="la-sep"> - </span>`;
-      const rot = num + `<span class="la-txt">${s.rotulo.charAt(0).toUpperCase() + s.rotulo.slice(1)}</span>`;
+      const rot = s.rotulo.charAt(0).toUpperCase() + s.rotulo.slice(1);
       if (fase === "futuro") {
         return `<div class="la-mes futuro" title="${nome} de ${ano}"><span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></div>`;
       }
@@ -3148,7 +3146,7 @@
       // vermelho faltou; zerado fica na cor neutra); a barra continua azul
       const saldo = fase === "passado" ? ` saldo-${Math.round(sobra * 100) > 0 ? "pos" : Math.round(sobra * 100) < 0 ? "neg" : "zero"}` : "";
       const nomeRot = fase === "passado"
-        ? `<span class="la-longo">${num}${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
+        ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
         : rot;
       return `<button type="button" class="la-mes ${fase}${saldo}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>
         <span class="la-rot">${fase === "passado" ? '<span class="la-ok" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.2 6.3l1.9 1.9 3.7-4"/></svg></span>' : ""}<span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</small>` : ""}</span>
