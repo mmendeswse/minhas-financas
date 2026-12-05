@@ -3599,3 +3599,31 @@ table.terminal.tab-investimentos td.col-tipo .chip-tipo { margin-right: 0; }
 table.terminal.tab-investimentos tbody td, table.terminal.tab-acoes tbody td { height: 41px; box-sizing: border-box; }
 table.terminal.tab-investimentos td.papel, table.terminal.tab-acoes td.papel { white-space: nowrap; }
 table.terminal.tab-investimentos td.col-tipo .chip-tipo { line-height: 1.2; vertical-align: middle; }
+/* Investimentos: todas as colunas cabem na tela, sem arrastar para o lado (tablet e computador) */
+table.tab-investimentos { min-width: 0; }
+@media (max-width: 1300px) {
+  table.terminal.tab-investimentos { font-size: 11.5px; }
+  table.terminal.tab-investimentos th { white-space: normal; line-height: 1.2; padding: 6px 6px; vertical-align: bottom; }
+  table.terminal.tab-investimentos td { padding: 5px 6px; }
+  table.terminal.tab-investimentos td.papel { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+  table.terminal.tab-investimentos td.papel .logo-acao { width: 26px; height: 26px; margin-right: 7px; }
+  table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 10.5px; padding: 2px 7px; }
+  table.terminal.tab-investimentos td.col-tipo .chip-ponto { margin: 0 4px; }
+}
+@media (max-width: 1100px) {
+  table.terminal.tab-investimentos { font-size: 10.5px; }
+  table.terminal.tab-investimentos th { font-size: 10px; padding: 5px 4px; }
+  table.terminal.tab-investimentos td { padding: 4px 4px; }
+  table.terminal.tab-investimentos td.papel { max-width: 120px; }
+  table.terminal.tab-investimentos td.papel .logo-acao { width: 22px; height: 22px; margin-right: 5px; }
+  table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 9.5px; padding: 1px 6px; }
+}
+@media (max-width: 900px) {
+  table.terminal.tab-investimentos { font-size: 9.5px; }
+  table.terminal.tab-investimentos th { font-size: 9px; padding: 5px 3px; }
+  table.terminal.tab-investimentos td { padding: 4px 3px; }
+  table.terminal.tab-investimentos td.papel { max-width: 100px; }
+  table.terminal.tab-investimentos td.papel .logo-acao { width: 20px; height: 20px; margin-right: 4px; }
+  table.terminal.tab-investimentos td.col-tipo { white-space: normal; }
+  table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 9px; padding: 1px 5px; white-space: normal; max-width: 92px; line-height: 1.25; }
+}
