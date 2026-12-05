@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.652";
+  const VERSAO_APP = "3.6.656";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3180,15 +3180,18 @@
   // classe do selo de categoria sem acento: "Ação" → selo-acao (a mesma do
   // selo MOEDA), "FII" → selo-fii, "ETF" → selo-etf
   function classeSelo(categoria) {
-    return "selo-" + String(categoria || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const c = "selo-" + String(categoria || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return c === "selo-acao" ? c + " selo-mercado" : c;
   }
 
   // bolinha da barra de data e hora: verde e pulsando com o mercado aberto
   // (dias úteis, 9h às 18h de Brasília), vermelha com o mercado fechado
   function renderStatusMercado(agora) {
     const dot = document.querySelector("#statusVivo .dot-vivo"), caixa = document.getElementById("statusVivo");
-    if (!dot) return;
     const aberto = mercadoDolarAberto(agora);
+    // selos que seguem o mercado (AÇÃO, cotação automática): verdes aberto, vermelhos fechado
+    document.documentElement.classList.toggle("mercado-fechado", !aberto);
+    if (!dot) return;
     dot.classList.toggle("fechado", !aberto);
     if (caixa) caixa.title = aberto ? "Mercado Aberto (dias úteis, das 09 às 18 horas)" : "Mercado Fechado (Abertura nos dias úteis às 09 horas)";
   }
@@ -7153,7 +7156,7 @@
     return `
       <button class="voltar" data-acao="ir" data-secao="investimentos"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES.voltar}</svg>Voltar para Investimentos</button>
       <div class="grid g-top">
-        <div class="c12">${card("", `<span title="${esc(inv.nome)}">${esc(nomeCurtoInvestimento(inv.nome))}</span> <span class="selo-tag selo-acao">${esc(inv.tipoAtivo || inv.categoria)}</span>`,
+        <div class="c12">${card("", `<span title="${esc(inv.nome)}">${esc(nomeCurtoInvestimento(inv.nome))}</span> <span class="selo-tag selo-tipo" style="--c:${corTipoInvestimento(inv.tipoAtivo || inv.categoria)}">${esc(inv.tipoAtivo || inv.categoria)}</span>`,
           `${esc(inv.emissor || "emissor não informado")}${inv.indexador ? " · " + esc(inv.indexador) + (inv.taxaContratada ? " " + f2(inv.taxaContratada) + "%" : "") : ""}`,
           `${abasPeriodo()}<button class="btn so-icone" data-acao="editar-investimento" data-id="${inv.id}" title="Editar o investimento" aria-label="Editar"><span class="rot">Editar</span></button>`,
           hist.length >= 2
@@ -8871,7 +8874,7 @@
 
     return `
       <div class="grid g-top">
-        <div class="c12">${card("", "Painel ativos", (configCotacoes().auto ? '<span class="selo-tag selo-acao">cotação automática · brapi.dev</span>' : '<span class="selo-tag selo-cat">preço atualizado manualmente</span>'),
+        <div class="c12">${card("", "Painel ativos", (configCotacoes().auto ? '<span class="selo-tag selo-acao selo-mercado">cotação automática · brapi.dev</span>' : '<span class="selo-tag selo-cat">preço atualizado manualmente</span>'),
           `<div class="pilulas-cotacao"><div class="dolar-pill" id="dolarTopbar" title="Dólar comercial (AwesomeAPI)" style="display:none"></div></div>
            <button class="btn so-icone" data-acao="buscar-cotacoes" title="Buscar cotações na internet agora" aria-label="Buscar">↻ <span class="rot">Buscar</span></button>
            <button class="btn primario so-icone" data-acao="novo-ativo" title="Novo" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`,
@@ -9176,8 +9179,9 @@
     if (indAcao.mm21) sob.push({ valores: IND.mms(fech, 21), cor: COR_IND.mm21, rotulo: "MMA 21" });
     return sob;
   }
-  function abasPeriodo() {
-    return `<div class="abas abas-periodo">${PERIODOS_GRAFICO.map((op) =>
+  // semLongos: sem "6 meses" e "1 ano" (detalhe das ações)
+  function abasPeriodo(semLongos) {
+    return `<div class="abas abas-periodo">${PERIODOS_GRAFICO.filter((op) => !semLongos || !["180d", "365d"].includes(op.chave)).map((op) =>
       `<button class="${periodoGrafico === op.chave ? "ativo" : ""}" data-acao="periodo-grafico" data-periodo="${op.chave}">${op.rotulo}</button>`).join("")}</div>`;
   }
 
@@ -9189,7 +9193,7 @@
       <button class="voltar" data-acao="ir" data-secao="acoes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES.voltar}</svg>Voltar para Ações</button>
       <div class="grid g-top">
         <div class="c12">${card("", `${esc(a.ticker)} <span class="selo-tag ${classeSelo(a.categoria)}">${esc(a.categoria)}</span>`, esc(a.empresa),
-          `${botoesIndicadores()}${abasPeriodo()}<button class="btn primario btn-icone" data-acao="editar-acao" data-id="${a.id}" title="Editar ação" aria-label="Editar ação"><span class="rot-oculto">Editar</span></button>`,
+          `${botoesIndicadores()}${abasPeriodo(true)}<button class="btn primario btn-icone" data-acao="editar-acao" data-id="${a.id}" title="Editar ação" aria-label="Editar ação"><span class="rot-oculto">Editar</span></button>`,
           `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-preco-acao"></canvas></div>`)}</div>
       </div>
     `;
