@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.632";
+  const VERSAO_APP = "3.6.633";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -2944,7 +2944,8 @@
   // ⏰ atrasado (vermelho) · 📥 deposite (amarelo) · ✅ guardou e 🏆 concluída (verde)
   function corSituacaoMeta(txt) {
     const COR = { "⏰": "mv-atraso", "📥": "mv-deposito", "✅": "mv-ok", "🏆": "mv-ok" };
-    return txt.replace(/(⏰|📥|✅|🏆) ([^·]+?)(?=\s·|$)/gu, (_, ic, v) => `<span class="mv ${COR[ic]}">${ic} ${v}</span>`);
+    return txt.replace(/(⏰|📥|✅|🏆) ([^·]+?)(?=\s·|$)/gu, (_, ic, v) => `<span class="mv ${COR[ic]}">${ic} ${v}</span>`)
+      .replace(/<\/span> · <span class="mv /g, '</span> <span class="mv ');   // sem a bolinha entre os valores: o ícone já separa
   }
   function situacaoMeta(m) {
     const atual = Number(m.atual || 0), objetivo = Number(m.objetivo || 0);
