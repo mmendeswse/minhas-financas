@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.664";
+  const VERSAO_APP = "3.6.665";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -2970,15 +2970,15 @@
     return Math.max(0, Math.round((meses * mensal - entrou) * 100) / 100);
   }
   // situação curta da meta com uma cor para cada valor:
-  // ⏰ atrasado (vermelho) · 💵 deposite (amarelo) · ✅ guardou e 🏆 concluída (verde)
+  // ⏰ atrasado (vermelho) · 💲 deposite (amarelo) · ✅ guardou e 🏆 concluída (verde)
   function corSituacaoMeta(txt) {
-    const COR = { "⏰": "mv-atraso", "💵": "mv-deposito", "✅": "mv-ok", "🏆": "mv-ok" };
-    return txt.replace(/(⏰|💵|✅|🏆) ([^·]+?)(?=\s·|$)/gu, (_, ic, v) => `<span class="mv ${COR[ic]}">${ic} ${v}</span>`)
+    const COR = { "⏰": "mv-atraso", "💲": "mv-deposito", "✅": "mv-ok", "🏆": "mv-ok" };
+    return txt.replace(/(⏰|💲|✅|🏆) ([^·]+?)(?=\s·|$)/gu, (_, ic, v) => `<span class="mv ${COR[ic]}">${ic} ${v}</span>`)
       .replace(/<\/span> · <span class="mv /g, '</span> <span class="mv ');   // sem a bolinha entre os valores: o ícone já separa
   }
   function situacaoMeta(m) {
     const atual = Number(m.atual || 0), objetivo = Number(m.objetivo || 0);
-    // curto: a mesma frase com ícones (✅ guardou · 💵 depositar · ⏰ atrasado), numa linha com os centavos;
+    // curto: a mesma frase com ícones (✅ guardou · 💲 depositar · ⏰ atrasado), numa linha com os centavos;
     // a frase inteira fica na dica (passar o mouse)
     if (objetivo > 0 && atual >= objetivo) return { chave: "ok", rotulo: "Meta concluída", curto: "🏆 Concluída" };
     const mensal = Number(m.aporteMensal || 0), noMes = guardadoNoMes(m);
@@ -2988,14 +2988,14 @@
       const falta = objetivo > 0 ? objetivo - atual : Infinity;
       const paraFicarEmDia = Math.min(falta, atraso + mensal - noMes);
       if (paraFicarEmDia > 0.005) return { chave: "nada", atrasado: true, deposito: paraFicarEmDia,
-        // ⏰ atrasado · 💵 deposite (ícones no lugar das palavras, para caber numa linha com os centavos)
-        rotulo: `⏰ ${brl(atraso)} · 💵 ${brl(paraFicarEmDia)}`, curto: `⏰ ${brl(atraso)} · 💵 ${brl(paraFicarEmDia)}`,
+        // ⏰ atrasado · 💲 deposite (ícones no lugar das palavras, para caber numa linha com os centavos)
+        rotulo: `⏰ ${brl(atraso)} · 💲 ${brl(paraFicarEmDia)}`, curto: `⏰ ${brl(atraso)} · 💲 ${brl(paraFicarEmDia)}`,
         dica: `Atrasado ${brl(atraso)} · deposite ${brl(paraFicarEmDia)} para ficar em dia` };
       return { chave: "ok", rotulo: `Em dia · guardou ${brl(noMes)} este mês`, curto: `✅ ${brl(noMes)}` };
     }
-    if (noMes <= 0) return { chave: "nada", deposito: mensal, rotulo: mensal > 0 ? `Nenhum depósito este mês · guardar ${brl(mensal)}` : "Nenhum depósito este mês", curto: mensal > 0 ? `💵 ${brl(mensal)}` : "Sem depósito" };
+    if (noMes <= 0) return { chave: "nada", deposito: mensal, rotulo: mensal > 0 ? `Nenhum depósito este mês · guardar ${brl(mensal)}` : "Nenhum depósito este mês", curto: mensal > 0 ? `💲 ${brl(mensal)}` : "Sem depósito" };
     if (!(mensal > 0) || noMes >= mensal - 0.005) return { chave: "ok", rotulo: `Guardou ${brl(noMes)} este mês`, curto: `✅ ${brl(noMes)}` };
-    return { chave: "atencao", deposito: mensal - noMes, rotulo: `Guardou ${brl(noMes)} · falta ${brl(mensal - noMes)} este mês`, curto: `✅ ${brl(noMes)} · 💵 ${brl(mensal - noMes)}` };
+    return { chave: "atencao", deposito: mensal - noMes, rotulo: `Guardou ${brl(noMes)} · falta ${brl(mensal - noMes)} este mês`, curto: `✅ ${brl(noMes)} · 💲 ${brl(mensal - noMes)}` };
   }
 
   const ICONE_GUARDAR_MES = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13.2v5M9.8 15.4h4.4"/></svg>';
