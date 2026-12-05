@@ -3084,6 +3084,9 @@
     // só aparece na guia Dashboard
     const naGuia = ROTA.secao === "dashboard";
     el.style.display = naGuia ? "" : "none";
+    // com a linha do tempo, o conteúdo começa a 16px dela: o mesmo espaço entre os quadros
+    const cont = document.getElementById("conteudo");
+    if (cont) cont.classList.toggle("com-linha-ano", naGuia);
     if (!naGuia) { diaLinhaAno = ""; return; }
     const agora = new Date(), hoje = isoLocal(agora);
     if (!forcar && hoje === diaLinhaAno) return;

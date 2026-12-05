@@ -3524,6 +3524,8 @@ button.la-mes:focus-visible { outline: 2px solid var(--cy); outline-offset: 1px;
 .la-mes.futuro .la-barra { background: transparent; border: 1px dashed var(--linha-2); }
 @media (prefers-reduced-motion: reduce) { .la-mes.atual .la-barra i::after { animation: none; } }
 /* mês atual: nome abreviado e dia/mês ("Dez 05/12") em qualquer tela a partir de 761px */
+/* espaço entre a linha do tempo e o primeiro quadro igual ao dos quadros (16px) */
+#conteudo.com-linha-ano { padding-top: 16px; }
 /* mesmas margens do conteúdo em telas até 980px */
 @media (max-width: 980px) { .linha-ano { width: calc(100% - 28px); margin-top: 16px; } }
 /* tablet estreito / celular: só o essencial (sem a sobra embaixo de cada mês) */
