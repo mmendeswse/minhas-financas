@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.676";
+  const VERSAO_APP = "3.6.677";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1059,13 +1059,17 @@
       return n >= 1 && n <= total ? ` ${String(n).padStart(2, "0")}/${String(total).padStart(2, "0")}` : "";
     };
     const add = (x) => { if (!x.data || vistos[x.chave]) return; vistos[x.chave] = true; lista.push(x); };
+    // marcar como pago / recebido NÃO tira o evento da agenda (nem pede para
+    // atualizá-la): o evento continua igual, com a mesma chave. Ficam de fora
+    // só as despesas lançadas direto como pagas (compras do dia a dia) e as
+    // receitas lançadas já recebidas, que nunca foram previstas.
     if (itens.contas) meses.forEach((m) => listaDespesasTodasMes(d, m).forEach((x) => {
-      if (x.status === "Pago") return;
+      if (x.acao === "tornar-pendente") return;
       add({ chave: `pg:${x.id}:${x.data}`, titulo: `💸 ${x.descricao || "Conta"}${parcela(x.id, x.data)} — ${brl(x.valor)}`, data: x.data, hora: "09:00", duracao: 30, alertas: [0, 1440],
         descricao: ["Conta a pagar", x.categoria, x.banco && x.banco !== "—" ? x.banco : ""].filter(Boolean).join(" · "), cor: "11" });
     }));
     if (itens.receitas) meses.forEach((m) => listaEntradasTodasMes(d, m).forEach((x) => {
-      if (x.status !== "Prevista") return;
+      if (x.status !== "Prevista" && x.acao === "alternar-prevista-entrada" && !(d.entradas.find((e) => e.id === x.id) || {}).eraPrevista) return;
       // ⚠️ quando o dinheiro já pode ser resgatado no sábado (o mesmo aviso da guia Entradas)
       const sab = sabadoDaEntrada(x, d.entradas);
       add({ chave: `rc:${x.id}:${x.data}`, titulo: `${sab ? "⚠️ " : ""}💰 ${x.descricao || "Receita"}${parcela(x.id, x.data)} — ${brl(x.valor)}`, data: x.data, hora: "09:00", duracao: 30, alertas: [0],
@@ -5439,7 +5443,7 @@
       if (regE) { gravarAjuste(regE, mes, { pago: !mesQuitado(regE, mes) }); salvarEAtualizar(mesQuitado(regE, mes) ? "Marcada como paga neste mês." : "Marcada como prevista."); setTimeout(() => conferirTransfAutoNovas(true), 0); }
     } else if (acao === "alternar-prevista-entrada") {
       const ent4 = achar(DADOS.entradas, id);
-      if (ent4) { ent4.previsto = !ent4.previsto; salvarEAtualizar(ent4.previsto ? "Marcada como prevista." : "Marcada como paga."); setTimeout(() => conferirTransfAutoNovas(true), 0); }
+      if (ent4) { ent4.previsto = !ent4.previsto; if (!ent4.previsto) ent4.eraPrevista = true; salvarEAtualizar(ent4.previsto ? "Marcada como prevista." : "Marcada como paga."); setTimeout(() => conferirTransfAutoNovas(true), 0); }
     } else if (acao === "tornar-pendente") {
       const dsp = achar(DADOS.despesas, id);
       if (dsp) {
