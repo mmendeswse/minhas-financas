@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.690";
+  const VERSAO_APP = "3.6.691";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3233,9 +3233,7 @@
       <div class="calf-grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span class="calf-sem">${x}</span>`).join("")}${cels.join("")}</div>
       <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span><span><i class="fer-ponto recesso"></i>Recesso</span></div>
       ${listaFeriadosHtml(lista, mi)}
-      ${lancamentosMesHtml(mesIso)}
-      <div class="modal-acoes"><button class="btn" id="btnFecharFer">Fechar</button></div>`);
-    document.getElementById("btnFecharFer").onclick = fecharModal;
+      ${lancamentosMesHtml(mesIso)}`);
     document.querySelectorAll("#modal .calf-dia[data-dia]").forEach((c) => {
       c.onclick = (ev) => { ev.stopPropagation(); mostrarBalaoFeriado(c, itensDoDia(lista, +c.dataset.dia), mi); };
     });
