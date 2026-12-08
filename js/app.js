@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.677";
+  const VERSAO_APP = "3.6.678";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1012,6 +1012,8 @@
   // sozinha a cada mês, então uma conta que se repete sem fim aparece sempre
   // com um ano de antecedência)
   const MESES_AGENDA = 12;
+  // despesas e entradas: uma notificação só, 1 minuto antes do evento
+  const ALERTA_LANC = [1];
   // regra de repetição do Google Agenda (RFC 5545) para uma série do sistema,
   // a partir da data da primeira ocorrência depois da janela
   function rruleSerie(reg, freq, data) {
@@ -1065,14 +1067,14 @@
     // receitas lançadas já recebidas, que nunca foram previstas.
     if (itens.contas) meses.forEach((m) => listaDespesasTodasMes(d, m).forEach((x) => {
       if (x.acao === "tornar-pendente") return;
-      add({ chave: `pg:${x.id}:${x.data}`, titulo: `💸 ${x.descricao || "Conta"}${parcela(x.id, x.data)} — ${brl(x.valor)}`, data: x.data, hora: "09:00", duracao: 30, alertas: [0, 1440],
+      add({ chave: `pg:${x.id}:${x.data}`, titulo: `💸 ${x.descricao || "Conta"}${parcela(x.id, x.data)} — ${brl(x.valor)}`, data: x.data, hora: "09:00", duracao: 30, alertas: ALERTA_LANC,
         descricao: ["Conta a pagar", x.categoria, x.banco && x.banco !== "—" ? x.banco : ""].filter(Boolean).join(" · "), cor: "11" });
     }));
     if (itens.receitas) meses.forEach((m) => listaEntradasTodasMes(d, m).forEach((x) => {
       if (x.status !== "Prevista" && x.acao === "alternar-prevista-entrada" && !(d.entradas.find((e) => e.id === x.id) || {}).eraPrevista) return;
       // ⚠️ quando o dinheiro já pode ser resgatado no sábado (o mesmo aviso da guia Entradas)
       const sab = sabadoDaEntrada(x, d.entradas);
-      add({ chave: `rc:${x.id}:${x.data}`, titulo: `${sab ? "⚠️ " : ""}💰 ${x.descricao || "Receita"}${parcela(x.id, x.data)} — ${brl(x.valor)}`, data: x.data, hora: "09:00", duracao: 30, alertas: [0],
+      add({ chave: `rc:${x.id}:${x.data}`, titulo: `${sab ? "⚠️ " : ""}💰 ${x.descricao || "Receita"}${parcela(x.id, x.data)} — ${brl(x.valor)}`, data: x.data, hora: "09:00", duracao: 30, alertas: ALERTA_LANC,
         descricao: [sab ? `⚠️ Sábado: é possível resgatar o dinheiro no sábado (${sab.slice(8, 10)}/${sab.slice(5, 7)})` : "", "Receita prevista", x.categoria, x.banco && x.banco !== "—" ? x.banco : ""].filter(Boolean).join(" · "), cor: "10" });
     }));
     // depois da janela: as contas e receitas que se repetem sem fim (ou até
@@ -1101,7 +1103,7 @@
       }
       const rotulo = tipo === "pg" ? "Conta a pagar" : "Receita prevista";
       add({ chave: `${tipo}s:${reg.id}`, titulo: `${tipo === "pg" ? "💸" : "💰"} ${reg.descricao || (tipo === "pg" ? "Conta" : "Receita")} — ${brl(valorDoMes(reg, data.slice(0, 7)))}`,
-        data, hora: "09:00", duracao: 30, alertas: tipo === "pg" ? [0, 1440] : [0], rrule: r,
+        data, hora: "09:00", duracao: 30, alertas: ALERTA_LANC, rrule: r,
         descricao: [rotulo, reg.categoria, "repete " + (ROTULO_FREQ[freq] || freq).toLowerCase()].filter(Boolean).join(" · "), cor: tipo === "pg" ? "11" : "10" });
     };
     if (itens.contas) [...d.despesas, ...(d.contasPagar || []).map((c) => ({ ...c, data: c.vencimento }))].forEach((reg) => serie(reg, "pg"));
