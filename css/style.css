@@ -3651,7 +3651,7 @@ html.mercado-fechado .selo-tag.selo-mercado { background: rgba(255, 77, 109, .14
 /* Linha do tempo: feriados (agenda "Feriados") marcados na barra de cada mês */
 .la-fer { position: absolute; top: 50%; z-index: 1; pointer-events: none; }
 .la-fer.feriado, .la-fer.ponto { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--painel); }
-.la-fer.feriado { background: var(--amarelo); }
+.la-fer.feriado { background: var(--down); }
 .la-fer.ponto { background: var(--vi); }
 .la-fer.recesso { height: 3px; margin-top: -1.5px; border-radius: 3px; background: rgba(255,167,38,.45); z-index: 0; }
 .la-mes.futuro .la-fer { top: calc(50% - 1px); }
@@ -3659,10 +3659,10 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-lista { margin-top: 14px; }
 .fer-lista h4 { margin: 0 0 6px; font-size: 13px; color: var(--dim); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .fer-ponto { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; vertical-align: middle; }
-.fer-ponto.feriado { background: var(--amarelo); }
+.fer-ponto.feriado { background: var(--down); }
 .fer-ponto.ponto { background: var(--vi); }
 .fer-ponto.recesso { width: 12px; height: 4px; border-radius: 3px; background: rgba(255,167,38,.6); }
 .fer-tipo { font-size: 12px; font-weight: 700; white-space: nowrap; }
-.fer-tipo.feriado { color: var(--amarelo); }
+.fer-tipo.feriado { color: var(--down); }
 .fer-tipo.ponto { color: var(--vi); }
 .fer-tipo.recesso { color: rgba(255,167,38,.8); }
