@@ -68,6 +68,39 @@
     ]
   };
 
+  // do que se trata cada data (resumo da descrição do evento na agenda)
+  var DEC = " (Decreto estadual nº 70.273/2025).", COMP = "Sujeito a compensação de horas";
+  var PADRAO = "Data padrão do calendário (TJSP/Defensoria); confirmar no decreto do ano.";
+  var NAC = "Feriado nacional (Lei nº 662/1949).";
+  var DESC = {
+    "Confraternização Universal": NAC, "Tiradentes": NAC, "Dia do Trabalho": NAC, "Independência do Brasil": NAC,
+    "Finados": NAC, "Proclamação da República": NAC, "Natal": NAC,
+    "Recesso Forense (20/12 a 06/01)": "Recesso forense de 20/12 a 06/01 (Lei nº 5.010/1966, art. 62, I; Resolução CNJ nº 244/2016). Calendário do TJSP, seguido pela Defensoria Pública de SP.",
+    "Aniversário da Cidade de São Paulo": "Feriado municipal na Capital (Lei municipal nº 14.485/2007).",
+    "Carnaval": "Ponto facultativo nas repartições estaduais" + DEC,
+    "Quarta-feira de Cinzas": "Ponto facultativo até às 12 horas" + DEC,
+    "Endoenças (Quinta-feira Santa)": "Feriado forense (Lei nº 5.010/1966, art. 62, II). Calendário do TJSP, seguido pela Defensoria Pública de SP.",
+    "Sexta-feira Santa (Paixão de Cristo)": "Feriado nacional (Lei nº 9.093/1995).",
+    "Véspera do feriado de Tiradentes": COMP + DEC,
+    "Corpus Christi": "Ponto facultativo nas repartições estaduais" + DEC,
+    "Emenda de Corpus Christi": "Em seguida ao Corpus Christi. " + COMP + DEC,
+    "Revolução Constitucionalista": "Feriado estadual de São Paulo (Lei estadual nº 9.497/1997).",
+    "Emenda de 9 de Julho": "Em seguida ao feriado de 9 de Julho. " + COMP + DEC,
+    "Nossa Senhora Aparecida": "Feriado nacional (Lei nº 6.802/1980).",
+    "Dia do Servidor Público": "Ponto facultativo nas repartições estaduais" + DEC,
+    "Dia Nacional de Zumbi e da Consciência Negra": "Feriado nacional (Lei nº 14.759/2023).",
+    "Emenda do Dia da Justiça": "Emenda do Dia da Justiça (8 de dezembro). " + COMP + ". Calendário do TJSP, seguido pela Defensoria Pública de SP.",
+    "Dia da Justiça": "Feriado forense (Lei nº 1.408/1951, art. 5º). Calendário do TJSP, seguido pela Defensoria Pública de SP.",
+    "Natal (21/12 a 25/12)": "Recesso de fim de ano nas repartições públicas estaduais; compensar as horas de 21 a 23/12" + DEC,
+    "Ano Novo (28/12 a 01/01)": "Recesso de fim de ano nas repartições públicas estaduais; compensar as horas de 28 a 30/12" + DEC,
+    "Véspera do Natal": "Ponto facultativo nas repartições estaduais" + DEC,
+    "Véspera do Ano Novo": "Ponto facultativo nas repartições estaduais" + DEC
+  };
+  function descricao(nome, tipo, ano) {
+    if (tipo === "ponto" && ano > 2026 && nome !== "Emenda do Dia da Justiça") return PADRAO;
+    return DESC[nome] || (tipo === "feriado" ? "Feriado." : "");
+  }
+
   function tipoDe(titulo) {
     if (/^Feriado/i.test(titulo)) return "feriado";
     if (/^Recesso/i.test(titulo)) return "recesso";
@@ -87,8 +120,8 @@
       base = Object.keys(nac).sort().map(function (d) { return [d, "", "Feriado – " + (NOMES[d.slice(5)] || "Sexta-feira Santa")]; });
     }
     return (base || []).map(function (r) {
-      var partes = r[2].split(" – ");
-      return { inicio: r[0], fim: r[1] || r[0], tipo: tipoDe(r[2]), rotulo: partes[0], nome: partes.slice(1).join(" – ") || partes[0] };
+      var partes = r[2].split(" – "), tipo = tipoDe(r[2]), nome = partes.slice(1).join(" – ") || partes[0];
+      return { inicio: r[0], fim: r[1] || r[0], tipo: tipo, rotulo: partes[0], nome: nome, desc: descricao(nome, tipo, ano) };
     });
   }
 
