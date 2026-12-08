@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.687";
+  const VERSAO_APP = "3.6.688";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3195,6 +3195,8 @@
   function abrirFeriadosMes(ano, mi) {
     const d0 = new Date(ano, mi, 1); ano = d0.getFullYear(); mi = d0.getMonth();
     const lista = feriadosDoMes(ano, mi);
+    const mesIso = `${ano}-${String(mi + 1).padStart(2, "0")}`;
+    painelReabrir = () => abrirFeriadosMes(ano, mi);   // redesenha depois de trocar status/banco
     const nome = d0.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
     const diasM = new Date(ano, mi + 1, 0).getDate(), hoje = new Date();
     const ehHoje = (n) => hoje.getFullYear() === ano && hoje.getMonth() === mi && hoje.getDate() === n;
@@ -3220,6 +3222,8 @@
       <div class="calf-grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span class="calf-sem">${x}</span>`).join("")}${cels.join("")}</div>
       <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span><span><i class="fer-ponto recesso"></i>Recesso</span></div>
       ${listaFeriadosHtml(lista, mi)}
+      <div class="fer-lista"><h4>Entradas e despesas do mês</h4></div>
+      <div class="explica-lista">${tabelaMesHtml(mesIso).html}</div>
       <div class="modal-acoes"><button class="btn" id="btnFecharFer">Fechar</button></div>`);
     document.getElementById("btnFecharFer").onclick = fecharModal;
     document.querySelectorAll("#modal .calf-dia[data-dia]").forEach((c) => {
@@ -4405,12 +4409,10 @@
 
   // tipo: "receitas" (barra verde) ou "despesas" (barra vermelha) mostram só
   // aquele lado do mês; sem tipo (nome do mês), as duas, como antes
-  function explicarMes(ponto, tipo) {
-    if (!ponto || !ponto.mes) return;
-    if (tipo === "receitas" || tipo === "despesas") { explicarMesTipo(ponto, tipo); return; }
+  // tabela do mês (receitas + despesas, com status/banco e o rodapé Entradas/Despesas/Saldo),
+  // usada no painel do mês e no calendário de feriados
+  function tabelaMesHtml(mes) {
     const d = DADOS;
-    const mes = ponto.mes;
-    painelReabrir = () => explicarMes(ponto);   // redesenha depois de trocar status/banco
     const linha = (r, v, c) => `<div class="kv"><span class="dim">${rotuloPainel(r)}</span><b class="${c || ""}">${v}</b></div>`;
     // mesmo formato dos painéis "Receitas do mês" e "Despesas do mês":
     // todos os lançamentos do mês, com banco, status e valor, e o saldo no fim
@@ -4425,18 +4427,29 @@
     // o mês segue o status: os totais contam só o que está Pago
     const totE = totalEntradasEfetivas(d, mes), totD = totalDespesasPagasMes(d, mes);
     const saldo = totE - totD;
-    const nomeMes = new Date(mes + "-01T00:00:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 
-    painelSimples(nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1),
-      totE > 0 ? (saldo / totE) * 100 : 0, saldo < 0 ? "das receitas: o mês fechou no negativo" : "das receitas sobraram neste mês", "receitas − despesas do mês",
-      cabecalhoColunasPainel() +
+    const html = cabecalhoColunasPainel() +
       (todos.length ? todos.sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")) || (a.sinal === "+" && b.sinal === "+" ? F.ordemNoDia(a) - F.ordemNoDia(b) : 0)).map(linhaItem).join("") : vazio("Nenhum lançamento no mês")) +
       // rodapé igual ao dos históricos: Entradas, Despesas e Saldo do mês (só o que está Pago)
       `<div class="extrato-tabela rodape-painel"><div class="extrato-resumo">
         ${celResumo("Entradas", "Ent.", totE, "+", "up fluxo")}
         ${celResumo("Despesas", "Desp.", totD, "−", "down fluxo")}
         ${celResumo("Saldo", "Sal.", Math.abs(saldo), saldo > 0 ? "+" : saldo < 0 ? "−" : "", corSinal(saldo))}
-      </div></div>`,
+      </div></div>`;
+    return { html, totE, totD, saldo };
+  }
+
+  function explicarMes(ponto, tipo) {
+    if (!ponto || !ponto.mes) return;
+    if (tipo === "receitas" || tipo === "despesas") { explicarMesTipo(ponto, tipo); return; }
+    const mes = ponto.mes;
+    painelReabrir = () => explicarMes(ponto);   // redesenha depois de trocar status/banco
+    const { html: tabela, totE, saldo } = tabelaMesHtml(mes);
+    const nomeMes = new Date(mes + "-01T00:00:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+
+    painelSimples(nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1),
+      totE > 0 ? (saldo / totE) * 100 : 0, saldo < 0 ? "das receitas: o mês fechou no negativo" : "das receitas sobraram neste mês", "receitas − despesas do mês",
+      tabela,
       "despesas", { rotulo: "Abrir", acao: () => { navegarPara("despesas"); mesDespesas = mes; renderRota(); } });
     // mês no negativo: o percentual aparece com "−" e em vermelho
     if (saldo < 0) { const b = document.querySelector("#modal .explica-pct b"); if (b) { b.textContent = "−" + b.textContent; b.classList.add("down"); } }
