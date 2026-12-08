@@ -3653,7 +3653,7 @@ html.mercado-fechado .selo-tag.selo-mercado { background: rgba(255, 77, 109, .14
 .la-fer.feriado, .la-fer.ponto { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--painel); }
 .la-fer.feriado { background: var(--down); }
 .la-fer.ponto { background: var(--vi); }
-.la-fer.recesso { height: 3px; margin-top: -1.5px; border-radius: 3px; background: rgba(255,167,38,.45); z-index: 0; }
+.la-fer.recesso { top: 0; bottom: 0; height: auto; margin: 0; border-radius: 6px; background: repeating-linear-gradient(135deg, #FFA726 0 4px, #FFC56B 4px 7px); box-shadow: 0 0 6px rgba(255,167,38,.7); z-index: 0; }
 .la-mes.futuro .la-fer { top: calc(50% - 1px); }
 button.la-mes.futuro { cursor: pointer; }
 .fer-lista { margin-top: 14px; }
@@ -3666,3 +3666,14 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-tipo.feriado { color: var(--down); }
 .fer-tipo.ponto { color: var(--vi); }
 .fer-tipo.recesso { color: rgba(255,167,38,.8); }
+.la-mes.futuro .la-fer.recesso { top: -1px; bottom: -1px; }
+/* bolinha com o total de feriados + pontos facultativos do mês (mesmo tamanho do check) */
+.la-qtd { flex: none; align-self: center; display: inline-grid; place-items: center; width: 1.05em; height: 1.05em; border-radius: 50%; background: rgba(255,92,106,.16); border: 1px solid rgba(255,92,106,.6); }
+.la-qtd b { font-size: .68em; font-weight: 800; line-height: 1; color: var(--down); font-variant-numeric: tabular-nums; }
+@media (min-width: 761px) and (max-width: 1000px) { .la-qtd { width: 1em; height: 1em; } }
+@media (min-width: 761px) and (max-width: 860px) { .la-qtd { width: .85em; height: .85em; } }
+@media (max-width: 760px) { .la-qtd { display: none; } }
+@media (max-width: 1320px) { .la-rot:has(.la-qtd) .la-ano { display: none; } }   /* com a bolinha de feriados, o ano sai antes */
+/* telas até 1100px: com a bolinha de feriados os nomes completos não cabem, ficam as abreviações */
+@media (min-width: 761px) and (max-width: 1100px) { .la-meses:has(.la-qtd) .la-longo { display: none; } .la-meses:has(.la-qtd) .la-curto { display: inline; } }
+@media (min-width: 761px) and (max-width: 900px) { .la-rot:has(.la-qtd) small { display: none; } }
