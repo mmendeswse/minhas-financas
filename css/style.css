@@ -3653,7 +3653,7 @@ html.mercado-fechado .selo-tag.selo-mercado { background: rgba(255, 77, 109, .14
 .la-fer.feriado, .la-fer.ponto { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--painel); }
 .la-fer.feriado { background: var(--down); }
 .la-fer.ponto { background: #FFD23F; }
-.la-fer.recesso { top: 0; bottom: 0; height: auto; margin: 0; border-radius: 6px; background: repeating-linear-gradient(135deg, #7A1F3D 0 4px, #A8355A 4px 7px); box-shadow: 0 0 6px rgba(168,53,90,.6); z-index: 0; }
+.la-fer.recesso { top: 0; bottom: 0; height: auto; margin: 0; border-radius: 6px; background: repeating-linear-gradient(135deg, #E06A00 0 4px, #FF9A33 4px 7px); box-shadow: 0 0 6px rgba(255,140,26,.6); z-index: 0; }
 .la-mes.futuro .la-fer { top: calc(50% - 1px); }
 button.la-mes.futuro { cursor: pointer; }
 .fer-lista { margin-top: 14px; }
@@ -3661,11 +3661,11 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-ponto { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; vertical-align: middle; }
 .fer-ponto.feriado { background: var(--down); }
 .fer-ponto.ponto { background: #FFD23F; }
-.fer-ponto.recesso { width: 12px; height: 4px; border-radius: 3px; background: #A8355A; }
+.fer-ponto.recesso { width: 12px; height: 4px; border-radius: 3px; background: #FF8C1A; }
 .fer-tipo { font-size: 12px; font-weight: 700; white-space: nowrap; }
 .fer-tipo.feriado { color: var(--down); }
 .fer-tipo.ponto { color: #FFD23F; }
-.fer-tipo.recesso { color: #D0587F; }
+.fer-tipo.recesso { color: #FF9A33; }
 .la-mes.futuro .la-fer.recesso { top: -1px; bottom: -1px; }
 /* bolinha com o total de feriados + pontos facultativos do mês (mesmo tamanho do check) */
 .la-qtd { flex: none; align-self: center; display: inline-grid; place-items: center; width: 1.05em; height: 1.05em; border-radius: 50%; background: rgba(255,92,106,.16); border: 1px solid rgba(255,92,106,.6); }
@@ -3689,7 +3689,7 @@ button.la-mes.futuro { cursor: pointer; }
 .calf-dia { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-size: 14px; font-weight: 600; color: var(--texto); font-variant-numeric: tabular-nums; }
 .calf-dia.vazio { visibility: hidden; }
 .calf-dia.fds { color: var(--dim); }
-.calf-dia.rec { border-radius: 8px; background: repeating-linear-gradient(135deg, rgba(168,53,90,.45) 0 5px, rgba(122,31,61,.25) 5px 9px); color: #F0A9BF; }
+.calf-dia.rec { border-radius: 8px; background: repeating-linear-gradient(135deg, rgba(255,140,26,.38) 0 5px, rgba(255,140,26,.16) 5px 9px); color: #FFC48A; }
 .calf-dia.feriado { background: var(--down); color: #fff; border-radius: 50%; }
 .calf-dia.ponto { background: #FFD23F; color: #1A1400; border-radius: 50%; }
 .calf-dia.hoje { box-shadow: 0 0 0 2px var(--cy); }
@@ -3707,3 +3707,14 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-balao .fb-desc { margin-top: 4px; font-size: 12px; }
 .lm-emoji { display: inline-block; width: 1.4em; margin-right: 6px; text-align: center; }
 .fer-lista .kv.lm-saldo { border-top: 1px solid var(--linha-2); font-weight: 800; } .fer-lista .kv.lm-saldo > span { font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; color: var(--dim); }
+/* calendário: bolinhas de entradas (verde) e despesas (vermelho) embaixo do número */
+.calf-mov { position: absolute; left: 0; right: 0; bottom: 12%; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
+.calf-mov b { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--painel); }
+.calf-mov b.e { background: var(--up); }
+.calf-mov b.d { background: #FF8A95; }
+.calf-dia.feriado .calf-mov b, .calf-dia.ponto .calf-mov b { box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); }
+.fer-ponto.mov-e { width: 6px; height: 6px; background: var(--up); }
+.fer-ponto.mov-d { width: 6px; height: 6px; background: #FF8A95; }
+.fer-balao .fb-lanc { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.fer-balao .fb-lanc b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fer-balao .fb-lanc b.up { color: var(--up); } .fer-balao .fb-lanc b.down { color: var(--down); }
