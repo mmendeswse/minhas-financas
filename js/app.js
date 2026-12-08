@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.697";
+  const VERSAO_APP = "3.6.698";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3147,10 +3147,12 @@
   };
   // marcas na barra do mês: ponto para um dia, faixa para recesso
   function marcasFeriados(lista, diasMes, mi) {
-    // na linha do tempo só feriados e pontos facultativos (recesso fica no calendário)
-    return lista.filter((f) => f.tipo !== "recesso").map((f) =>
-      `<em class="la-fer ${f.tipo}" data-fer-mi="${mi}" data-fer-dia="${f.d1}" style="left:${((f.d1 - 0.5) / diasMes * 100).toFixed(2)}%"></em>`).join("");
+    // pontos para feriado/ponto facultativo e faixa para o recesso
+    return lista.map((f) => f.tipo === "recesso"
+      ? `<em class="la-fer recesso" style="left:${((f.d1 - 1) / diasMes * 100).toFixed(2)}%;width:${((f.d2 - f.d1 + 1) / diasMes * 100).toFixed(2)}%"></em>`
+      : `<em class="la-fer ${f.tipo}" style="left:${((f.d1 - 0.5) / diasMes * 100).toFixed(2)}%"></em>`).join("");
   }
+
 
   // balão com o que é o feriado (toque na bolinha da barra ou num dia do calendário)
   function fecharBalaoFeriado() { const b = document.getElementById("ferBalao"); if (b) b.remove(); }
@@ -3269,8 +3271,7 @@
       const rot = s.rotulo.charAt(0).toUpperCase() + s.rotulo.slice(1);
       const diasM = new Date(ano, i + 1, 0).getDate();
       const fers = feriadosDoMes(ano, i);
-      const fersLA = fers.filter((f) => f.tipo !== "recesso");
-      const dicaFer = fersLA.length ? `\n\nFeriados:\n${fersLA.map((f) => `${dataCurtaFer(f, i)} · ${f.rotulo} – ${f.nome}`).join("\n")}` : "";
+      const dicaFer = fers.length ? `\n\nFeriados:\n${fers.map((f) => `${dataCurtaFer(f, i)} · ${f.rotulo} – ${f.nome}`).join("\n")}` : "";
       const marcas = marcasFeriados(fers, diasM, i);
       // bolinha à direita do nome: quantos feriados + pontos facultativos o mês tem
       const nFer = fers.filter((f) => f.tipo !== "recesso").length;
