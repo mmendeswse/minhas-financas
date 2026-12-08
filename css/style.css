@@ -3677,3 +3677,21 @@ button.la-mes.futuro { cursor: pointer; }
 /* telas até 1100px: com a bolinha de feriados os nomes completos não cabem, ficam as abreviações */
 @media (min-width: 761px) and (max-width: 1100px) { .la-meses:has(.la-qtd) .la-longo { display: none; } .la-meses:has(.la-qtd) .la-curto { display: inline; } }
 @media (min-width: 761px) and (max-width: 900px) { .la-rot:has(.la-qtd) small { display: none; } }
+/* bolinha de feriados clicável e o calendário do mês */
+.la-qtd { cursor: pointer; transition: transform .15s; }
+.la-qtd:hover { transform: scale(1.15); background: rgba(255,92,106,.3); }
+.calf-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.calf-topo h3 { margin: 0; text-align: center; flex: 1; }
+.calf-topo .btn-icone { font-size: 20px; line-height: 1; min-width: 36px; }
+.calf-resumo { text-align: center; margin: 6px 0 12px; font-size: 13px; }
+.calf-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 420px; margin: 0 auto; }
+.calf-sem { text-align: center; font-size: 11px; font-weight: 700; color: var(--dim); padding: 2px 0 4px; }
+.calf-dia { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-size: 14px; font-weight: 600; color: var(--texto); font-variant-numeric: tabular-nums; }
+.calf-dia.vazio { visibility: hidden; }
+.calf-dia.fds { color: var(--dim); }
+.calf-dia.rec { border-radius: 8px; background: repeating-linear-gradient(135deg, rgba(255,167,38,.28) 0 5px, rgba(255,167,38,.14) 5px 9px); color: #FFC56B; }
+.calf-dia.feriado { background: var(--down); color: #fff; border-radius: 50%; }
+.calf-dia.ponto { background: var(--vi); color: #fff; border-radius: 50%; }
+.calf-dia.hoje { box-shadow: 0 0 0 2px var(--cy); }
+.calf-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 12px 0 0; font-size: 12px; color: var(--dim); }
+.calf-legenda i { margin-right: 6px; }
