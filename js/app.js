@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.684";
+  const VERSAO_APP = "3.6.685";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1701,7 +1701,7 @@
       const qtdLA = e.target.closest('#linhaAno .la-qtd');
       if (qtdLA) { e.preventDefault(); e.stopPropagation(); abrirFeriadosMes(new Date().getFullYear(), +qtdLA.dataset.mi); return; }
       const mesLA = e.target.closest('#linhaAno [data-mes]');
-      if (mesLA) { e.preventDefault(); explicarMes({ mes: mesLA.dataset.mes, feriados: true }); return; }
+      if (mesLA) { e.preventDefault(); explicarMes({ mes: mesLA.dataset.mes }); return; }
       const ferLA = e.target.closest('#linhaAno [data-fer-mes]');
       if (ferLA) { e.preventDefault(); abrirFeriadosMes(new Date().getFullYear(), +ferLA.dataset.ferMes); }
     });
@@ -4398,8 +4398,7 @@
         ${celResumo("Despesas", "Desp.", totD, "−", "down fluxo")}
         ${celResumo("Saldo", "Sal.", Math.abs(saldo), saldo > 0 ? "+" : saldo < 0 ? "−" : "", corSinal(saldo))}
       </div></div>`,
-      "despesas", { rotulo: "Abrir", acao: () => { navegarPara("despesas"); mesDespesas = mes; renderRota(); } },
-      ponto.feriados ? listaFeriadosHtml(feriadosDoMes(+mes.slice(0, 4), +mes.slice(5, 7) - 1), +mes.slice(5, 7) - 1) : "");
+      "despesas", { rotulo: "Abrir", acao: () => { navegarPara("despesas"); mesDespesas = mes; renderRota(); } });
     // mês no negativo: o percentual aparece com "−" e em vermelho
     if (saldo < 0) { const b = document.querySelector("#modal .explica-pct b"); if (b) { b.textContent = "−" + b.textContent; b.classList.add("down"); } }
   }
