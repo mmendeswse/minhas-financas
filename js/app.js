@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.679";
+  const VERSAO_APP = "3.6.680";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1012,7 +1012,7 @@
   // sozinha a cada mês, então uma conta que se repete sem fim aparece sempre
   // com um ano de antecedência)
   const MESES_AGENDA = 12;
-  // despesas e entradas: uma notificação só, 1 minuto antes do evento
+  // todos os eventos (despesas, entradas e prazos de metas): uma notificação só, 1 minuto antes
   const ALERTA_LANC = [1];
   // regra de repetição do Google Agenda (RFC 5545) para uma série do sistema,
   // a partir da data da primeira ocorrência depois da janela
@@ -1110,7 +1110,7 @@
     if (itens.receitas) d.entradas.forEach((reg) => serie(reg, "rc"));
     if (itens.metas) (d.metas || []).forEach((mt) => {
       if (!mt.prazo || mt.prazo.slice(0, 7) < meses[0] || Number(mt.atual || 0) >= Number(mt.objetivo || 0)) return;
-      add({ chave: `mt:${mt.id}:${mt.prazo}`, titulo: `🎯 Prazo Meta: ${mt.nome || "Meta"}`, data: mt.prazo, hora: "09:00", duracao: 30, alertas: [0, 10080],
+      add({ chave: `mt:${mt.id}:${mt.prazo}`, titulo: `🎯 Prazo Meta: ${mt.nome || "Meta"}`, data: mt.prazo, hora: "09:00", duracao: 30, alertas: ALERTA_LANC,
         descricao: `Objetivo ${brl(mt.objetivo)} · guardado até agora ${brl(mt.atual || 0)}`, cor: "9" });
     });
     return lista;
