@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.695";
+  const VERSAO_APP = "3.6.697";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3147,22 +3147,25 @@
   };
   // marcas na barra do mês: ponto para um dia, faixa para recesso
   function marcasFeriados(lista, diasMes, mi) {
-    return lista.map((f, k) => f.tipo === "recesso"
-      ? `<em class="la-fer recesso" data-fer-mi="${mi}" data-fer-k="${k}" style="left:${((f.d1 - 1) / diasMes * 100).toFixed(2)}%;width:${((f.d2 - f.d1 + 1) / diasMes * 100).toFixed(2)}%"></em>`
-      : `<em class="la-fer ${f.tipo}" data-fer-mi="${mi}" data-fer-dia="${f.d1}" style="left:${((f.d1 - 0.5) / diasMes * 100).toFixed(2)}%"></em>`).join("");
+    // na linha do tempo só feriados e pontos facultativos (recesso fica no calendário)
+    return lista.filter((f) => f.tipo !== "recesso").map((f) =>
+      `<em class="la-fer ${f.tipo}" data-fer-mi="${mi}" data-fer-dia="${f.d1}" style="left:${((f.d1 - 0.5) / diasMes * 100).toFixed(2)}%"></em>`).join("");
   }
+
   // balão com o que é o feriado (toque na bolinha da barra ou num dia do calendário)
   function fecharBalaoFeriado() { const b = document.getElementById("ferBalao"); if (b) b.remove(); }
-  function mostrarBalaoFeriado(alvo, itens, mi) {
+  function mostrarBalaoFeriado(alvo, itens, mi, lancs) {
     fecharBalaoFeriado();
-    if (!itens.length) return;
+    lancs = lancs || [];
+    if (!itens.length && !lancs.length) return;
     const b = document.createElement("div");
     b.id = "ferBalao"; b.className = "fer-balao"; b.setAttribute("role", "dialog");
     b.innerHTML = itens.map((f) => `<div class="fb-item">
         <div class="fb-topo"><i class="fer-ponto ${f.tipo}"></i><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b><span class="dim">${dataCurtaFer(f, mi)}</span></div>
         <div class="fb-nome">${esc(f.nome)}</div>
         ${f.desc ? `<div class="fb-desc dim">${esc(f.desc)}</div>` : ""}
-      </div>`).join("");
+      </div>`).join("") + (lancs.length ? `<div class="fb-item fb-lancs">${lancs.map((it) =>
+        `<div class="fb-lanc"><span><span class="lm-emoji">${emojiDe(it)}</span>${esc(it.descricao || "")}</span><b class="${it.cor}">${it.sinal}${brl(it.valor)}</b></div>`).join("")}</div>` : "");
     document.body.appendChild(b);
     const r = alvo.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
     let x = r.left + r.width / 2 - w / 2;
@@ -3209,14 +3212,22 @@
     const ehHoje = (n) => hoje.getFullYear() === ano && hoje.getMonth() === mi && hoje.getDate() === n;
     const cels = [];
     for (let k = 0; k < d0.getDay(); k++) cels.push('<span class="calf-dia vazio"></span>');
+    // entradas e despesas do mês por dia (bolinhas verdes/vermelhas embaixo do número)
+    const lancsMes = [
+      ...listaEntradasTodasMes(DADOS, mesIso).map((e) => ({ ...e, sinal: "+", cor: "up" })),
+      ...listaDespesasTodasMes(DADOS, mesIso).map((x) => ({ ...x, sinal: "−", cor: "down" }))
+    ];
+    const lancsDia = (n) => lancsMes.filter((it) => String(it.data || "").slice(0, 10) === `${mesIso}-${String(n).padStart(2, "0")}`);
     for (let n = 1; n <= diasM; n++) {
       const doDia = lista.filter((f) => n >= f.d1 && n <= f.d2);
+      const ld = lancsDia(n), temE = ld.some((x) => x.cor === "up"), temD = ld.some((x) => x.cor === "down");
+      const mov = ld.length ? `<i class="calf-mov">${temE ? '<b class="e"></b>' : ""}${temD ? '<b class="d"></b>' : ""}</i>` : "";
       const dia1 = doDia.find((f) => f.tipo === "feriado") || doDia.find((f) => f.tipo === "ponto");
       const rec = doDia.some((f) => f.tipo === "recesso");
       const sem = new Date(ano, mi, n).getDay();
       const cls = ["calf-dia", dia1 ? dia1.tipo : "", rec ? "rec" : "", sem === 0 || sem === 6 ? "fds" : "", ehHoje(n) ? "hoje" : ""].filter(Boolean).join(" ");
-      const dica = doDia.map((f) => `${f.rotulo} – ${f.nome}`).join("\n");
-      cels.push(`<span class="${cls}"${dica ? ` title="${esc(dica)}" data-dia="${n}" role="button"` : ""}>${n}</span>`);
+      const dica = [...doDia.map((f) => `${f.rotulo} – ${f.nome}`), ...ld.map((x) => `${x.sinal}${brl(x.valor)} ${x.descricao || ""}`)].join("\n");
+      cels.push(`<span class="${cls}"${dica ? ` title="${esc(dica)}" data-dia="${n}" role="button"` : ""}>${n}${mov}</span>`);
     }
     const nFer = lista.filter((f) => f.tipo === "feriado").length, nPonto = lista.filter((f) => f.tipo === "ponto").length;
     const resumo = [nFer ? `${nFer} Feriado${nFer > 1 ? "s" : ""}` : "", nPonto ? `${nPonto} Ponto${nPonto > 1 ? "s" : ""} Facultativo${nPonto > 1 ? "s" : ""}` : "", lista.some((f) => f.tipo === "recesso") ? "Recesso" : ""].filter(Boolean).join(" · ");
@@ -3227,11 +3238,11 @@
       </div>
       <p class="calf-resumo dim">${resumo || "Nenhum Feriado Neste Mês"}</p>
       <div class="calf-grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span class="calf-sem">${x}</span>`).join("")}${cels.join("")}</div>
-      <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span><span><i class="fer-ponto recesso"></i>Recesso</span></div>
+      <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span><span><i class="fer-ponto recesso"></i>Recesso</span><span><i class="fer-ponto mov-e"></i>Entrada</span><span><i class="fer-ponto mov-d"></i>Despesa</span></div>
       ${listaFeriadosHtml(lista, mi)}
       ${lancamentosMesHtml(mesIso)}`);
     document.querySelectorAll("#modal .calf-dia[data-dia]").forEach((c) => {
-      c.onclick = (ev) => { ev.stopPropagation(); mostrarBalaoFeriado(c, itensDoDia(lista, +c.dataset.dia), mi); };
+      c.onclick = (ev) => { ev.stopPropagation(); mostrarBalaoFeriado(c, itensDoDia(lista, +c.dataset.dia), mi, lancsDia(+c.dataset.dia)); };
     });
     document.getElementById("calfAnt").onclick = () => { fecharBalaoFeriado(); abrirFeriadosMes(ano, mi - 1); };
     document.getElementById("calfProx").onclick = () => { fecharBalaoFeriado(); abrirFeriadosMes(ano, mi + 1); };
@@ -3258,7 +3269,8 @@
       const rot = s.rotulo.charAt(0).toUpperCase() + s.rotulo.slice(1);
       const diasM = new Date(ano, i + 1, 0).getDate();
       const fers = feriadosDoMes(ano, i);
-      const dicaFer = fers.length ? `\n\nFeriados:\n${fers.map((f) => `${dataCurtaFer(f, i)} · ${f.rotulo} – ${f.nome}`).join("\n")}` : "";
+      const fersLA = fers.filter((f) => f.tipo !== "recesso");
+      const dicaFer = fersLA.length ? `\n\nFeriados:\n${fersLA.map((f) => `${dataCurtaFer(f, i)} · ${f.rotulo} – ${f.nome}`).join("\n")}` : "";
       const marcas = marcasFeriados(fers, diasM, i);
       // bolinha à direita do nome: quantos feriados + pontos facultativos o mês tem
       const nFer = fers.filter((f) => f.tipo !== "recesso").length;
