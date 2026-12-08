@@ -3649,8 +3649,7 @@ html.mercado-fechado .selo-tag.selo-mercado { background: rgba(255, 77, 109, .14
 @media (max-width: 1100px) { .la-ano { display: none; } }
 
 /* Linha do tempo: feriados (agenda "Feriados") marcados na barra de cada mês */
-.la-fer { position: absolute; top: 50%; z-index: 1; cursor: pointer; }
-.la-fer::before { content: ""; position: absolute; inset: -7px -4px; }   /* área de toque maior que a bolinha */
+.la-fer { position: absolute; top: 50%; z-index: 1; pointer-events: none; }   /* só indica: o toque vai para o mês (abre o calendário) */
 .la-fer.feriado, .la-fer.ponto { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--painel); }
 .la-fer.feriado { background: var(--down); }
 .la-fer.ponto { background: #FFD23F; }
@@ -3696,7 +3695,6 @@ button.la-mes.futuro { cursor: pointer; }
 .calf-dia.hoje { box-shadow: 0 0 0 2px var(--cy); }
 .calf-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 12px 0 0; font-size: 12px; color: var(--dim); }
 .calf-legenda i { margin-right: 6px; }
-.la-fer.feriado:hover, .la-fer.ponto:hover { transform: scale(1.35); }
 .calf-dia[data-dia] { cursor: pointer; }
 .calf-dia[data-dia]:hover { filter: brightness(1.15); }
 /* balão: do que se trata o feriado */
@@ -3707,3 +3705,4 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-balao .fb-topo .dim { margin-left: auto; font-variant-numeric: tabular-nums; }
 .fer-balao .fb-nome { margin-top: 4px; font-weight: 700; font-size: 14px; }
 .fer-balao .fb-desc { margin-top: 4px; font-size: 12px; }
+.lm-emoji { display: inline-block; width: 1.4em; margin-right: 6px; text-align: center; }
