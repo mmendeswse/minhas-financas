@@ -3653,7 +3653,7 @@ html.mercado-fechado .selo-tag.selo-mercado { background: rgba(255, 77, 109, .14
 .la-fer.feriado, .la-fer.ponto { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--painel); }
 .la-fer.feriado { background: var(--down); }
 .la-fer.ponto { background: #FFD23F; }
-.la-fer.recesso { top: 0; bottom: 0; height: auto; margin: 0; border-radius: 6px; background: repeating-linear-gradient(135deg, #9AA9B4 0 4px, #C7D2DA 4px 7px); box-shadow: 0 0 6px rgba(199,210,218,.45); z-index: 0; }
+.la-fer.recesso { top: 0; bottom: 0; height: auto; margin: 0; border-radius: 6px; background: repeating-linear-gradient(135deg, #8E5BE8 0 4px, #B892FF 4px 7px); box-shadow: 0 0 6px rgba(166,107,255,.6); z-index: 0; }
 .la-mes.futuro .la-fer { top: calc(50% - 1px); }
 button.la-mes.futuro { cursor: pointer; }
 .fer-lista { margin-top: 14px; }
@@ -3661,11 +3661,11 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-ponto { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; vertical-align: middle; }
 .fer-ponto.feriado { background: var(--down); }
 .fer-ponto.ponto { background: #FFD23F; }
-.fer-ponto.recesso { width: 12px; height: 4px; border-radius: 3px; background: #9AA9B4; }
+.fer-ponto.recesso { width: 12px; height: 4px; border-radius: 3px; background: #A66BFF; }
 .fer-tipo { font-size: 12px; font-weight: 700; white-space: nowrap; }
 .fer-tipo.feriado { color: var(--down); }
 .fer-tipo.ponto { color: #FFD23F; }
-.fer-tipo.recesso { color: #AEBBC4; }
+.fer-tipo.recesso { color: #B892FF; }
 .la-mes.futuro .la-fer.recesso { top: -1px; bottom: -1px; }
 /* bolinha com o total de feriados + pontos facultativos do mês (mesmo tamanho do check) */
 .la-qtd { flex: none; align-self: center; display: inline-grid; place-items: center; width: 1.05em; height: 1.05em; border-radius: 50%; background: rgba(255,92,106,.16); border: 1px solid rgba(255,92,106,.6); }
@@ -3689,7 +3689,7 @@ button.la-mes.futuro { cursor: pointer; }
 .calf-dia { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-size: 14px; font-weight: 600; color: var(--texto); font-variant-numeric: tabular-nums; }
 .calf-dia.vazio { visibility: hidden; }
 .calf-dia.fds { color: var(--dim); }
-.calf-dia.rec { border-radius: 8px; background: repeating-linear-gradient(135deg, rgba(174,187,196,.28) 0 5px, rgba(174,187,196,.12) 5px 9px); color: #D3DCE2; }
+.calf-dia.rec { border-radius: 8px; background: repeating-linear-gradient(135deg, rgba(166,107,255,.32) 0 5px, rgba(166,107,255,.14) 5px 9px); color: #D2BBFF; }
 .calf-dia.feriado { background: var(--down); color: #fff; border-radius: 50%; }
 .calf-dia.ponto { background: #FFD23F; color: #1A1400; border-radius: 50%; }
 .calf-dia.hoje { box-shadow: 0 0 0 2px var(--cy); }
@@ -3706,3 +3706,4 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-balao .fb-nome { margin-top: 4px; font-weight: 700; font-size: 14px; }
 .fer-balao .fb-desc { margin-top: 4px; font-size: 12px; }
 .lm-emoji { display: inline-block; width: 1.4em; margin-right: 6px; text-align: center; }
+.fer-lista .kv.lm-saldo { border-top: 1px solid var(--linha-2); font-weight: 800; } .fer-lista .kv.lm-saldo > span { font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; color: var(--dim); }

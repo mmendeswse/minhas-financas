@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.694";
+  const VERSAO_APP = "3.6.695";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3192,9 +3192,12 @@
       ...listaDespesasTodasMes(DADOS, mes).map((x) => ({ ...x, sinal: "−", cor: "down" }))
     ].sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
     const dm = (d) => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : "—";
+    // mesmo saldo da linha do ano e do painel do mês (só o que está Pago)
+    const saldo = totalEntradasEfetivas(DADOS, mes) - totalDespesasPagasMes(DADOS, mes);
     return `<div class="fer-lista"><h4>Entradas e despesas</h4>${itens.length
       ? itens.map((it) => `<div class="kv"><span class="dim"><span class="lm-emoji">${emojiDe(it)}</span>${dm(it.data)} · ${esc(it.descricao || "")}</span><b class="${it.cor}">${it.sinal}${brl(it.valor)}</b></div>`).join("")
-      : '<div class="kv"><span class="dim">Nenhum lançamento no mês</span><b>—</b></div>'}</div>`;
+      : '<div class="kv"><span class="dim">Nenhum lançamento no mês</span><b>—</b></div>'}
+      <div class="kv lm-saldo"><span>Saldo</span><b class="${corSinal(saldo)}">${brlSinal(saldo)}</b></div></div>`;
   }
   function abrirFeriadosMes(ano, mi) {
     const d0 = new Date(ano, mi, 1); ano = d0.getFullYear(); mi = d0.getMonth();
