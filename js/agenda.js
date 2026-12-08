@@ -99,7 +99,20 @@
   // ---------------------------------------------------------------------
   // Calendar API
   // ---------------------------------------------------------------------
-  function api(token, metodo, caminho, corpo) {
+  // o Google limita quantas alterações por segundo aceita: quando responde
+  // "limite de uso" (403 rateLimitExceeded / 429) ou erro passageiro (5xx),
+  // espera um pouco e tenta de novo (1s, 2s, 4s, 8s, 16s) — antes o envio
+  // parava no meio e parte dos eventos ficava sem atualizar
+  const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  function limiteDeUso(e) { return e.status === 429 || e.status >= 500 || (e.status === 403 && /rate ?limit|quota|usageLimits/i.test(e.motivo || "")); }
+  function api(token, metodo, caminho, corpo, tentativa) {
+    tentativa = tentativa || 0;
+    return apiUmaVez(token, metodo, caminho, corpo).catch((e) => {
+      if (tentativa >= 5 || !limiteDeUso(e)) throw e;
+      return esperar(1000 * Math.pow(2, tentativa) + Math.random() * 400).then(() => api(token, metodo, caminho, corpo, tentativa + 1));
+    });
+  }
+  function apiUmaVez(token, metodo, caminho, corpo) {
     return fetch(API + caminho, { method: metodo, headers: Object.assign({ Authorization: "Bearer " + token }, corpo ? { "Content-Type": "application/json" } : {}), body: corpo ? JSON.stringify(corpo) : undefined })
       .catch(() => { throw Object.assign(new Error(navigator.onLine ? "Não consegui falar com o Google Agenda." : "Sem internet agora."), { tipo: "rede" }); })
       .then((r) => {
@@ -107,7 +120,9 @@
         return r.json().catch(() => null).then((j) => {
           if (r.ok) return j;
           const e = new Error(r.status === 401 ? "O acesso ao Google expirou." : r.status === 403 ? "O Google recusou (permissão ou limite de uso)." : r.status === 404 ? "não encontrado" : "O Google Agenda respondeu com erro " + r.status + ".");
-          e.status = r.status; throw e;
+          e.status = r.status;
+          e.motivo = j && j.error ? [j.error.message, ...(j.error.errors || []).map((x) => x.reason)].filter(Boolean).join(" ") : "";
+          throw e;
         });
       });
   }
@@ -242,7 +257,7 @@
         tarefas.push(() => api(token, "DELETE", `/calendars/${encodeURIComponent(cal)}/events/${encodeURIComponent(porChave[k].id)}`).catch((e) => { if (e.status !== 404 && e.status !== 410) throw e; }));
       });
       // poucos de cada vez (o Google limita pedidos por segundo)
-      const rodar = (i) => i >= tarefas.length ? Promise.resolve() : Promise.all(tarefas.slice(i, i + 4).map((f) => f())).then(() => rodar(i + 4));
+      const rodar = (i) => i >= tarefas.length ? Promise.resolve() : Promise.all(tarefas.slice(i, i + 3).map((f) => f())).then(() => esperar(350)).then(() => rodar(i + 3));
       return rodar(0);
     })).then(() => {
       c.ultimoHash = hashTudo(d); c.ultimaVez = new Date().toISOString(); c.ativa = true;
