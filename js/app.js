@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.689";
+  const VERSAO_APP = "3.6.690";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3192,6 +3192,17 @@
   }
   // calendário do mês com os feriados, pontos facultativos e recessos marcados;
   // as setas passam para o mês anterior/seguinte
+  // entradas e despesas do mês no mesmo formato da lista de feriados: data · nome e o valor
+  function lancamentosMesHtml(mes) {
+    const itens = [
+      ...listaEntradasTodasMes(DADOS, mes).map((e) => ({ ...e, sinal: "+", cor: "up" })),
+      ...listaDespesasTodasMes(DADOS, mes).map((x) => ({ ...x, sinal: "−", cor: "down" }))
+    ].sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
+    const dm = (d) => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : "—";
+    return `<div class="fer-lista"><h4>Entradas e despesas do mês</h4>${itens.length
+      ? itens.map((it) => `<div class="kv"><span class="dim">${dm(it.data)} · ${esc(it.descricao || "")}</span><b class="${it.cor}">${it.sinal}${brl(it.valor)}</b></div>`).join("")
+      : '<div class="kv"><span class="dim">Nenhum lançamento no mês</span><b>—</b></div>'}</div>`;
+  }
   function abrirFeriadosMes(ano, mi) {
     const d0 = new Date(ano, mi, 1); ano = d0.getFullYear(); mi = d0.getMonth();
     const lista = feriadosDoMes(ano, mi);
@@ -3222,8 +3233,7 @@
       <div class="calf-grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span class="calf-sem">${x}</span>`).join("")}${cels.join("")}</div>
       <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span><span><i class="fer-ponto recesso"></i>Recesso</span></div>
       ${listaFeriadosHtml(lista, mi)}
-      <div class="fer-lista"><h4>Entradas e despesas do mês</h4></div>
-      <div class="explica-lista">${tabelaMesHtml(mesIso).html}</div>
+      ${lancamentosMesHtml(mesIso)}
       <div class="modal-acoes"><button class="btn" id="btnFecharFer">Fechar</button></div>`);
     document.getElementById("btnFecharFer").onclick = fecharModal;
     document.querySelectorAll("#modal .calf-dia[data-dia]").forEach((c) => {
