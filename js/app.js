@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.692";
+  const VERSAO_APP = "3.6.695";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1697,14 +1697,6 @@
       if (alvo) { e.preventDefault(); navegarPara("detalhe-dolar"); return; }
       const acao = e.target.closest('#tickerTape [data-acao="ir-acao"]');
       if (acao) { e.preventDefault(); navegarPara("detalhe-acao", acao.dataset.id); return; }
-      // bolinha/faixa de feriado na barra: mostra do que se trata
-      const ferMarca = e.target.closest('#linhaAno .la-fer');
-      if (ferMarca) {
-        e.preventDefault(); e.stopPropagation();
-        const mi = +ferMarca.dataset.ferMi, lista = feriadosDoMes(new Date().getFullYear(), mi);
-        mostrarBalaoFeriado(ferMarca, ferMarca.dataset.ferK != null ? [lista[+ferMarca.dataset.ferK]] : itensDoDia(lista, +ferMarca.dataset.ferDia), mi);
-        return;
-      }
       // bolinha com o total de feriados: abre o calendário do mês
       const qtdLA = e.target.closest('#linhaAno .la-qtd');
       if (qtdLA) { e.preventDefault(); e.stopPropagation(); abrirFeriadosMes(new Date().getFullYear(), +qtdLA.dataset.mi); return; }
@@ -3188,7 +3180,7 @@
   function itensDoDia(lista, dia) { return lista.filter((f) => dia >= f.d1 && dia <= f.d2).sort((a, b) => (a.tipo === "recesso") - (b.tipo === "recesso")); }
   function listaFeriadosHtml(lista, mi) {
     if (!lista.length) return "";
-    return `<div class="fer-lista"><h4>Feriados e recessos do mês</h4>${lista.map((f) =>
+    return `<div class="fer-lista"><h4>Feriados e recessos</h4>${lista.map((f) =>
       `<div class="kv"><span class="dim"><i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · ${esc(f.nome)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
   }
   // calendário do mês com os feriados, pontos facultativos e recessos marcados;
@@ -3200,9 +3192,12 @@
       ...listaDespesasTodasMes(DADOS, mes).map((x) => ({ ...x, sinal: "−", cor: "down" }))
     ].sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
     const dm = (d) => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : "—";
-    return `<div class="fer-lista"><h4>Entradas e despesas do mês</h4>${itens.length
-      ? itens.map((it) => `<div class="kv"><span class="dim">${dm(it.data)} · ${esc(it.descricao || "")}</span><b class="${it.cor}">${it.sinal}${brl(it.valor)}</b></div>`).join("")
-      : '<div class="kv"><span class="dim">Nenhum lançamento no mês</span><b>—</b></div>'}</div>`;
+    // mesmo saldo da linha do ano e do painel do mês (só o que está Pago)
+    const saldo = totalEntradasEfetivas(DADOS, mes) - totalDespesasPagasMes(DADOS, mes);
+    return `<div class="fer-lista"><h4>Entradas e despesas</h4>${itens.length
+      ? itens.map((it) => `<div class="kv"><span class="dim"><span class="lm-emoji">${emojiDe(it)}</span>${dm(it.data)} · ${esc(it.descricao || "")}</span><b class="${it.cor}">${it.sinal}${brl(it.valor)}</b></div>`).join("")
+      : '<div class="kv"><span class="dim">Nenhum lançamento no mês</span><b>—</b></div>'}
+      <div class="kv lm-saldo"><span>Saldo</span><b class="${corSinal(saldo)}">${brlSinal(saldo)}</b></div></div>`;
   }
   function abrirFeriadosMes(ano, mi) {
     const d0 = new Date(ano, mi, 1); ano = d0.getFullYear(); mi = d0.getMonth();
@@ -3234,9 +3229,7 @@
       <div class="calf-grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span class="calf-sem">${x}</span>`).join("")}${cels.join("")}</div>
       <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span><span><i class="fer-ponto recesso"></i>Recesso</span></div>
       ${listaFeriadosHtml(lista, mi)}
-      ${lancamentosMesHtml(mesIso)}
-      <div class="modal-acoes"><button class="btn primario salvar" id="btnVerMesFer">Ver receitas e despesas</button></div>`);
-    document.getElementById("btnVerMesFer").onclick = () => { fecharModal(); explicarMes({ mes: mesIso }); };
+      ${lancamentosMesHtml(mesIso)}`);
     document.querySelectorAll("#modal .calf-dia[data-dia]").forEach((c) => {
       c.onclick = (ev) => { ev.stopPropagation(); mostrarBalaoFeriado(c, itensDoDia(lista, +c.dataset.dia), mi); };
     });
