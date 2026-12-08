@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.688";
+  const VERSAO_APP = "3.6.689";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3212,13 +3212,13 @@
       cels.push(`<span class="${cls}"${dica ? ` title="${esc(dica)}" data-dia="${n}" role="button"` : ""}>${n}</span>`);
     }
     const nFer = lista.filter((f) => f.tipo === "feriado").length, nPonto = lista.filter((f) => f.tipo === "ponto").length;
-    const resumo = [nFer ? `${nFer} feriado${nFer > 1 ? "s" : ""}` : "", nPonto ? `${nPonto} ponto${nPonto > 1 ? "s" : ""} facultativo${nPonto > 1 ? "s" : ""}` : "", lista.some((f) => f.tipo === "recesso") ? "recesso" : ""].filter(Boolean).join(" · ");
+    const resumo = [nFer ? `${nFer} Feriado${nFer > 1 ? "s" : ""}` : "", nPonto ? `${nPonto} Ponto${nPonto > 1 ? "s" : ""} Facultativo${nPonto > 1 ? "s" : ""}` : "", lista.some((f) => f.tipo === "recesso") ? "Recesso" : ""].filter(Boolean).join(" · ");
     abrirModal(`<div class="calf-topo">
         <button type="button" class="btn btn-icone" id="calfAnt" aria-label="Mês anterior">‹</button>
         <h3>${nome.charAt(0).toUpperCase() + nome.slice(1)}</h3>
         <button type="button" class="btn btn-icone" id="calfProx" aria-label="Próximo mês">›</button>
       </div>
-      <p class="calf-resumo dim">${resumo || "Nenhum feriado neste mês"}</p>
+      <p class="calf-resumo dim">${resumo || "Nenhum Feriado Neste Mês"}</p>
       <div class="calf-grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span class="calf-sem">${x}</span>`).join("")}${cels.join("")}</div>
       <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span><span><i class="fer-ponto recesso"></i>Recesso</span></div>
       ${listaFeriadosHtml(lista, mi)}
