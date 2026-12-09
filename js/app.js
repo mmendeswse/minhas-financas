@@ -3994,7 +3994,7 @@
         <div class="extrato-resumo" data-qtd="${dentro.length}">
           ${celResumo("Entradas", "Ent.", entradas, "+", "up fluxo")}
           ${celResumo("Despesas", "Desp.", saidas, "−", "down fluxo")}
-          ${celResumo("Saldo", "Sal.", Math.abs(Math.round((entradas - saidas) * 100) / 100), entradas - saidas > 0 ? "+" : entradas - saidas < 0 ? "−" : "", corSinal(entradas - saidas))}
+          ${celResumo("Saldo", "Sal.", Math.abs(Math.round((entradas - saidas) * 100) / 100), entradas - saidas > 0 ? "+" : entradas - saidas < 0 ? "−" : "", "saldo " + corSinal(entradas - saidas))}
         </div>
       </div>`;
     }
@@ -4082,7 +4082,7 @@
           status: selo("Pago", "selo-pago") }));
       });
       const ent = soma(itens.filter((i) => i.valor > 0), (i) => i.valor), sai = soma(itens.filter((i) => i.valor < 0), (i) => -i.valor);
-      resumo = [["Entradas", "Ent.", ent, "+", "up fluxo"], ["Despesas", "Desp.", sai, "−", "down fluxo"], ["Saldo", "Sal.", inicial + ent - sai]];
+      resumo = [["Entradas", "Ent.", ent, "+", "up fluxo"], ["Despesas", "Desp.", sai, "−", "down fluxo"], ["Saldo", "Sal.", inicial + ent - sai, undefined, "saldo " + corSinal(inicial + ent - sai)]];
     } else if (classe === "investimentos") {
       titulo = "Investimentos";
       itens = d.investimentos.map((i) => ({ data: i.dataAplicacao || "", valor: I.valorLiquidoInvestimento(i),
@@ -4474,7 +4474,7 @@
       `<div class="extrato-tabela rodape-painel"><div class="extrato-resumo">
         ${celResumo("Entradas", "Ent.", totE, "+", "up fluxo")}
         ${celResumo("Despesas", "Desp.", totD, "−", "down fluxo")}
-        ${celResumo("Saldo", "Sal.", Math.abs(saldo), saldo > 0 ? "+" : saldo < 0 ? "−" : "", corSinal(saldo))}
+        ${celResumo("Saldo", "Sal.", Math.abs(saldo), saldo > 0 ? "+" : saldo < 0 ? "−" : "", "saldo " + corSinal(saldo))}
       </div></div>`;
     return { html, totE, totD, saldo };
   }

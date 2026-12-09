@@ -3743,3 +3743,6 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-lista .kv.lm-tot1 { border-top: 1px solid var(--linha-2); }
 .fer-lista .kv.lm-tot > span { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; color: var(--dim); }
 .fer-lista .kv.lm-tot > b { font-weight: 700; }
+/* rodapés: o Saldo fica verde quando positivo e vermelho quando negativo */
+.extrato-resumo > span b.saldo.up { color: var(--up) !important; }
+.extrato-resumo > span b.saldo.down { color: var(--down) !important; }
