@@ -3748,3 +3748,6 @@ button.la-mes.futuro { cursor: pointer; }
 .extrato-resumo > span b.saldo.down { color: var(--down) !important; }
 /* extratos: valor de cada lançamento em branco (só o saldo negativo e os totais ficam coloridos) */
 .extrato-linha > b.up:not(.saldo), .extrato-linha > b.down:not(.saldo) { color: var(--texto); }
+/* lista do calendário: bolinha verde (entrada) ou vermelha (despesa) na frente do emoji */
+.lm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; flex: none; }
+.lm-dot.up { background: var(--up); } .lm-dot.down { background: var(--down); }
