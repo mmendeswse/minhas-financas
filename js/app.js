@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.717";
+  const VERSAO_APP = "3.6.719";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3724,16 +3724,7 @@
       <h3>${x.titulo}</h3>
       <div class="explica-pct"><b>${Math.abs(x.pct).toFixed(1).replace(".", ",")}%</b><span>${x.pctRotulo}</span></div>
       <p class="campo ajuda" style="margin:0 0 12px">Como é calculado: <b>${x.conta}</b></p>
-      <div class="explica-lista">${x.linhas}</div>
-      <div class="modal-acoes">
-        <button class="btn primario salvar" id="btnIrPainel">${x.botao ? esc(x.botao.rotulo) : "Abrir"}</button>
-        <button class="btn" id="btnFecharPainel">Fechar</button>
-      </div>`);
-    document.getElementById("btnIrPainel").onclick = () => {
-      if (x.botao) { x.botao.acao(); return; }   // abre o formulário novo por cima do painel
-      fecharModal(); navegarPara(x.secao);
-    };
-    document.getElementById("btnFecharPainel").onclick = fecharModal;
+      <div class="explica-lista">${x.linhas}</div>`);   // sem os botões Abrir/Fechar: fecha tocando fora
   }
 
 
@@ -3768,16 +3759,19 @@
       ${comoCalcula ? `<p class="campo ajuda" style="margin:0 0 12px">Como é calculado: <b>${comoCalcula}</b></p>` : ""}
       <div class="explica-lista">${linhasHtml}</div>
       ${extraHtml || ""}
-      <div class="modal-acoes">
+      ${botao === false ? "" : `<div class="modal-acoes">
         <button class="btn primario salvar" id="btnIrPainel">${botao ? esc(botao.rotulo) : "Abrir"}</button>
         <button class="btn" id="btnFecharPainel">Fechar</button>
-      </div>`);
-    document.getElementById("btnIrPainel").onclick = () => {
-      fecharModal();
-      if (botao && typeof botao.acao === "function") botao.acao();
-      else navegarPara(secao);
-    };
-    document.getElementById("btnFecharPainel").onclick = fecharModal;
+      </div>`}`);
+    // botao === false: quadro sem os botões Abrir/Fechar (fecha tocando fora ou no X)
+    if (botao !== false) {
+      document.getElementById("btnIrPainel").onclick = () => {
+        fecharModal();
+        if (botao && typeof botao.acao === "function") botao.acao();
+        else navegarPara(secao);
+      };
+      document.getElementById("btnFecharPainel").onclick = fecharModal;
+    }
     // o extrato abre sempre no primeiro item
     const ext = document.querySelector(".extrato-banco");
     if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
@@ -4258,7 +4252,7 @@
       painelSimples("Taxa Poupança", taxa, "das receitas do mês sobraram", "(receitas − despesas) ÷ receitas",
         linha("Saudável", "20% ou mais") +
         linhaLista("+ Entradas", brlSinal(entradas), corSinal(entradas), "entradas") + linhaLista("− Despesas", brlSinal(-despesas), corSinal(-despesas), "despesas") +
-        linhaLista("Saldo", brlSinal(sobra), corSinal(sobra), "saldo"), "entradas");
+        linhaLista("Saldo", brlSinal(sobra), corSinal(sobra), "saldo"), "entradas", false);
       document.querySelectorAll("#modal [data-lista-poup]").forEach((el) => {
         el.onclick = (e) => {
           e.stopPropagation();
@@ -4298,13 +4292,7 @@
           ? cabecalhoColunasPainel() + itens.map((x) => linhaEditavel(x, linha(descPainel(x),
               `<span class="col-rep">${repColuna(x, x.data)}</span>` + seloStatusPainel(x.status, x) + bancoPainel(x.banco, x) + `<span class="col-valor valor-guia down">−${brl(x.valor)}</span>`))).join("")
           : `<div class="kv"><span class="dim">Nenhuma conta prevista neste período</span><b>—</b></div>`) +
-          linhaTotalPainel(plural(itens.length, "Lançamento"), "−" + brl(aVir))}</div>
-        <div class="modal-acoes">
-          <button class="btn primario salvar" id="btnIrPainel">Abrir</button>
-          <button class="btn" id="btnFecharPainel">Fechar</button>
-        </div>`);
-      document.getElementById("btnIrPainel").onclick = () => { fecharModal(); navegarPara("despesas"); };
-      document.getElementById("btnFecharPainel").onclick = fecharModal;
+          linhaTotalPainel(plural(itens.length, "Lançamento"), "−" + brl(aVir))}</div>`);   // sem os botões Abrir/Fechar
       const ini = document.getElementById("projIni"), fim = document.getElementById("projFim");
       setTimeout(() => { if (document.activeElement === ini) ini.blur(); }, 80);   // sem a borda de foco ao abrir, como no Histórico da conta
       const ir = (nova) => explicarStrip("projecao", { faixa: nova });
@@ -4329,7 +4317,7 @@
         "do total gasto no mês veio deste lançamento", "maior valor entre as despesas do mês",
         linha("Descrição", descEmoji(maior)) + linha("Valor", "−" + brl(maior.valor), "down") +
         linha("Categoria", esc(maior.categoria || "—")) + linha("Data", fmtData(maior.data)) +
-        linha("Total", brlSinal(-despesas), corSinal(-despesas)), "despesas");
+        linha("Total", brlSinal(-despesas), corSinal(-despesas)), "despesas", false);
       return;
     }
     if (chave === "melhorativo") {
@@ -4341,7 +4329,7 @@
         linha("Empresa", esc(a.empresa || "—")) + linha("Quantidade", String(a.quantidade)) +
         linha("Preço médio", brlSinal(a.precoMedio)) + linha("Preço atual", brlSinal(a.precoAtual)) +
         linha("Valor investido", brlSinal(a.valorInvestido)) + linha("Valor atual", brlSinal(a.valorAtual)) +
-        linha("Resultado", brlSinal(a.resultado), corSinal(a.resultado)), "acoes");
+        linha("Resultado", brlSinal(a.resultado), corSinal(a.resultado)), "acoes", false);
       return;
     }
     if (chave === "avencer") {
@@ -4357,7 +4345,7 @@
           ? itens.map((x) => linhaEditavel(x, linha(descPainel(x),
               `<span class="col-rep">${repColuna(x, x.data)}</span>` + seloStatusPainel(x.status, x) + bancoPainel(x.banco, x) + `<span class="col-valor valor-guia down">−${brl(x.valor)}</span>`))).join("")
           : `<div class="kv"><span class="dim">Nenhuma conta pendente no mês atual</span><b>—</b></div>`) +
-        linhaTotalPainel(plural(itens.length, "Lançamento"), `−${brl(total)}`), "despesas");
+        linhaTotalPainel(plural(itens.length, "Lançamento"), `−${brl(total)}`), "despesas", false);
       return;
     }
   }
@@ -4490,7 +4478,7 @@
     painelSimples(nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1),
       totE > 0 ? (saldo / totE) * 100 : 0, saldo < 0 ? "das receitas: o mês fechou no negativo" : "das receitas sobraram neste mês", "receitas − despesas do mês",
       tabela,
-      "despesas", { rotulo: "Abrir", acao: () => { navegarPara("despesas"); mesDespesas = mes; renderRota(); } });
+      "despesas", false);   // sem os botões Abrir/Fechar
     // mês no negativo: o percentual aparece com "−" e em vermelho
     if (saldo < 0) { const b = document.querySelector("#modal .explica-pct b"); if (b) { b.textContent = "−" + b.textContent; b.classList.add("down"); } }
   }
@@ -5732,7 +5720,8 @@
   }
   function linhaTotalPainel(qtd, valor, rotulo) {
     // verde quando positivo (+) e vermelho quando negativo (−), igual ao Saldo
-    const cor = /^\+/.test(valor) ? " up" : /^[−-]/.test(valor) ? " down" : "";
+    const zero = /^[+−-]?R\$\s*0,00$/.test(String(valor).trim());
+    const cor = zero ? "" : /^\+/.test(valor) ? " up" : /^[−-]/.test(valor) ? " down" : "";
     return `<div class="kv kv-total"><span class="dim">${esc(rotulo || "Total")} · ${esc(qtd)}</span><b><span class="col-valor${cor}">${valor}</span></b></div>`;
   }
 
@@ -7132,8 +7121,8 @@
           <td class="r ${corSinal(t.resultado)}">${brlSinal(t.resultado)}</td>
           <td class="r creme">${brl(t.bruto)}</td>
           <td class="col-ir"></td>
-          <td class="r down">${t.imposto > 0 ? "−" + brl(t.imposto) : "—"}</td>
-          <td class="r up">${brl(t.liquido)}</td>
+          <td class="r">${t.imposto > 0 ? "−" + brl(t.imposto) : "—"}</td>
+          <td class="r">${brl(t.liquido)}</td>
           <td></td><td></td>
           <td class="r ${corSinal(t.rentBruta)}">${pct(t.rentBruta)}</td>
           <td class="r ${corSinal(t.rentLiquida)}">${pct(t.rentLiquida)}</td>
