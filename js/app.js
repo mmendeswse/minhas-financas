@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.699";
+  const VERSAO_APP = "3.6.700";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3194,7 +3194,8 @@
         if (!atual.nomes.includes(nome)) atual.nomes.push(nome);
       } else { atual = { ...f, nomes: [nome] }; out.push(atual); }
     });
-    out.forEach((r) => { r.nome = r.nomes.length > 1 ? r.nomes.slice(0, -1).join(", ") + " e " + r.nomes[r.nomes.length - 1] : r.nomes[0]; });
+    // com o recesso forense no período, a linha fica só "Recesso Forense"
+    out.forEach((r) => { r.nome = r.nomes.find((n) => /forense/i.test(n)) || (r.nomes.length > 1 ? r.nomes.slice(0, -1).join(", ") + " e " + r.nomes[r.nomes.length - 1] : r.nomes[0]); });
     return [...lista.filter((f) => f.tipo !== "recesso"), ...out].sort((a, b) => a.d1 - b.d1 || (a.tipo === "recesso") - (b.tipo === "recesso"));
   }
   function listaFeriadosHtml(lista, mi) {
