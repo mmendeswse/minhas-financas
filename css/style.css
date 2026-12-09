@@ -3751,8 +3751,6 @@ button.la-mes.futuro { cursor: pointer; }
 /* lista do calendário: bolinha verde (entrada) ou vermelha (despesa) na frente do emoji */
 .lm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; flex: none; }
 .lm-dot.up { background: var(--up); } .lm-dot.down { background: var(--down); }
-/* valor do mês na linha do ano na mesma cor neutra dos meses zerados (o destaque é a setinha) */
-.la-mes.saldo-pos .la-val, .la-mes.saldo-neg .la-val { color: inherit; }
 /* destaque do mês: setinha verde (sobrou) ou vermelha (faltou) antes do valor branco */
 .la-mes.saldo-pos .la-val::before, .la-mes.saldo-neg .la-val::before { display: inline-block; margin-right: 4px; font-size: .8em; vertical-align: .05em; }
 .la-mes.saldo-pos .la-val::before { content: "▲"; color: var(--up); }
