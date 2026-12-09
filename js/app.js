@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.705";
+  const VERSAO_APP = "3.6.706";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3249,8 +3249,6 @@
       const dica = [...doDia.map((f) => `${f.rotulo} – ${f.nome}`), ...ld.map((x) => `${x.sinal}${brl(x.valor)} ${x.descricao || ""}`)].join("\n");
       cels.push(`<span class="${cls}"${dica ? ` title="${esc(dica)}" data-dia="${n}" role="button"` : ""}>${n}${mov}</span>`);
     }
-    // sempre 6 semanas: o quadro tem o mesmo tamanho em todos os meses
-    while (cels.length < 42) cels.push('<span class="calf-dia vazio"></span>');
     const nFer = lista.filter((f) => f.tipo === "feriado").length, nPonto = lista.filter((f) => f.tipo === "ponto").length;
     const resumo = [nFer ? `${nFer} Feriado${nFer > 1 ? "s" : ""}` : "", nPonto ? `${nPonto} Ponto${nPonto > 1 ? "s" : ""} Facultativo${nPonto > 1 ? "s" : ""}` : "", lista.some((f) => f.tipo === "recesso") ? "Recesso" : ""].filter(Boolean).join(" · ");
     abrirModal(`<div class="calf-topo">
