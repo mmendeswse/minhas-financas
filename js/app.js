@@ -4403,8 +4403,8 @@
     const maior = itens.reduce((m, x) => Math.max(m, Math.abs(x.valor)), 0), media = (ent + sai) / Math.max(1, meses.length);
     const resumo = comEntradas && comDespesas
       ? [["Receitas", "Rec.", ent, "+", "up fluxo"], ["Despesas", "Desp.", sai, "−", "down fluxo"], ["Resultado", "Res.", ent - sai, undefined, "saldo " + corSinal(ent - sai)]]
-      : comEntradas ? [["Maior", "Maior", maior, "+", "up"], ["Média/mês", "Média", media, "+", "up"], ["Total", "Tot.", ent, "+", "up"]]
-        : [["Maior", "Maior", maior, "−", "down"], ["Média/mês", "Média", media, "−", "down"], ["Total", "Tot.", sai, "−", "down"]];
+      : comEntradas ? [["Maior", "Maior", maior, "+", "saldo up"], ["Média/mês", "Média", media, "+", "saldo up"], ["Total", "Tot.", ent, "+", "saldo up"]]
+        : [["Maior", "Maior", maior, "−", "saldo down"], ["Média/mês", "Média", media, "−", "saldo down"], ["Total", "Tot.", sai, "−", "saldo down"]];   // verde nas receitas, vermelho nas despesas
     const cel = ([rot, curto, v, sinal, cls]) => celResumo(rot, curto, Math.abs(Math.round(v * 100) / 100), sinal !== undefined ? sinal : (v > 0.004 ? "+" : v < -0.004 ? "−" : ""), cls || corSinal(v));
     const vazio = `<div class="extrato-linha"><span></span><span class="desc dim">Nenhum lançamento pago no período</span><span></span><span></span><span></span><span></span><span></span></div>`;
     const html = `
