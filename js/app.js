@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.716";
+  const VERSAO_APP = "3.6.717";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3170,7 +3170,7 @@
         <div class="fb-nome">${esc(f.nome)}</div>
         ${f.desc ? `<div class="fb-desc dim">${esc(f.desc)}</div>` : ""}
       </div>`).join("") + (lancs.length ? `<div class="fb-item fb-lancs">${lancs.map((it) =>
-        `<div class="fb-lanc"><span><span class="lm-emoji">${emojiDe(it)}</span>${esc(it.descricao || "")}</span><b class="${it.cor}">${it.sinal}${brl(it.valor)}</b></div>`).join("")}</div>` : "");
+        `<div class="fb-lanc"><span><span class="lm-emoji">${emojiDe(it)}</span>${esc(it.descricao || "")}</span><b>${it.sinal}${brl(it.valor)}</b></div>`).join("")}</div>` : "");
     document.body.appendChild(b);
     const r = alvo.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
     let x = r.left + r.width / 2 - w / 2;
@@ -3219,7 +3219,7 @@
     const totE = totalEntradasEfetivas(DADOS, mes), totD = totalDespesasPagasMes(DADOS, mes);
     const saldo = totE - totD;
     return `<div class="fer-lista"><h4>Entradas e despesas</h4>${itens.length
-      ? itens.map((it) => `<div class="kv"><span class="dim"><span class="lm-emoji">${emojiDe(it)}</span>${dm(it.data)} · ${esc(it.descricao || "")}</span><b class="${it.cor}">${it.sinal}${brl(it.valor)}</b></div>`).join("")
+      ? itens.map((it) => `<div class="kv"><span class="dim"><span class="lm-emoji">${emojiDe(it)}</span>${dm(it.data)} · ${esc(it.descricao || "")}</span><b>${it.sinal}${brl(it.valor)}</b></div>`).join("")
       : '<div class="kv"><span class="dim">Nenhum lançamento no mês</span><b>—</b></div>'}
       <div class="kv lm-tot lm-tot1"><span>Total entradas</span><b class="up">+${brl(totE)}</b></div>
       <div class="kv lm-tot"><span>Total despesas</span><b class="down">−${brl(totD)}</b></div>
