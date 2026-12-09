@@ -3728,3 +3728,10 @@ button.la-mes.futuro { cursor: pointer; }
 }
 /* calendário: mesmo tamanho de quadro em todos os meses */
 .modal.largo.calf { height: min(880px, 88vh); }
+/* telas largas: o quadro nunca rola inteiro; cada coluna rola por dentro, então
+   topo, calendário e bordas ficam no mesmo lugar em todos os meses */
+@media (min-width: 860px) {
+  .modal.on.largo.calf { display: flex; flex-direction: column; overflow: hidden; }
+  .modal.largo.calf .calf-duas { flex: 1; min-height: 0; align-items: stretch; }
+  .modal.largo.calf .calf-col { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+}
