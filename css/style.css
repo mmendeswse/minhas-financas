@@ -3754,6 +3754,7 @@ button.la-mes.futuro { cursor: pointer; }
 /* valor do mês na linha do ano na mesma cor neutra dos meses zerados (o destaque é a setinha) */
 .la-mes.saldo-pos .la-val, .la-mes.saldo-neg .la-val { color: inherit; }
 /* destaque do mês: setinha verde (sobrou) ou vermelha (faltou) antes do valor branco */
-.la-mes.saldo-pos .la-val::before, .la-mes.saldo-neg .la-val::before { display: inline-block; margin-right: 4px; font-size: .8em; vertical-align: .05em; }
+.la-mes.saldo-pos .la-val::before, .la-mes.saldo-neg .la-val::before, .la-mes.saldo-zero .la-val::before { display: inline-block; margin-right: 4px; font-size: .8em; vertical-align: .05em; }
 .la-mes.saldo-pos .la-val::before { content: "▲"; color: var(--up); }
 .la-mes.saldo-neg .la-val::before { content: "▼"; color: var(--down); }
+.la-mes.saldo-zero .la-val::before { content: "▬"; color: var(--dim); transform: scaleX(.7); }   /* zerado: tracinho cinza */
