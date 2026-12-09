@@ -3726,3 +3726,5 @@ button.la-mes.futuro { cursor: pointer; }
   .calf-duas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .calf-col-lanc > .fer-lista { margin-top: 0; }
 }
+/* calendário: mesmo tamanho de quadro em todos os meses */
+.modal.largo.calf { height: min(880px, 88vh); }
