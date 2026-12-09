@@ -4422,14 +4422,8 @@
     painelReabrir = () => explicarRelatorio(chave);   // redesenha depois de editar um lançamento
     abrirModal(`
       <h3 class="extrato-cab-banco"><span>${esc(titulo)}</span><b class="${cor}">${valor}</b></h3>
-      ${html}
-      <div class="modal-acoes">
-        <button class="btn primario salvar" id="btnIrPainel">Abrir</button>
-        <button class="btn" id="btnFecharPainel">Fechar</button>
-      </div>`);
+      ${html}`);   // sem os botões Abrir/Fechar: fecha tocando fora
     document.getElementById("modal").classList.add("modal-extrato", secao === "acoes" ? "modal-classe" : "modal-bancos");
-    document.getElementById("btnIrPainel").onclick = () => { fecharModal(); navegarPara(secao); };
-    document.getElementById("btnFecharPainel").onclick = fecharModal;
     const ext = document.querySelector("#modal .extrato-banco");
     if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
     ajustarLarguraHistorico();
