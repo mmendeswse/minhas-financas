@@ -159,7 +159,17 @@
   function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
   function alvo(d) { const c = cfg(d); return app.desejados(d, c.itens).map((x) => ({ chave: x.chave, corpo: corpoEvento(x) })); }
   // "v2": muda o resumo uma vez, para a próxima atualização limpar as agendas que sobraram
-  function hashTudo(d) { const c = cfg(d); return hash(estavel(["v3", c.itens, alvo(d)])); }
+  // a assinatura ignora a ordem da lista: mudar a ordem das linhas em
+  // Entradas/Despesas não muda nenhum evento, então não pede para atualizar
+  function hashTudo(d) { const c = cfg(d); return hash(estavel(["v4", c.itens, alvo(d).sort((a, b) => (a.chave < b.chave ? -1 : a.chave > b.chave ? 1 : 0))])); }
+  // a agenda já está igual ao sistema? (aceita a assinatura antiga, "v3",
+  // feita na ordem da lista, e troca pela nova sem pedir atualização)
+  function emDia(d) {
+    const c = cfg(d), h = hashTudo(d);
+    if (c.ultimoHash === h) return true;
+    if (c.ultimoHash && c.ultimoHash === hash(estavel(["v3", c.itens, alvo(d)]))) { c.ultimoHash = h; return true; }
+    return false;
+  }
 
   // ---------------------------------------------------------------------
   // enviar para a agenda
@@ -278,7 +288,7 @@
     if (!disponivel()) return;
     const d = app.dados(), c = cfg(d);
     if (d.demo) return;   // dados de exemplo não vão para a agenda de verdade
-    if (!c.ativa || c.ultimoHash === hashTudo(d)) { avisar(); return; }
+    if (!c.ativa || emDia(d)) { avisar(); return; }
     const t = tokenValido();
     if (t) enviar(t).catch(() => {}); else avisar();
   }
@@ -287,7 +297,7 @@
   function atualizarJa() {
     if (!disponivel()) return;
     const d = app.dados(), c = cfg(d);
-    if (!c.ativa || d.demo || st.rodando || c.ultimoHash === hashTudo(d)) return;
+    if (!c.ativa || d.demo || st.rodando || emDia(d)) return;
     const t = tokenValido();
     if (t) { enviar(t).catch(() => {}); return; }
     // acesso do Google vencido: NÃO abre a janelinha do Google sozinha ao
@@ -320,7 +330,7 @@
   }
   // há mudanças que ainda não foram para a agenda
   // a agenda é da conta (config.agenda sincroniza): qualquer aparelho pode atualizá-la
-  function pendente(d) { d = d || app.dados(); const c = cfg(d); return c.ativa && !d.demo && c.ultimoHash !== hashTudo(d); }
+  function pendente(d) { d = d || app.dados(); const c = cfg(d); return c.ativa && !d.demo && !emDia(d); }
   function precisaToque(d) { return disponivel() && pendente(d) && !tokenValido() && !st.rodando; }
   function definirItem(k, ligado) { const d = app.dados(); cfg(d).itens[k] = !!ligado; app.salvar(d); }
 
