@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.721";
+  const VERSAO_APP = "3.6.722";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -4402,9 +4402,9 @@
     // Resultado: receitas, despesas e a diferença; Receitas ou Despesas: o maior lançamento, a média por mês e o total
     const maior = itens.reduce((m, x) => Math.max(m, Math.abs(x.valor)), 0), media = (ent + sai) / Math.max(1, meses.length);
     const resumo = comEntradas && comDespesas
-      ? [["Receitas", "Rec.", ent, "+", "up fluxo"], ["Despesas", "Desp.", sai, "−", "down fluxo"], ["Resultado", "Res.", ent - sai]]
-      : comEntradas ? [["Maior", "Maior", maior, "+", "up"], ["Média/mês", "Média", media, "+", "up"], ["Total", "Tot.", ent, "+", "up"]]
-        : [["Maior", "Maior", maior, "−", "down"], ["Média/mês", "Média", media, "−", "down"], ["Total", "Tot.", sai, "−", "down"]];
+      ? [["Receitas", "Rec.", ent, "+", "up fluxo"], ["Despesas", "Desp.", sai, "−", "down fluxo"], ["Resultado", "Res.", ent - sai, undefined, "saldo " + corSinal(ent - sai)]]
+      : comEntradas ? [["Maior", "Maior", maior, "+", "saldo up"], ["Média/mês", "Média", media, "+", "saldo up"], ["Total", "Tot.", ent, "+", "saldo up"]]
+        : [["Maior", "Maior", maior, "−", "saldo down"], ["Média/mês", "Média", media, "−", "saldo down"], ["Total", "Tot.", sai, "−", "saldo down"]];   // verde nas receitas, vermelho nas despesas
     const cel = ([rot, curto, v, sinal, cls]) => celResumo(rot, curto, Math.abs(Math.round(v * 100) / 100), sinal !== undefined ? sinal : (v > 0.004 ? "+" : v < -0.004 ? "−" : ""), cls || corSinal(v));
     const vazio = `<div class="extrato-linha"><span></span><span class="desc dim">Nenhum lançamento pago no período</span><span></span><span></span><span></span><span></span><span></span></div>`;
     const html = `
