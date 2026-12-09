@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.724";
+  const VERSAO_APP = "3.6.725";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -4198,7 +4198,7 @@
     }
     painelSimples(rotulo, total > 0 ? (item.valor / total) * 100 : 0, "do seu patrimônio líquido",
       "valor deste grupo ÷ patrimônio líquido",
-      detalhe + linha("Total", brlSinal(item.valor), corSinal(item.valor)), secao);
+      detalhe + linha("Total", brlSinal(item.valor), corSinal(item.valor)), secao, false);   // sem Abrir/Fechar
   }
 
   // TOTAL do quadro "Composição patrimônio": quanto há em cada classe;
@@ -4211,7 +4211,7 @@
     const linhas = itens.map((i) => `<div class="kv kv-editavel" data-classe="${esc(i.rotulo)}" title="Ver detalhes"><span class="dim">${emojiClasse(i.rotulo)} ${esc(i.rotulo)} · ${(total > 0 ? (i.valor / total) * 100 : 0).toFixed(1).replace(".", ",")}%</span><b>${brlSinal(i.valor)}</b></div>`).join("");
     painelSimples("Composição patrimônio", total > 0 ? ((total - bancos) / total) * 100 : 0, "do total está investido",
       "soma dos ativos líquidos (bancos + investimentos sem IR + ações + cripto)",
-      linhas + `<div class="kv"><span class="dim">Total</span><b class="${corSinal(total)}">${brlSinal(total)}</b></div>`, "investimentos");
+      linhas + `<div class="kv"><span class="dim">Total</span><b class="${corSinal(total)}">${brlSinal(total)}</b></div>`, "investimentos", false);   // sem Abrir/Fechar
     document.querySelectorAll("#modal [data-classe]").forEach((el) => {
       el.onclick = (e) => { e.stopPropagation(); explicarClasse(el.dataset.classe); };
     });
