@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.713";
+  const VERSAO_APP = "3.6.714";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3210,13 +3210,10 @@
   // as setas passam para o mês anterior/seguinte
   // entradas e despesas do mês no mesmo formato da lista de feriados: data · nome e o valor
   function lancamentosMesHtml(mes) {
-    // despesas na ordem escolhida na guia Despesas; cada entrada (na ordem da
-    // guia Entradas) entra pela data, antes da primeira despesa do mesmo dia ou depois
-    const itens = listaDespesasTodasMes(DADOS, mes).map((x) => ({ ...x, sinal: "−", cor: "down" }));
-    listaEntradasTodasMes(DADOS, mes).map((e) => ({ ...e, sinal: "+", cor: "up" })).forEach((e) => {
-      const i = itens.findIndex((y) => y.cor === "down" && String(y.data || "") >= String(e.data || ""));
-      itens.splice(i < 0 ? itens.length : i, 0, e);
-    });
+    const itens = [
+      ...listaEntradasTodasMes(DADOS, mes).map((e) => ({ ...e, sinal: "+", cor: "up" })),
+      ...listaDespesasTodasMes(DADOS, mes).map((x) => ({ ...x, sinal: "−", cor: "down" }))
+    ];   // entradas primeiro e depois despesas, cada uma na ordem das guias Entradas/Despesas
     const dm = (d) => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : "—";
     // mesmo saldo da linha do ano e do painel do mês (só o que está Pago)
     const totE = totalEntradasEfetivas(DADOS, mes), totD = totalDespesasPagasMes(DADOS, mes);
