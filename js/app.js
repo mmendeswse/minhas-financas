@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.713";
+  const VERSAO_APP = "3.6.716";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3210,13 +3210,10 @@
   // as setas passam para o mês anterior/seguinte
   // entradas e despesas do mês no mesmo formato da lista de feriados: data · nome e o valor
   function lancamentosMesHtml(mes) {
-    // despesas na ordem escolhida na guia Despesas; cada entrada (na ordem da
-    // guia Entradas) entra pela data, antes da primeira despesa do mesmo dia ou depois
-    const itens = listaDespesasTodasMes(DADOS, mes).map((x) => ({ ...x, sinal: "−", cor: "down" }));
-    listaEntradasTodasMes(DADOS, mes).map((e) => ({ ...e, sinal: "+", cor: "up" })).forEach((e) => {
-      const i = itens.findIndex((y) => y.cor === "down" && String(y.data || "") >= String(e.data || ""));
-      itens.splice(i < 0 ? itens.length : i, 0, e);
-    });
+    const itens = [
+      ...listaEntradasTodasMes(DADOS, mes).map((e) => ({ ...e, sinal: "+", cor: "up" })),
+      ...listaDespesasTodasMes(DADOS, mes).map((x) => ({ ...x, sinal: "−", cor: "down" }))
+    ];   // entradas primeiro e depois despesas, cada uma na ordem das guias Entradas/Despesas
     const dm = (d) => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : "—";
     // mesmo saldo da linha do ano e do painel do mês (só o que está Pago)
     const totE = totalEntradasEfetivas(DADOS, mes), totD = totalDespesasPagasMes(DADOS, mes);
@@ -5734,7 +5731,9 @@
     return `<div class="kv kv-previsto"><span class="dim">Previsto · ainda não entra no total</span><b><span class="col-valor dim">${valor}</span></b></div>`;
   }
   function linhaTotalPainel(qtd, valor, rotulo) {
-    return `<div class="kv kv-total"><span class="dim">${esc(rotulo || "Total")} · ${esc(qtd)}</span><b><span class="col-valor">${valor}</span></b></div>`;
+    // verde quando positivo (+) e vermelho quando negativo (−), igual ao Saldo
+    const cor = /^\+/.test(valor) ? " up" : /^[−-]/.test(valor) ? " down" : "";
+    return `<div class="kv kv-total"><span class="dim">${esc(rotulo || "Total")} · ${esc(qtd)}</span><b><span class="col-valor${cor}">${valor}</span></b></div>`;
   }
 
   // resumo do mês ao lado do título das guias Entradas/Despesas, com ícone e na cor de cada status
@@ -6264,7 +6263,7 @@
             ? `<button class="selo-tag ${e.recebidaNoMes ? "selo-pago" : "selo-prevista"} selo-botao" data-acao="quitar-mes-entrada" data-id="${e.id}" data-mes="${e.mesRef}" title="${e.recebidaNoMes ? "Marcar como prevista" : "Marcar como paga"}">${e.status}</button>`
             : `<button class="selo-tag ${e.previsto ? "selo-prevista" : "selo-pago"} selo-botao" data-acao="alternar-prevista-entrada" data-id="${e.id}" title="${e.previsto ? "Marcar como paga" : "Marcar como prevista"}">${e.status}</button>`}</div>
           <div><button class="cel-banco cel-banco-botao" data-acao="trocar-banco-entrada" data-id="${e.id}" title="${e.prevista ? "Troca o banco do lançamento original (vale para todas as repetições)" : "Trocar o banco desta entrada"}">${marcaBanco(e.banco, 26)}<span class="dim">${esc(e.banco)}</span></button></div>
-          <div class="cel-valor"><span class="big up">+${brl(e.valor)}</span></div>
+          <div class="cel-valor"><span class="big">+${brl(e.valor)}</span></div>
         </div>`).join("");
     }
     return `
@@ -6502,7 +6501,7 @@
           <div>${x.origem === "despesa" || x.pagoCom !== "—"
             ? `<button class="cel-banco cel-banco-botao" data-acao="${x.origem === "despesa" ? "trocar-banco" : "trocar-banco-conta"}" data-id="${x.id}" title="Trocar o banco (nas repetições, altera o lançamento original)">${marcaBanco(x.pagoCom, 26)}<span class="dim">${esc(x.pagoCom)}</span></button>`
             : `<span class="cel-banco">${x.pagoCom && x.pagoCom !== "—" ? marcaBanco(x.pagoCom, 26) + `<span class="dim">${esc(x.pagoCom)}</span>` : '<span class="dim">—</span>'}</span>`}</div>
-          <div class="cel-valor"><span class="big down">−${brl(x.valor)}</span></div>
+          <div class="cel-valor"><span class="big">−${brl(x.valor)}</span></div>
         </div>`).join("");
     }
 
