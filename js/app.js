@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.717";
+  const VERSAO_APP = "3.6.718";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3768,16 +3768,19 @@
       ${comoCalcula ? `<p class="campo ajuda" style="margin:0 0 12px">Como é calculado: <b>${comoCalcula}</b></p>` : ""}
       <div class="explica-lista">${linhasHtml}</div>
       ${extraHtml || ""}
-      <div class="modal-acoes">
+      ${botao === false ? "" : `<div class="modal-acoes">
         <button class="btn primario salvar" id="btnIrPainel">${botao ? esc(botao.rotulo) : "Abrir"}</button>
         <button class="btn" id="btnFecharPainel">Fechar</button>
-      </div>`);
-    document.getElementById("btnIrPainel").onclick = () => {
-      fecharModal();
-      if (botao && typeof botao.acao === "function") botao.acao();
-      else navegarPara(secao);
-    };
-    document.getElementById("btnFecharPainel").onclick = fecharModal;
+      </div>`}`);
+    // botao === false: quadro sem os botões Abrir/Fechar (fecha tocando fora ou no X)
+    if (botao !== false) {
+      document.getElementById("btnIrPainel").onclick = () => {
+        fecharModal();
+        if (botao && typeof botao.acao === "function") botao.acao();
+        else navegarPara(secao);
+      };
+      document.getElementById("btnFecharPainel").onclick = fecharModal;
+    }
     // o extrato abre sempre no primeiro item
     const ext = document.querySelector(".extrato-banco");
     if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
@@ -4490,7 +4493,7 @@
     painelSimples(nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1),
       totE > 0 ? (saldo / totE) * 100 : 0, saldo < 0 ? "das receitas: o mês fechou no negativo" : "das receitas sobraram neste mês", "receitas − despesas do mês",
       tabela,
-      "despesas", { rotulo: "Abrir", acao: () => { navegarPara("despesas"); mesDespesas = mes; renderRota(); } });
+      "despesas", false);   // sem os botões Abrir/Fechar
     // mês no negativo: o percentual aparece com "−" e em vermelho
     if (saldo < 0) { const b = document.querySelector("#modal .explica-pct b"); if (b) { b.textContent = "−" + b.textContent; b.classList.add("down"); } }
   }
