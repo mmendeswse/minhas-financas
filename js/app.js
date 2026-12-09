@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.698";
+  const VERSAO_APP = "3.6.699";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3183,9 +3183,23 @@
   addEventListener("scroll", fecharBalaoFeriado, true);
   addEventListener("resize", fecharBalaoFeriado);
   function itensDoDia(lista, dia) { return lista.filter((f) => dia >= f.d1 && dia <= f.d2).sort((a, b) => (a.tipo === "recesso") - (b.tipo === "recesso")); }
+  // recessos que se sobrepõem/encostam viram uma linha só, do início ao fim
+  function juntarRecessos(lista) {
+    const out = [], recs = lista.filter((f) => f.tipo === "recesso").sort((a, b) => a.d1 - b.d1);
+    let atual = null;
+    recs.forEach((f) => {
+      const nome = f.nome.replace(/\s*\(.*?\)\s*/g, "").trim();
+      if (atual && f.d1 <= atual.d2 + 1) {
+        atual.d2 = Math.max(atual.d2, f.d2);
+        if (!atual.nomes.includes(nome)) atual.nomes.push(nome);
+      } else { atual = { ...f, nomes: [nome] }; out.push(atual); }
+    });
+    out.forEach((r) => { r.nome = r.nomes.length > 1 ? r.nomes.slice(0, -1).join(", ") + " e " + r.nomes[r.nomes.length - 1] : r.nomes[0]; });
+    return [...lista.filter((f) => f.tipo !== "recesso"), ...out].sort((a, b) => a.d1 - b.d1 || (a.tipo === "recesso") - (b.tipo === "recesso"));
+  }
   function listaFeriadosHtml(lista, mi) {
     if (!lista.length) return "";
-    return `<div class="fer-lista"><h4>Feriados e recessos</h4>${lista.map((f) =>
+    return `<div class="fer-lista"><h4>Feriados e recessos</h4>${juntarRecessos(lista).map((f) =>
       `<div class="kv"><span class="dim"><i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · ${esc(f.nome)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
   }
   // calendário do mês com os feriados, pontos facultativos e recessos marcados;
