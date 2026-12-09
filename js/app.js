@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.707";
+  const VERSAO_APP = "3.6.708";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3294,7 +3294,8 @@
       const marcas = marcasFeriados(fers, diasM, i);
       // bolinha à direita do nome: quantos feriados + pontos facultativos o mês tem
       const nFer = fers.filter((f) => f.tipo !== "recesso").length;
-      const selo = nFer ? `<span class="la-qtd" data-mi="${i}" role="button" title="Ver o calendário de feriados" aria-label="${nFer} feriado${nFer > 1 ? "s" : ""} e pontos facultativos"><b>${nFer}</b></span>` : "";
+      // sem feriado no mês: bolinha cinza com zero
+      const selo = `<span class="la-qtd${nFer ? "" : " zero"}" data-mi="${i}" role="button" title="Ver o calendário de feriados" aria-label="${nFer ? `${nFer} feriado${nFer > 1 ? "s" : ""} e pontos facultativos` : "Nenhum feriado no mês"}"><b>${nFer}</b></span>`;
       if (fase === "futuro") {
         // com feriado, o mês futuro abre a lista dos feriados
         return fers.length
