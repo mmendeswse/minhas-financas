@@ -3739,3 +3739,7 @@ button.la-mes.futuro { cursor: pointer; }
 .la-qtd.zero { background: rgba(140,155,170,.14); border-color: rgba(140,155,170,.55); }
 .la-qtd.zero b { color: var(--dim); }
 .la-qtd.zero:hover { background: rgba(140,155,170,.26); }
+/* resumo do mês no calendário: total de entradas e de despesas antes do saldo */
+.fer-lista .kv.lm-tot1 { border-top: 1px solid var(--linha-2); }
+.fer-lista .kv.lm-tot > span { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; color: var(--dim); }
+.fer-lista .kv.lm-tot > b { font-weight: 700; }
