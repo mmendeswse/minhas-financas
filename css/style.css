@@ -3746,3 +3746,5 @@ button.la-mes.futuro { cursor: pointer; }
 /* rodapés: o Saldo fica verde quando positivo e vermelho quando negativo */
 .extrato-resumo > span b.saldo.up { color: var(--up) !important; }
 .extrato-resumo > span b.saldo.down { color: var(--down) !important; }
+/* extratos: valor de cada lançamento em branco (só o saldo negativo e os totais ficam coloridos) */
+.extrato-linha > b.up:not(.saldo), .extrato-linha > b.down:not(.saldo) { color: var(--texto); }
