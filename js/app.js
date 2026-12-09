@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.710";
+  const VERSAO_APP = "3.6.712";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3262,7 +3262,7 @@
       <p class="calf-resumo dim">${resumo || "Nenhum Feriado Neste Mês"}</p>
       <div class="calf-duas"><div class="calf-col">
       <div class="calf-grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span class="calf-sem">${x}</span>`).join("")}${cels.join("")}</div>
-      <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span><span><i class="fer-ponto recesso"></i>Recesso</span><span><i class="fer-ponto mov-e"></i>Entrada</span><span><i class="fer-ponto mov-d"></i>Despesa</span></div>
+      <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span>${lista.some((f) => f.tipo === "recesso") ? '<span><i class="fer-ponto recesso"></i>Recesso</span>' : ""}<span><i class="fer-ponto mov-e"></i>Entrada</span><span><i class="fer-ponto mov-d"></i>Despesa</span></div>
       ${listaFeriadosHtml(lista, mi)}
       </div><div class="calf-col calf-col-lanc">${lancamentosMesHtml(mesIso)}</div></div>`, "calf");
     document.querySelectorAll("#modal .calf-dia[data-dia]").forEach((c) => {
@@ -3994,7 +3994,7 @@
         <div class="extrato-resumo" data-qtd="${dentro.length}">
           ${celResumo("Entradas", "Ent.", entradas, "+", "up fluxo")}
           ${celResumo("Despesas", "Desp.", saidas, "−", "down fluxo")}
-          ${celResumo("Saldo", "Sal.", Math.abs(Math.round((entradas - saidas) * 100) / 100), entradas - saidas > 0 ? "+" : entradas - saidas < 0 ? "−" : "", corSinal(entradas - saidas))}
+          ${celResumo("Saldo", "Sal.", Math.abs(Math.round((entradas - saidas) * 100) / 100), entradas - saidas > 0 ? "+" : entradas - saidas < 0 ? "−" : "", "saldo " + corSinal(entradas - saidas))}
         </div>
       </div>`;
     }
@@ -4082,7 +4082,7 @@
           status: selo("Pago", "selo-pago") }));
       });
       const ent = soma(itens.filter((i) => i.valor > 0), (i) => i.valor), sai = soma(itens.filter((i) => i.valor < 0), (i) => -i.valor);
-      resumo = [["Entradas", "Ent.", ent, "+", "up fluxo"], ["Despesas", "Desp.", sai, "−", "down fluxo"], ["Saldo", "Sal.", inicial + ent - sai]];
+      resumo = [["Entradas", "Ent.", ent, "+", "up fluxo"], ["Despesas", "Desp.", sai, "−", "down fluxo"], ["Saldo", "Sal.", inicial + ent - sai, undefined, "saldo " + corSinal(inicial + ent - sai)]];
     } else if (classe === "investimentos") {
       titulo = "Investimentos";
       itens = d.investimentos.map((i) => ({ data: i.dataAplicacao || "", valor: I.valorLiquidoInvestimento(i),
@@ -4474,7 +4474,7 @@
       `<div class="extrato-tabela rodape-painel"><div class="extrato-resumo">
         ${celResumo("Entradas", "Ent.", totE, "+", "up fluxo")}
         ${celResumo("Despesas", "Desp.", totD, "−", "down fluxo")}
-        ${celResumo("Saldo", "Sal.", Math.abs(saldo), saldo > 0 ? "+" : saldo < 0 ? "−" : "", corSinal(saldo))}
+        ${celResumo("Saldo", "Sal.", Math.abs(saldo), saldo > 0 ? "+" : saldo < 0 ? "−" : "", "saldo " + corSinal(saldo))}
       </div></div>`;
     return { html, totE, totD, saldo };
   }
