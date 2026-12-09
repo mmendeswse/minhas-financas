@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.722";
+  const VERSAO_APP = "3.6.723";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3223,7 +3223,7 @@
       : '<div class="kv"><span class="dim">Nenhum lançamento no mês</span><b>—</b></div>'}
       <div class="kv lm-tot lm-tot1"><span>Total entradas</span><b class="up">+${brl(totE)}</b></div>
       <div class="kv lm-tot"><span>Total despesas</span><b class="down">−${brl(totD)}</b></div>
-      <div class="kv lm-saldo"><span>Saldo</span><b class="${corSinal(saldo)}">${brlSinal(saldo)}</b></div></div>`;
+      <div class="kv lm-saldo"><span>Saldo</span><b>${brlSinal(saldo)}</b></div></div>`;
   }
   function abrirFeriadosMes(ano, mi) {
     const d0 = new Date(ano, mi, 1); ano = d0.getFullYear(); mi = d0.getMonth();
@@ -3308,16 +3308,16 @@
       const sobra = s.entradas - s.despesas;
       const pct = fase === "atual" ? (dia / diasMes) * 100 : 100;
       const dica = `${nome} de ${ano}${fase === "atual" ? ` · dia ${dia} de ${diasMes}` : ""}\nReceitas: ${brl(s.entradas)}\nDespesas: ${brl(s.despesas)}\nSobra: ${brlSinal(sobra)}${dicaFer}`;
-      // mês finalizado: nome completo e o valor na cor do saldo (verde sobrou,
-      // vermelho faltou; zerado fica na cor neutra); a barra continua azul
-      const saldo = fase === "passado" ? ` saldo-${Math.round(sobra * 100) > 0 ? "pos" : Math.round(sobra * 100) < 0 ? "neg" : "zero"}` : "";
+      // valor em branco com setinha verde (sobrou) ou vermelha (faltou) na frente;
+      // zerado fica sem setinha; vale também para o mês atual
+      const saldo = fase !== "futuro" ? ` saldo-${Math.round(sobra * 100) > 0 ? "pos" : Math.round(sobra * 100) < 0 ? "neg" : "zero"}` : "";
       const nomeRot = fase === "passado"
         ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
         : rot;
       return `<button type="button" class="la-mes ${fase}${saldo}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>
         <span class="la-rot">${fase === "passado" ? '<span class="la-ok" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.2 6.3l1.9 1.9 3.7-4"/></svg></span>' : ""}<span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}<span class="la-ano">/${ano}</span></small>` : ""}${selo}</span>
         <span class="la-barra"><i style="width:${pct.toFixed(1)}%"></i>${marcas}</span>
-        <span class="la-val ${corSinal(sobra)}">${brlSinal(sobra).replace(/R\$\s?/, () => '<span class="la-rs">R$\u00a0</span>')}</span>
+        <span class="la-val">${brlSinal(sobra).replace(/R\$\s?/, () => '<span class="la-rs">R$\u00a0</span>')}</span>
       </button>`;
     }).join("");
     el.innerHTML = `<div class="la-meses">${meses}</div>`;
