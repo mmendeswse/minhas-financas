@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.706";
+  const VERSAO_APP = "3.6.707";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3202,7 +3202,7 @@
     return [...lista.filter((f) => f.tipo !== "recesso"), ...out].sort((a, b) => a.d1 - b.d1 || (a.tipo === "recesso") - (b.tipo === "recesso"));
   }
   function listaFeriadosHtml(lista, mi) {
-    if (!lista.length) return "";
+    if (!lista.length) return '<div class="fer-lista"><h4>Feriados e recessos</h4><div class="kv"><span class="dim">Nenhum feriado no mês</span><b>—</b></div></div>';
     return `<div class="fer-lista"><h4>Feriados e recessos</h4>${juntarRecessos(lista).map((f) =>
       `<div class="kv"><span class="dim"><i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · ${esc(f.nome)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
   }
