@@ -3718,3 +3718,11 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-balao .fb-lanc { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
 .fer-balao .fb-lanc b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fer-balao .fb-lanc b.up { color: var(--up); } .fer-balao .fb-lanc b.down { color: var(--down); }
+/* calendário: entradas e despesas ao lado do calendário em telas largas */
+.modal.largo.calf { width: 940px; }
+.calf-duas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; }
+.calf-col-lanc > .fer-lista { margin-top: 14px; }
+@media (min-width: 860px) {
+  .calf-duas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .calf-col-lanc > .fer-lista { margin-top: 0; }
+}

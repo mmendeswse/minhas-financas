@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.700";
+  const VERSAO_APP = "3.6.701";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -2040,7 +2040,7 @@
   }
   function abrirModal(html, largo) {
     const m = document.getElementById("modal");
-    m.className = "modal on" + (largo ? " largo" : "");
+    m.className = "modal on" + (largo ? " largo" + (typeof largo === "string" ? " " + largo : "") : "");
     m.style.width = "";   // a largura ajustada de um histórico não passa para o próximo quadro
     m.innerHTML = html;
     m.scrollTop = 0;   // todo quadro abre no topo, nunca na rolagem do anterior
@@ -3254,10 +3254,11 @@
         <button type="button" class="btn btn-icone" id="calfProx" aria-label="Próximo mês">›</button>
       </div>
       <p class="calf-resumo dim">${resumo || "Nenhum Feriado Neste Mês"}</p>
+      <div class="calf-duas"><div class="calf-col">
       <div class="calf-grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span class="calf-sem">${x}</span>`).join("")}${cels.join("")}</div>
       <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span><span><i class="fer-ponto recesso"></i>Recesso</span><span><i class="fer-ponto mov-e"></i>Entrada</span><span><i class="fer-ponto mov-d"></i>Despesa</span></div>
       ${listaFeriadosHtml(lista, mi)}
-      ${lancamentosMesHtml(mesIso)}`);
+      </div><div class="calf-col calf-col-lanc">${lancamentosMesHtml(mesIso)}</div></div>`, "calf");
     document.querySelectorAll("#modal .calf-dia[data-dia]").forEach((c) => {
       c.onclick = (ev) => { ev.stopPropagation(); mostrarBalaoFeriado(c, itensDoDia(lista, +c.dataset.dia), mi, lancsDia(+c.dataset.dia)); };
     });
