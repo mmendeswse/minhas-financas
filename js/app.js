@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.701";
+  const VERSAO_APP = "3.6.702";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3136,8 +3136,11 @@
     const ini = `${ano}-${String(mi + 1).padStart(2, "0")}-01`;
     const ult = new Date(ano, mi + 1, 0).getDate();
     const fimM = `${ini.slice(0, 8)}${String(ult).padStart(2, "0")}`;
+    // ponto facultativo dentro de um recesso não precisa de marca própria
+    const recs = [ano - 1, ano, ano + 1].flatMap((a) => window.Feriados.doAno(a)).filter((f) => f.tipo === "recesso");
+    const noRecesso = (f) => f.tipo === "ponto" && recs.some((r) => f.inicio >= r.inicio && f.fim <= r.fim);
     return window.Feriados.doAno(ano)
-      .filter((f) => f.inicio <= fimM && f.fim >= ini)
+      .filter((f) => f.inicio <= fimM && f.fim >= ini && !noRecesso(f))
       .map((f) => ({ ...f, d1: f.inicio < ini ? 1 : +f.inicio.slice(8), d2: f.fim > fimM ? ult : +f.fim.slice(8) }))
       .sort((a, b) => a.d1 - b.d1 || (a.tipo === "recesso") - (b.tipo === "recesso"));
   }
