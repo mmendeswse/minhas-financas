@@ -1,14 +1,14 @@
 /* Service worker — deixa o app abrir sem internet no iPad/iPhone.
    Arquivos do app: cache primeiro. Cotações (APIs): sempre rede. */
-const CACHE = "muller-mendes-v933";
+const CACHE = "muller-mendes-v934";
 // cache só dos logos: não é apagado a cada versão nova do app
 const CACHE_LOGOS = "muller-mendes-logos-1";
 const ARQUIVOS = [
-  "./", "./index.html", "./css/style.css?v=3.6.714", "./manifest.json", "./manifest.webmanifest",
+  "./", "./index.html", "./css/style.css?v=3.6.715", "./manifest.json", "./manifest.webmanifest",
   "./js/vendor/chart.umd.min.js",
-  "./js/bloqueio.js?v=3.6.714", "./js/armazenamento.js?v=3.6.714", "./js/financeiro.js?v=3.6.714", "./js/feriados.js?v=3.6.714", "./js/investimentos.js?v=3.6.714",
-  "./js/graficos.js?v=3.6.714", "./js/extrato.js?v=3.6.714", "./js/relatorio.js?v=3.6.714", "./js/vendor/pdf.min.js", "./js/vendor/pdf.worker.min.js", "./js/cotacoes.js?v=3.6.714", "./js/sincronizacao.js?v=3.6.714", "./js/avatar.js?v=3.6.714", "./js/agenda.js?v=3.6.714", "./js/drive.js?v=3.6.714", "./js/vendor/qrcode.js", "./js/vendor/jsQR.js", "./assets/dados/personagens.json", "./js/emojis.js?v=3.6.714", "./js/app.js?v=3.6.714",
-  "./assets/icons/bancos/nubank.svg?v=3.6.714", "./assets/icons/bancos/itau.svg?v=3.6.714", "./assets/icons/bancos/inter.svg?v=3.6.714", "./assets/icons/bancos/banco-do-brasil.svg?v=3.6.714", "./assets/icons/bancos/caixa.svg?v=3.6.714", "./assets/icons/bancos/mercado-pago.svg?v=3.6.714", "./assets/icons/bancos/alelo.svg?v=3.6.714",
+  "./js/bloqueio.js?v=3.6.715", "./js/armazenamento.js?v=3.6.715", "./js/financeiro.js?v=3.6.715", "./js/feriados.js?v=3.6.715", "./js/investimentos.js?v=3.6.715",
+  "./js/graficos.js?v=3.6.715", "./js/extrato.js?v=3.6.715", "./js/relatorio.js?v=3.6.715", "./js/vendor/pdf.min.js", "./js/vendor/pdf.worker.min.js", "./js/cotacoes.js?v=3.6.715", "./js/sincronizacao.js?v=3.6.715", "./js/avatar.js?v=3.6.715", "./js/agenda.js?v=3.6.715", "./js/drive.js?v=3.6.715", "./js/vendor/qrcode.js", "./js/vendor/jsQR.js", "./assets/dados/personagens.json", "./js/emojis.js?v=3.6.715", "./js/app.js?v=3.6.715",
+  "./assets/icons/bancos/nubank.svg?v=3.6.715", "./assets/icons/bancos/itau.svg?v=3.6.715", "./assets/icons/bancos/inter.svg?v=3.6.715", "./assets/icons/bancos/banco-do-brasil.svg?v=3.6.715", "./assets/icons/bancos/caixa.svg?v=3.6.715", "./assets/icons/bancos/mercado-pago.svg?v=3.6.715", "./assets/icons/bancos/alelo.svg?v=3.6.715",
   "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/icons/icon-maskable-192.png", "./assets/icons/icon-maskable-512.png",
   "./favicon.ico", "./favicon.svg", "./favicon-32.png", "./apple-touch-icon.png", "./apple-touch-icon-180.png", "./apple-touch-icon-167.png", "./apple-touch-icon-152.png", "./apple-touch-icon-precomposed.png"
 ];

@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.714";
+  const VERSAO_APP = "3.6.715";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -5731,7 +5731,9 @@
     return `<div class="kv kv-previsto"><span class="dim">Previsto · ainda não entra no total</span><b><span class="col-valor dim">${valor}</span></b></div>`;
   }
   function linhaTotalPainel(qtd, valor, rotulo) {
-    return `<div class="kv kv-total"><span class="dim">${esc(rotulo || "Total")} · ${esc(qtd)}</span><b><span class="col-valor">${valor}</span></b></div>`;
+    // verde quando positivo (+) e vermelho quando negativo (−), igual ao Saldo
+    const cor = /^\+/.test(valor) ? " up" : /^[−-]/.test(valor) ? " down" : "";
+    return `<div class="kv kv-total"><span class="dim">${esc(rotulo || "Total")} · ${esc(qtd)}</span><b><span class="col-valor${cor}">${valor}</span></b></div>`;
   }
 
   // resumo do mês ao lado do título das guias Entradas/Despesas, com ícone e na cor de cada status
