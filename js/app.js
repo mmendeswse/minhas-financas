@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.708";
+  const VERSAO_APP = "3.6.709";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3213,7 +3213,7 @@
     const itens = [
       ...listaEntradasTodasMes(DADOS, mes).map((e) => ({ ...e, sinal: "+", cor: "up" })),
       ...listaDespesasTodasMes(DADOS, mes).map((x) => ({ ...x, sinal: "−", cor: "down" }))
-    ].sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
+    ];   // entradas primeiro e depois despesas, cada uma na ordem das guias Entradas/Despesas
     const dm = (d) => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : "—";
     // mesmo saldo da linha do ano e do painel do mês (só o que está Pago)
     const saldo = totalEntradasEfetivas(DADOS, mes) - totalDespesasPagasMes(DADOS, mes);
