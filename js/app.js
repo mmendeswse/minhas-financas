@@ -4317,7 +4317,7 @@
       if (!maior) { toast("Nenhuma despesa lançada neste mês."); return; }
       painelSimples("Maior gasto", despesas > 0 ? (Number(maior.valor) / despesas) * 100 : 0,
         "do total gasto no mês veio deste lançamento", "maior valor entre as despesas do mês",
-        linha("Descrição", descEmoji(maior)) + linha("Valor", "−" + brl(maior.valor), "down") +
+        linha("Descrição", descEmoji(maior)) + linha("Valor", "−" + brl(maior.valor)) +
         linha("Categoria", esc(maior.categoria || "—")) + linha("Data", fmtData(maior.data)) +
         linha("Total", brlSinal(-despesas), corSinal(-despesas)), "despesas", false);
       return;
