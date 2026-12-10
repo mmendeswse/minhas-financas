@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.728";
+  const VERSAO_APP = "3.6.729";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1071,7 +1071,8 @@
         descricao: ["Conta a pagar", x.categoria, x.banco && x.banco !== "—" ? x.banco : ""].filter(Boolean).join(" · "), cor: "11" });
     }));
     if (itens.receitas) meses.forEach((m) => listaEntradasTodasMes(d, m).forEach((x) => {
-      if (x.status !== "Prevista" && x.acao === "alternar-prevista-entrada" && !(d.entradas.find((e) => e.id === x.id) || {}).eraPrevista) return;
+      // o status (Prevista/Recebida) não muda nada na agenda: toda receita do mês vira
+      // evento, então trocar o status de uma entrada não pede para atualizar
       // ⚠️ quando o dinheiro já pode ser resgatado no sábado (o mesmo aviso da guia Entradas)
       const sab = sabadoDaEntrada(x, d.entradas);
       add({ chave: `rc:${x.id}:${x.data}`, titulo: `${sab ? "⚠️ " : ""}💰 ${x.descricao || "Receita"}${parcela(x.id, x.data)} — ${brl(x.valor)}`, data: x.data, hora: "09:00", duracao: 30, alertas: ALERTA_LANC,
@@ -7095,7 +7096,7 @@
           <td class="r"><span class="cel-neutra">${brl(inv.valorAtual)}</span></td>
           <td class="r dim col-ir">${inv.aliquota === 0 ? "isento" : f2(inv.aliquota) + "%"}</td>
           <td class="r down">${inv.imposto > 0 ? "−" + brl(inv.imposto) : "—"}</td>
-          <td class="r up">${brl(inv.liquido)}</td>
+          <td class="r up">+${brl(inv.liquido)}</td>
           <td class="r ${inv.diasVenc !== null && inv.diasVenc <= 30 ? "acc" : "dim"}">${inv.diasVenc === null ? "—" : inv.diasVenc + "d"}</td>
           <td class="r">${inv.dataVencimento ? fmtData(inv.dataVencimento) : "—"}</td>
           <td class="r ${corSinal(inv.rentBruta)}">${pct(inv.rentBruta)}</td>
@@ -7116,8 +7117,8 @@
           <td class="r ${corSinal(t.resultado)}">${brlSinal(t.resultado)}</td>
           <td class="r creme">${brl(t.bruto)}</td>
           <td class="col-ir"></td>
-          <td class="r">${t.imposto > 0 ? "−" + brl(t.imposto) : "—"}</td>
-          <td class="r">${brl(t.liquido)}</td>
+          <td class="r down">${t.imposto > 0 ? "−" + brl(t.imposto) : "—"}</td>
+          <td class="r up">+${brl(t.liquido)}</td>
           <td></td><td></td>
           <td class="r ${corSinal(t.rentBruta)}">${pct(t.rentBruta)}</td>
           <td class="r ${corSinal(t.rentLiquida)}">${pct(t.rentLiquida)}</td>
