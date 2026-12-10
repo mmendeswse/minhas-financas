@@ -5640,7 +5640,7 @@
         <option value="">Nenhum</option>
         ${bancos.map((b) => `<option value="${b.id}"${b.id === destinoAtual ? " selected" : ""}>${esc(b.nome)}</option>`).join("")}
       </select><div class="ajuda">O valor será debitado do banco selecionado e transferido para o banco escolhido.</div></div>` : ""}
-      <div class="modal-acoes"><button class="btn primario salvar" id="btnConfirmarPg">Pagar</button><button class="btn" id="btnCancelarPg">Cancelar</button></div>`);
+      <div class="modal-acoes"><button class="btn primario salvar" id="btnConfirmarPg">Pagar</button></div>`);   // sem Cancelar: fecha tocando fora
     // o foco automático no "Enviar" abriria a lista no iPad
     if (document.getElementById("f_destinoPg")) setTimeout(() => document.getElementById("f_destinoPg").blur(), 40);
     // "antes → depois" em colunas: cada coluna com a largura do maior valor
@@ -5656,7 +5656,6 @@
     });
     marcar();
     document.querySelectorAll(".opcao-banco-pg").forEach((el) => { el.onclick = () => { escolhido = el.dataset.banco; marcar(); }; });
-    document.getElementById("btnCancelarPg").onclick = () => { fecharModal(); if (reabrir) reabrir(); };
     document.getElementById("btnConfirmarPg").onclick = () => {
       const selDest = document.getElementById("f_destinoPg");
       const destino = selDest && selDest.value !== escolhido ? selDest.value : "";
