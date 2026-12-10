@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.725";
+  const VERSAO_APP = "3.6.727";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3631,7 +3631,7 @@
           return lv("bancos", "+ Bancos", p.bancos) + lv("investimentos", "+ Investimentos", investLiq) +
             lv("acoes", "+ Ações e FIIs", p.acoes) + (p.cripto > 0 ? lv("cripto", "+ Criptomoedas", p.cripto) : "") +
             lv("dividas", "− Dívidas", -p.dividas) +
-            linha("Saldo", brlSinal(totalLiquido), corSinal(totalLiquido));
+            linha("Saldo", brlSinal(totalLiquido));   // saldo sempre em branco
         })(),
         secao: "bancos"
       },
@@ -3713,7 +3713,7 @@
         (entradasPrev > 0 ? linha("Receitas previstas", "+" + brl(entradasPrev)) : "") +
         linha("− Despesas pagas", "−" + brl(despesas), "down") +
         (despesasPrev > 0 ? linha("Despesas previstas", "−" + brl(despesasPrev)) : "") +
-        linha("Sobra do mês", brlSinal(entradas - despesas), corSinal(entradas - despesas)) +
+        linha("Sobra do mês", brlSinal(entradas - despesas)) +
         linha("Mês anterior: receitas", "+" + brl(entradasAnt)) +
         linha("Mês anterior: despesas", "−" + brl(despesasAnt)),
       secao: "despesas"
@@ -3988,7 +3988,7 @@
         <div class="extrato-resumo" data-qtd="${dentro.length}">
           ${celResumo("Entradas", "Ent.", entradas, "+", "up fluxo")}
           ${celResumo("Despesas", "Desp.", saidas, "−", "down fluxo")}
-          ${celResumo("Saldo", "Sal.", Math.abs(Math.round((entradas - saidas) * 100) / 100), entradas - saidas > 0 ? "+" : entradas - saidas < 0 ? "−" : "", "saldo " + corSinal(entradas - saidas))}
+          ${celResumo("Saldo", "Sal.", Math.abs(Math.round((entradas - saidas) * 100) / 100), entradas - saidas > 0 ? "+" : entradas - saidas < 0 ? "−" : "", "saldo")}
         </div>
       </div>`;
     }
@@ -4076,7 +4076,7 @@
           status: selo("Pago", "selo-pago") }));
       });
       const ent = soma(itens.filter((i) => i.valor > 0), (i) => i.valor), sai = soma(itens.filter((i) => i.valor < 0), (i) => -i.valor);
-      resumo = [["Entradas", "Ent.", ent, "+", "up fluxo"], ["Despesas", "Desp.", sai, "−", "down fluxo"], ["Saldo", "Sal.", inicial + ent - sai, undefined, "saldo " + corSinal(inicial + ent - sai)]];
+      resumo = [["Entradas", "Ent.", ent, "+", "up fluxo"], ["Despesas", "Desp.", sai, "−", "down fluxo"], ["Saldo", "Sal.", inicial + ent - sai, undefined, "saldo"]];
     } else if (classe === "investimentos") {
       titulo = "Investimentos";
       itens = d.investimentos.map((i) => ({ data: i.dataAplicacao || "", valor: I.valorLiquidoInvestimento(i),
@@ -4229,9 +4229,11 @@
       linha("Faltam", brlSinal(-falta), corSinal(-falta)) +
       linha("Prazo", m.prazo ? fmtData(m.prazo) : "sem prazo"),
       "metas", { rotulo: "Depositar", acao: () => abrirModalDeposito(m.id) });
-    // Editar ao lado de Depositar, no mesmo padrão do quadro do banco
+    // Editar ao lado de Depositar, os dois do mesmo tamanho e sem o Fechar (fecha tocando fora)
     const fechar = document.getElementById("btnFecharPainel");
     fechar.insertAdjacentHTML("beforebegin", `<button class="btn btn-com-icone" id="btnEditarMeta" title="Editar a meta">${ICONE_EDITAR}Editar</button>`);
+    fechar.parentElement.classList.add("acoes-iguais");
+    fechar.remove();
     document.getElementById("btnEditarMeta").onclick = () => { fecharModal(); abrirModalMeta(m.id); };
   }
 
@@ -4252,7 +4254,7 @@
       painelSimples("Taxa Poupança", taxa, "das receitas do mês sobraram", "(receitas − despesas) ÷ receitas",
         linha("Saudável", "20% ou mais") +
         linhaLista("+ Entradas", brlSinal(entradas), corSinal(entradas), "entradas") + linhaLista("− Despesas", brlSinal(-despesas), corSinal(-despesas), "despesas") +
-        linhaLista("Saldo", brlSinal(sobra), corSinal(sobra), "saldo"), "entradas", false);
+        linhaLista("Saldo", brlSinal(sobra), "", "saldo"), "entradas", false);
       document.querySelectorAll("#modal [data-lista-poup]").forEach((el) => {
         el.onclick = (e) => {
           e.stopPropagation();
@@ -4315,7 +4317,7 @@
       if (!maior) { toast("Nenhuma despesa lançada neste mês."); return; }
       painelSimples("Maior gasto", despesas > 0 ? (Number(maior.valor) / despesas) * 100 : 0,
         "do total gasto no mês veio deste lançamento", "maior valor entre as despesas do mês",
-        linha("Descrição", descEmoji(maior)) + linha("Valor", "−" + brl(maior.valor), "down") +
+        linha("Descrição", descEmoji(maior)) + linha("Valor", "−" + brl(maior.valor)) +
         linha("Categoria", esc(maior.categoria || "—")) + linha("Data", fmtData(maior.data)) +
         linha("Total", brlSinal(-despesas), corSinal(-despesas)), "despesas", false);
       return;
@@ -4456,7 +4458,7 @@
       `<div class="extrato-tabela rodape-painel"><div class="extrato-resumo">
         ${celResumo("Entradas", "Ent.", totE, "+", "up fluxo")}
         ${celResumo("Despesas", "Desp.", totD, "−", "down fluxo")}
-        ${celResumo("Saldo", "Sal.", Math.abs(saldo), saldo > 0 ? "+" : saldo < 0 ? "−" : "", "saldo " + corSinal(saldo))}
+        ${celResumo("Saldo", "Sal.", Math.abs(saldo), saldo > 0 ? "+" : saldo < 0 ? "−" : "", "saldo")}
       </div></div>`;
     return { html, totE, totD, saldo };
   }
@@ -4561,7 +4563,7 @@
       secao("Movimento do mês") +
       linha("+ Entradas", "+" + brl(entradasMes), "up") +
       linha("− Despesas", "−" + brl(despesasMes), "down") +
-      linha("Sobra do mês", brlSinal(entradasMes - despesasMes), corSinal(entradasMes - despesasMes)),
+      linha("Sobra do mês", brlSinal(entradasMes - despesasMes)),
       "bancos", false);   // sem os botões Abrir/Fechar: fecha tocando fora
   }
 
