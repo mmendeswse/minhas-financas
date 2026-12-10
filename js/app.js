@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.727";
+  const VERSAO_APP = "3.6.728";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3631,7 +3631,7 @@
           return lv("bancos", "+ Bancos", p.bancos) + lv("investimentos", "+ Investimentos", investLiq) +
             lv("acoes", "+ Ações e FIIs", p.acoes) + (p.cripto > 0 ? lv("cripto", "+ Criptomoedas", p.cripto) : "") +
             lv("dividas", "− Dívidas", -p.dividas) +
-            linha("Saldo", brlSinal(totalLiquido));   // saldo sempre em branco
+            linha("Saldo", brlSinal(totalLiquido), corSinal(totalLiquido));   // resultado do quadro: verde se positivo, vermelho se negativo
         })(),
         secao: "bancos"
       },
