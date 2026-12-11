@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.730";
+  const VERSAO_APP = "3.6.731";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1560,7 +1560,7 @@
       .catch(() => false)
       .then((achou) => { verificandoVersao = false; return achou; });
   }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verificarVersaoNova(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { verificarVersaoNova(); avisarNoAparelho(); } });
   window.addEventListener("focus", () => verificarVersaoNova());
   setTimeout(() => verificarVersaoNova(), 4000);
 
@@ -2385,6 +2385,11 @@
         : `${atrasadas.length} contas estão atrasadas, somando ${brl(total)}.` });
     }
 
+    // lançamentos do dia: entradas previstas e despesas ainda não pagas com data de hoje
+    lancamentosDeHoje(d).forEach((x) => alertas.push({ tipo: x.entrada ? "sucesso" : "aviso", rota: x.entrada ? "entradas" : "despesas", hoje: true,
+      titulo: x.entrada ? "Entrada prevista para hoje" : "Despesa vence hoje",
+      texto: `${x.entrada ? "Hoje entra" : "Hoje vence"}: ${emojiDe(x)} ${esc(x.descricao || (x.entrada ? "Receita" : "Conta"))} — ${brl(x.valor)}.` }));
+
     const vencendo = contasPendentesMes(d, F.mesAtual()).filter((c) => c.statusReal === "Pendente");
     if (vencendo.length) {
       alertas.push({ tipo: "aviso", rota: "despesas", texto: `${vencendo.length === 1 ? "Existe 1 conta pendente" : `Existem ${vencendo.length} contas pendentes`} no mês atual.` });
@@ -2465,6 +2470,48 @@
   };
   const COR_ALERTA = { perigo: "var(--down)", aviso: "var(--acc)", sucesso: "var(--up)", info: "var(--cy)" };
 
+  // entradas previstas e despesas não pagas com a data de hoje
+  function lancamentosDeHoje(d) {
+    const hoje = isoLocal(new Date()), mes = hoje.slice(0, 7);
+    return [
+      ...listaEntradasTodasMes(d, mes).filter((x) => x.data === hoje && x.status !== "Pago").map((x) => ({ ...x, entrada: true })),
+      ...listaDespesasTodasMes(d, mes).filter((x) => x.data === hoje && x.status !== "Pago")
+    ];
+  }
+
+  // notificações do aparelho (iPad/iPhone com o app na Tela de Início, Android e
+  // computador): os alertas do dia aparecem na tela como nos outros apps. Sem
+  // servidor de push, o aviso sai quando o app abre ou volta para a frente;
+  // cada alerta aparece uma vez por dia.
+  const CHAVE_NOTIF_SIS = "mm-notif-sis";
+  function notifSistemaSuportada() { return "Notification" in window && "serviceWorker" in navigator; }
+  function avisarNoAparelho() {
+    if (!notifSistemaSuportada() || Notification.permission !== "granted" || !DADOS || DADOS.demo) return;
+    const hoje = isoLocal(new Date());
+    let ja = {};
+    try { ja = JSON.parse(localStorage.getItem(CHAVE_NOTIF_SIS) || "{}"); } catch (e) { ja = {}; }
+    if (ja.dia !== hoje) ja = { dia: hoje, enviados: [] };
+    const novos = alertasNaoLidos(DADOS).filter((a) => a.hoje && ja.enviados.indexOf(chaveAlerta(a)) === -1);
+    if (!novos.length) return;
+    // marca antes de mostrar: várias chamadas seguidas não repetem o aviso
+    novos.forEach((a) => ja.enviados.push(chaveAlerta(a)));
+    try { localStorage.setItem(CHAVE_NOTIF_SIS, JSON.stringify(ja)); } catch (e) { /* sem espaço */ }
+    navigator.serviceWorker.ready.then((reg) => {
+      novos.forEach((a) => {
+        const corpo = String(a.texto).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+        reg.showNotification(a.titulo || nomeApp(), { body: corpo, tag: chaveAlerta(a), icon: "assets/icons/icon-192.png?v=6", badge: "assets/icons/icon-192.png?v=6" });
+      });
+    }).catch(() => { /* sem service worker */ });
+  }
+  function pedirNotifSistema() {
+    if (!notifSistemaSuportada()) { toast("Este aparelho não permite notificações. No iPad, adicione o app à Tela de Início e abra por lá."); return; }
+    Notification.requestPermission().then((r) => {
+      if (r === "granted") { toast("Notificações ativadas."); avisarNoAparelho(); }
+      else toast("As notificações ficaram desligadas. Dá para ligar nos Ajustes do aparelho.");
+      preencherNotificacoes();
+    });
+  }
+
   function chaveAlerta(a) { return a.tipo + "|" + a.texto; }
   function alertasNaoLidos(d) {
     const lidas = d.notificacoesLidas || [];
@@ -2474,7 +2521,10 @@
   function preencherNotificacoes() {
     const pendentes = alertasNaoLidos(DADOS);
     const el = document.getElementById("dropdownNotificacoes");
-    const topo = '<div class="dropdown-topo"><strong>Notificações</strong></div>';
+    const pedir = notifSistemaSuportada() && Notification.permission === "default"
+      ? '<button class="dropdown-item notif-ativar" data-acao-notif="ativar"><span class="ic" style="background:var(--cy)22;color:var(--cy)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8a5 5 0 0 1 10 0v3l1.5 3h-13L5 11z"/><path d="M8.5 16.5a1.6 1.6 0 0 0 3 0"/></svg></span><p><b>Ativar notificações no aparelho</b><br>Os avisos do dia aparecem na tela, como nos outros apps.</p></button>'
+      : "";
+    const topo = '<div class="dropdown-topo"><strong>Notificações</strong></div>' + pedir;
     if (!pendentes.length) {
       el.innerHTML = topo + '<div class="dropdown-vazio">Nenhum alerta pendente. Tudo em ordem.</div>';
       return;
@@ -2493,6 +2543,7 @@
     const drop = document.getElementById("dropdownNotificacoes");
     if (!drop) return;
     drop.addEventListener("click", (e) => {
+      if (e.target.closest("[data-acao-notif]")) { e.stopPropagation(); pedirNotifSistema(); return; }
       const item = e.target.closest(".dropdown-item[data-chave]");
       if (!item) return;
       e.stopPropagation();
@@ -2508,6 +2559,7 @@
   }
 
   function atualizarBadgeNotificacoes() {
+    setTimeout(avisarNoAparelho, 0);   // os alertas do dia também vão para a tela do aparelho
     const n = alertasNaoLidos(DADOS).length;
     const badge = document.getElementById("badgeNotificacoes");
     badge.style.display = n ? "flex" : "none";
