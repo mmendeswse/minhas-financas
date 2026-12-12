@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.732";
+  const VERSAO_APP = "3.6.733";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -2411,7 +2411,7 @@
         const media = soma / meses;
         const variacao = ((c.valor - media) / media) * 100;
         if (variacao > 15) {
-          alertas.push({ tipo: "aviso", rota: "despesas", texto: `Você gastou ${variacao.toFixed(0)}% a mais com ${esc(c.categoria)} este mês, comparado à sua média.` });
+          alertas.push({ tipo: "aviso", rota: "despesas", idAviso: `cat|${c.categoria}|${F.mesAtual()}`, texto: `Você gastou ${variacao.toFixed(0)}% a mais com ${esc(c.categoria)} este mês, comparado à sua média.` });
           avisosCategorias++;
         }
       }
@@ -2420,7 +2420,7 @@
     // cartões perto do limite
     F.listaCartoesComUso(d).forEach((c) => {
       if (c.limite > 0 && c.percentualUso >= 80) {
-        alertas.push({ tipo: c.percentualUso >= 100 ? "perigo" : "aviso", rota: "cartoes", texto: `O cartão ${esc(c.nome)} já usou ${c.percentualUso.toFixed(0)}% do limite.` });
+        alertas.push({ tipo: c.percentualUso >= 100 ? "perigo" : "aviso", rota: "cartoes", idAviso: `cartao|${c.nome}|${c.percentualUso >= 100 ? "100" : "80"}`, texto: `O cartão ${esc(c.nome)} já usou ${c.percentualUso.toFixed(0)}% do limite.` });
       }
     });
 
@@ -2439,7 +2439,7 @@
       const mediaAnt = somaAnt / mesesAnt;
       const projecao = (gastoAtual / diaAtual) * diasNoMes;
       if (projecao > mediaAnt * 1.1) {
-        alertas.push({ tipo: "aviso", rota: "despesas", texto: "No ritmo atual, você deve fechar o mês gastando acima da sua média." });
+        alertas.push({ tipo: "aviso", rota: "despesas", idAviso: `ritmo|${F.mesAtual()}`, texto: "No ritmo atual, você deve fechar o mês gastando acima da sua média." });
       }
     }
 
@@ -2456,7 +2456,7 @@
 
     if (d.acoes.length) {
       const rent = I.rentabilidadeCarteiraAcoes(d);
-      alertas.push({ tipo: rent >= 0 ? "sucesso" : "info", rota: "acoes", texto: `Sua carteira de ações acumula ${pct(rent)} em relação ao preço médio.` });
+      alertas.push({ tipo: rent >= 0 ? "sucesso" : "info", rota: "acoes", semAviso: true, texto: `Sua carteira de ações acumula ${pct(rent)} em relação ao preço médio.` });
     }
 
     return alertas;
@@ -2496,10 +2496,12 @@
     try { ja = JSON.parse(localStorage.getItem(CHAVE_NOTIF_SIS) || "null"); } catch (e) { ja = null; }
     const primeira = !ja || !Array.isArray(ja.chaves);
     const chaves = primeira ? ((ja && ja.enviados) || []) : ja.chaves;
-    const pendentes = alertasNaoLidos(DADOS).filter((a) => chaves.indexOf(chaveAlerta(a)) === -1);
+    // chave do aviso: estável quando o texto tem números que mudam (porcentagens, cotação)
+    const chaveAviso = (a) => a.idAviso || chaveAlerta(a);
+    const pendentes = alertasNaoLidos(DADOS).filter((a) => !a.semAviso && chaves.indexOf(chaveAviso(a)) === -1);
     // primeira vez: os alertas que já estavam no sino não viram aviso (só os do dia)
     const novos = primeira ? pendentes.filter((a) => a.hoje) : pendentes;
-    pendentes.forEach((a) => chaves.push(chaveAlerta(a)));
+    pendentes.forEach((a) => chaves.push(chaveAviso(a)));
     try { localStorage.setItem(CHAVE_NOTIF_SIS, JSON.stringify({ chaves: chaves.slice(-300) })); } catch (e) { /* sem espaço */ }
     if (!novos.length) return;
     if (document.visibilityState === "visible") novos.slice(0, 3).forEach((a, k) => setTimeout(() => mostrarBalaoAviso(a), k * 400));
@@ -6535,7 +6537,6 @@
     const totalMes = somaStatus("Pago");
     const emAberto = somaStatus("Prevista");
     const atrasadas = somaStatus("Atrasado");
-    const aPagar = F.totalAPagar(d);
     const gridD = GRID_LANCAMENTOS;
 
     let corpo;
@@ -8545,8 +8546,6 @@
   function renderNasdaq() {
     const q = mercado.cotacoes, tem = Object.keys(q).length, r = DADOS.relatorioMercado;
     triagem = tem ? triagemAtivos() : new Map();
-    const quando = mercado.em ? new Date(mercado.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-    const status = mercado.carregando ? "buscando cotações…" : quando ? `cotações ${quando}` : "sem cotações";
 
 
     // quadro de cotações grandes (como o "58.50 +0,43%" do terminal):
@@ -8618,7 +8617,6 @@
     });
     daLista(listasBolsa.b3, false);
     daLista(listasBolsa.nasdaq, true);
-    const comCot = papeis.filter((x) => x.c && x.c.preco > 0);
     const n2 = (v) => moeda2(v);
     // sempre 8 caixas por linha (no computador e no iPad)
     // no título de cada caixa fica só a primeira palavra (em amarelo); o

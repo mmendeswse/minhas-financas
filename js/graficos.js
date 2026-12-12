@@ -849,10 +849,10 @@
     [topo, base].forEach(function (yy) { c.beginPath(); c.arc(xc, yy, 2.5, 0, Math.PI * 2); c.fill(); });
     // caixa no meio do caminho
     var ym = Math.min(ca.bottom - alt / 2, Math.max(ca.top + alt / 2, (topo + base) / 2));
-    var x = xc - larg / 2;
-    c.fillStyle = "#0B1420"; c.fillRect(x, ym - alt / 2, larg, alt);
-    c.fillStyle = dif >= 0 ? "rgba(34,227,154,0.14)" : "rgba(255,77,122,0.16)"; c.fillRect(x, ym - alt / 2, larg, alt);
-    c.strokeStyle = cor; c.lineWidth = 1; c.strokeRect(x + 0.5, ym - alt / 2 + 0.5, larg - 1, alt - 1);
+    var xb = xc - larg / 2;
+    c.fillStyle = "#0B1420"; c.fillRect(xb, ym - alt / 2, larg, alt);
+    c.fillStyle = dif >= 0 ? "rgba(34,227,154,0.14)" : "rgba(255,77,122,0.16)"; c.fillRect(xb, ym - alt / 2, larg, alt);
+    c.strokeStyle = cor; c.lineWidth = 1; c.strokeRect(xb + 0.5, ym - alt / 2 + 0.5, larg - 1, alt - 1);
     c.fillStyle = cor; c.textBaseline = "middle"; c.textAlign = "center";
     if (txt2) {
       c.font = "700 11px 'Segoe UI', Roboto, sans-serif"; c.fillText(txt, xc, ym - 6);
