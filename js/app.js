@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.731";
+  const VERSAO_APP = "3.6.732";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -2485,23 +2485,42 @@
   // cada alerta aparece uma vez por dia.
   const CHAVE_NOTIF_SIS = "mm-notif-sis";
   function notifSistemaSuportada() { return "Notification" in window && "serviceWorker" in navigator; }
+  // cada alerta novo do sino vira um aviso: um balão no topo da tela do app
+  // (o iPad não mostra notificação do sistema com o app aberto na frente) e,
+  // com a permissão dada, uma notificação do aparelho. Cada alerta avisa uma vez.
+  function textoPuro(t) { return String(t).replace(/<\/span>/g, " ").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim(); }
+  const TITULO_AVISO = { perigo: "Atenção", aviso: "Aviso", sucesso: "Tudo certo", info: "Informação" };
   function avisarNoAparelho() {
-    if (!notifSistemaSuportada() || Notification.permission !== "granted" || !DADOS || DADOS.demo) return;
-    const hoje = isoLocal(new Date());
-    let ja = {};
-    try { ja = JSON.parse(localStorage.getItem(CHAVE_NOTIF_SIS) || "{}"); } catch (e) { ja = {}; }
-    if (ja.dia !== hoje) ja = { dia: hoje, enviados: [] };
-    const novos = alertasNaoLidos(DADOS).filter((a) => a.hoje && ja.enviados.indexOf(chaveAlerta(a)) === -1);
+    if (!DADOS || DADOS.demo) return;
+    let ja = null;
+    try { ja = JSON.parse(localStorage.getItem(CHAVE_NOTIF_SIS) || "null"); } catch (e) { ja = null; }
+    const primeira = !ja || !Array.isArray(ja.chaves);
+    const chaves = primeira ? ((ja && ja.enviados) || []) : ja.chaves;
+    const pendentes = alertasNaoLidos(DADOS).filter((a) => chaves.indexOf(chaveAlerta(a)) === -1);
+    // primeira vez: os alertas que já estavam no sino não viram aviso (só os do dia)
+    const novos = primeira ? pendentes.filter((a) => a.hoje) : pendentes;
+    pendentes.forEach((a) => chaves.push(chaveAlerta(a)));
+    try { localStorage.setItem(CHAVE_NOTIF_SIS, JSON.stringify({ chaves: chaves.slice(-300) })); } catch (e) { /* sem espaço */ }
     if (!novos.length) return;
-    // marca antes de mostrar: várias chamadas seguidas não repetem o aviso
-    novos.forEach((a) => ja.enviados.push(chaveAlerta(a)));
-    try { localStorage.setItem(CHAVE_NOTIF_SIS, JSON.stringify(ja)); } catch (e) { /* sem espaço */ }
-    navigator.serviceWorker.ready.then((reg) => {
-      novos.forEach((a) => {
-        const corpo = String(a.texto).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-        reg.showNotification(a.titulo || nomeApp(), { body: corpo, tag: chaveAlerta(a), icon: "assets/icons/icon-192.png?v=6", badge: "assets/icons/icon-192.png?v=6" });
-      });
-    }).catch(() => { /* sem service worker */ });
+    if (document.visibilityState === "visible") novos.slice(0, 3).forEach((a, k) => setTimeout(() => mostrarBalaoAviso(a), k * 400));
+    if (notifSistemaSuportada() && Notification.permission === "granted") {
+      navigator.serviceWorker.ready.then((reg) => novos.forEach((a) => reg.showNotification(a.titulo || TITULO_AVISO[a.tipo] || nomeApp(),
+        { body: textoPuro(a.texto), tag: chaveAlerta(a), icon: "assets/icons/icon-192.png?v=6", badge: "assets/icons/icon-192.png?v=6" })))
+        .catch(() => { /* sem service worker */ });
+    }
+  }
+  // balão no topo, no estilo das notificações do iPad; some sozinho ou com um toque
+  function mostrarBalaoAviso(a) {
+    let pilha = document.getElementById("pilhaAvisos");
+    if (!pilha) { pilha = document.createElement("div"); pilha.id = "pilhaAvisos"; pilha.className = "pilha-avisos"; document.body.appendChild(pilha); }
+    const el = document.createElement("button");
+    el.type = "button"; el.className = "balao-aviso";
+    el.innerHTML = `<img src="assets/icons/icon-192.png?v=6" alt=""><span><small>${esc(nomeApp())} · agora</small><b>${esc(a.titulo || TITULO_AVISO[a.tipo] || "Aviso")}</b><i>${esc(textoPuro(a.texto))}</i></span>`;
+    const fechar = () => { el.classList.remove("on"); setTimeout(() => el.remove(), 300); };
+    el.onclick = () => { fechar(); navegarPara(a.rota || "dashboard"); };
+    pilha.appendChild(el);
+    requestAnimationFrame(() => el.classList.add("on"));
+    setTimeout(fechar, 6000);
   }
   function pedirNotifSistema() {
     if (!notifSistemaSuportada()) { toast("Este aparelho não permite notificações. No iPad, adicione o app à Tela de Início e abra por lá."); return; }
