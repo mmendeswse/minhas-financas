@@ -184,6 +184,18 @@
     }
   };
 
+  // mês sem feriado: o mesmo desenho em todos — uma nuvem cinza passando devagar
+  // na frente de um sol fraquinho (dia comum, sem festa)
+  function semFeriadoSvg() {
+    var sol = pisca('<circle cx="14.6" cy="3.6" r="2" fill="#FFD45C" opacity=".35"/>', 3, 0, 0.4);
+    var nuvem = '<path d="M9.2 7.4 Q8 7.4 8 6.3 Q8 5.2 9.3 5.3 Q9.6 3.7 11.4 3.9 Q12.6 2.9 13.9 4.1 Q15.6 3.9 15.8 5.5 Q17.2 5.6 17 6.6 Q16.9 7.4 15.8 7.4Z" fill="#8C98A4"/>';
+    if (VIVO) nuvem = '<g><animateTransform attributeName="transform" type="translate" values="-1.2 0;1.2 0;-1.2 0"' + rep(6) + '/>' + nuvem + '</g>';
+    return sol + nuvem;
+  }
+  function semFeriadoHtml(viewBox) {
+    return '<svg class="fer-icone" width="22" height="20" viewBox="' + (viewBox || "8 0 10 9") + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + semFeriadoSvg() + '</svg>';
+  }
+
   // ---------- desenho pequeno de cada feriado (lista do calendário do mês) ----------
   // bandeira num mastro, tremulando (x, y: canto de cima do pano)
   function bandeiraEm(c, x, y) {
@@ -270,6 +282,7 @@
   // svg pequeno e animado do feriado (vazio se o nome não for conhecido);
   // com "reduzir movimento" ligado só pisca, sem se mexer
   function iconeFeriado(nome) {
+    if (nome === "") { PISCA = true; VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); return semFeriadoHtml(); }
     var achou = DESENHO_FERIADO.find(function (d) { return d[0].test(String(nome || "")); });
     if (!achou) return "";
     var t = achou[1], g, larga = !MINI[t];
@@ -288,13 +301,13 @@
   function enfeiteHtml(ano, mi) {
     var t = MESES[mi];
     if (!t) return "";
-    // mês sem feriado: o mesmo traço discreto em todos, para saber de cara que não tem feriado
-    if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="9" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet"><path d="M9 4.5 H17" stroke="#5F6E7A" stroke-width=".9" stroke-linecap="round"/></svg></span>';
-    var hoje = new Date();
     // com "reduzir movimento" ligado (Ajustes > Acessibilidade > Movimento, no iPhone/iPad),
     // nada se desloca, mas as luzes continuam acendendo e apagando devagar (só brilho, sem movimento)
+    var hoje = new Date();
     PISCA = ano === hoje.getFullYear() && mi === hoje.getMonth();
     VIVO = PISCA && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    // mês sem feriado: o mesmo desenho em todos (nuvem e sol), para saber de cara que não tem feriado
+    if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada' + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + semFeriadoSvg() + '</svg></span>';
     var cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
     var cena = CENAS[t.tema];
     if (cena) return abre + '<svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + cena() + '</svg></span>';
