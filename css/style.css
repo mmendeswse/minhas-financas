@@ -3710,6 +3710,14 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-nome { display: flex; align-items: flex-start; gap: 6px; }
 .fer-nome .fer-txt { min-width: 0; }
 .fer-lista .kv { gap: 12px; }
+/* celular: o tipo (Feriado / Ponto Facultativo / Recesso) desce para baixo do nome,
+   para o nome caber inteiro numa linha só, com o enfeite do lado */
+@media (max-width: 520px) {
+  .fer-lista .kv:has(.fer-tipo) { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .fer-lista .kv:has(.fer-tipo) { padding-left: 10px; padding-right: 10px; font-size: 12px; }
+  .fer-lista .kv:has(.fer-tipo) .fer-tipo { font-size: 11px; padding-left: 14px; }
+  .fer-lista .kv .fer-nome { gap: 4px; }
+}
 .fer-icone { display: block; flex: none; overflow: visible; }
 .fer-balao .fb-desc { margin-top: 4px; font-size: 12px; }
 .lm-emoji { display: inline-block; width: 1.4em; margin-right: 6px; text-align: center; }
