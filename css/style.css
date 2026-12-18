@@ -3704,8 +3704,8 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-balao .fb-topo .fer-ponto { margin-right: 0; }
 .fer-balao .fb-topo .dim { margin-left: auto; font-variant-numeric: tabular-nums; }
 .fer-balao .fb-nome { margin-top: 4px; font-weight: 700; font-size: 14px; }
-/* emoji do feriado no final do nome (lista do mês e balão do dia) */
-.fer-emoji { display: inline-block; margin-left: 2px; font-size: 1.05em; line-height: 1; vertical-align: -1px; }
+/* enfeite animado do feriado no final do nome (lista do mês e balão do dia) */
+.fer-icone { display: inline-block; margin-left: 6px; vertical-align: -5px; overflow: visible; }
 .fer-balao .fb-desc { margin-top: 4px; font-size: 12px; }
 .lm-emoji { display: inline-block; width: 1.4em; margin-right: 6px; text-align: center; }
 .fer-lista .kv.lm-saldo { border-top: 1px solid var(--linha-2); font-weight: 800; } .fer-lista .kv.lm-saldo > span { font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; color: var(--dim); }
