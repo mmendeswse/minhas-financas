@@ -303,9 +303,21 @@
     return g;
   }
 
+  // recesso (férias): guarda-sol listrado balançando de leve na areia, com o sol piscando
+  function recessoSvg() {
+    var sol = pisca('<circle cx="16.9" cy="1.5" r=".95" fill="#FFD23F"/>', 2.6, 0, 0.45);
+    var guarda = '<path d="M13 3.3 L13.7 8.3" stroke="#C9CED3" stroke-width=".4" stroke-linecap="round"/>' +
+      '<path d="M9.6 4 Q13 -0.4 16.4 4 Z" fill="#FF8A3D"/>' +
+      '<path d="M11.9 3.95 Q13 0.6 14.1 3.95 Z" fill="#FFF3E0"/>' +
+      '<path d="M9.6 4 Q10.45 3.5 11.3 4 Q12.15 3.5 13 4 Q13.85 3.5 14.7 4 Q15.55 3.5 16.4 4" fill="none" stroke="#E0702A" stroke-width=".3"/>';
+    return sol + gira(guarda, 13.7, 8.3, 4, 3.2) +
+      '<path d="M8.6 8.6 Q13 7.7 17.4 8.6" fill="none" stroke="#E8C27A" stroke-width=".6" stroke-linecap="round"/>';
+  }
+
   // svg pequeno e animado do feriado (vazio se o nome não for conhecido);
   // com "reduzir movimento" ligado só pisca, sem se mexer
   function iconeFeriado(nome, tipo) {
+    if (tipo === "recesso") { PISCA = true; VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); return '<svg class="fer-icone" width="18" height="16" viewBox="8 0 10 9" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + recessoSvg() + '</svg>'; }
     if (tipo === "ponto") { PISCA = true; VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); return '<svg class="fer-icone" width="18" height="16" viewBox="8 0 10 9" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + pontoSvg() + '</svg>'; }
     if (nome === "") { PISCA = true; VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); return semFeriadoHtml(); }
     var achou = DESENHO_FERIADO.find(function (d) { return d[0].test(String(nome || "")); });
@@ -323,13 +335,13 @@
 
   // enfeite pequeno em cima do quadradinho do mês, com o tema daquele mês;
   // só o do mês atual se mexe (e nada se mexe com "reduzir movimento" ligado)
-  function enfeiteHtml(ano, mi, sempre) {
+  function enfeiteHtml(ano, mi) {
     var t = MESES[mi];
     if (!t) return "";
     // com "reduzir movimento" ligado (Ajustes > Acessibilidade > Movimento, no iPhone/iPad),
     // nada se desloca, mas as luzes continuam acendendo e apagando devagar (só brilho, sem movimento)
     var hoje = new Date();
-    PISCA = !!sempre || (ano === hoje.getFullYear() && mi === hoje.getMonth());
+    PISCA = ano === hoje.getFullYear() && mi === hoje.getMonth();
     VIVO = PISCA && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     // mês sem feriado: o mesmo desenho em todos (folhinha de calendário), para saber de cara que não tem feriado
     if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada' + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + semFeriadoSvg() + '</svg></span>';
@@ -350,19 +362,6 @@
     return abre + '<svg width="100%" height="9"><path d="' + fio + '" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>' + v + '</svg></span>';
   }
 
-  // fundo bem de leve do topo do calendário do mês: a mesma animação do título do mês,
-  // esticada na largura toda (sempre se mexendo, menos com "reduzir movimento")
-  function fundoHtml(ano, mi) {
-    var h = enfeiteHtml(ano, mi, true), m = /<svg([^>]*)>([\s\S]*)<\/svg>/.exec(h);
-    if (!m) return "";
-    var dentro = m[2], g = "";
-    if (/viewBox="0 0 26 9"/.test(m[1])) {
-      // cena do mês (26 x 9): repetida 4 vezes lado a lado, de ponta a ponta
-      for (var k = 0; k < 4; k++) g += '<g transform="translate(' + (k * 26) + ' 0)">' + dentro + '</g>';
-    } else g = dentro;   // varal (pisca-pisca / bandeirinhas): já vai de ponta a ponta
-    return '<div class="calf-fundo" aria-hidden="true"><svg width="100%" height="100%" viewBox="0 0 104 9" preserveAspectRatio="xMidYMid meet">' + g + '</svg></div>';
-  }
-
   // ---------- desenho ----------
   var cv = null, ctx = null, tema = null, nomeTema = "", parts = [], W = 0, H = 0, dpr = 1, ultimo = 0, rodando = false, quieto = false;
 
@@ -371,19 +370,19 @@
 
   function nova(tipo, cores, espalhar) {
     var p = { tipo: tipo, cor: pega(cores), x: rnd(0, W), y: espalhar ? rnd(-20, H) : rnd(-40, -10), fase: rnd(0, 6.28), rot: rnd(0, 6.28) };
-    if (tipo === "neve") { p.r = rnd(0.9, 2.4); p.vy = rnd(12, 26); p.vx = rnd(-4, 4); p.a = rnd(0.25, 0.6); }
-    else if (tipo === "confete") { p.r = rnd(2.5, 4.5); p.vy = rnd(22, 42); p.vx = rnd(-8, 8); p.vr = rnd(-2, 2); p.a = rnd(0.35, 0.6); }
-    else if (tipo === "serpentina") { p.r = rnd(10, 16); p.vy = rnd(18, 28); p.vx = rnd(-5, 5); p.vr = rnd(-1, 1); p.a = 0.55; }
+    if (tipo === "neve") { p.r = Math.random() < 0.3 ? rnd(1.8, 2.8) : rnd(3, 6.2); p.vy = rnd(10, 16) + p.r * 1.6; p.vx = rnd(-4, 4); p.vr = rnd(-0.7, 0.7); p.a = rnd(0.45, 0.85); p.forma = (Math.random() * 3) | 0; }
+    else if (tipo === "confete") { p.r = rnd(2.8, 4.8); p.vy = rnd(22, 42); p.vx = rnd(-8, 8); p.vr = rnd(-2, 2); p.a = rnd(0.5, 0.8); p.forma = (Math.random() * 3) | 0; }
+    else if (tipo === "serpentina") { p.r = rnd(12, 20); p.vy = rnd(18, 28); p.vx = rnd(-5, 5); p.vr = rnd(-1, 1); p.a = 0.7; }
     else if (tipo === "petala") { p.r = rnd(3, 5); p.vy = rnd(16, 28); p.vx = rnd(-10, 10); p.vr = rnd(-1.2, 1.2); p.a = rnd(0.45, 0.75); }
-    else if (tipo === "brilho") { p.r = rnd(1, 2.4); p.vy = rnd(3, 8); p.vx = rnd(-2, 2); p.a = 0; p.vida = rnd(0, 1); p.vel = rnd(0.15, 0.35); if (!espalhar) p.y = rnd(0, H); }
+    else if (tipo === "brilho") { p.r = rnd(1.3, 2.8); p.forma = Math.random() < 0.5 ? 1 : 0; p.vy = rnd(3, 8); p.vx = rnd(-2, 2); p.a = 0; p.vida = rnd(0, 1); p.vel = rnd(0.15, 0.35); if (!espalhar) p.y = rnd(0, H); }
     else if (tipo === "bandeira") { p.r = rnd(4, 6); p.vy = rnd(16, 30); p.vx = rnd(-6, 6); p.vr = rnd(-1.2, 1.2); p.a = rnd(0.4, 0.65); }
     else if (tipo === "folha") { p.r = rnd(4, 6.5); p.vy = rnd(14, 24); p.vx = rnd(-12, 12); p.vr = rnd(-1.5, 1.5); p.a = rnd(0.45, 0.75); }
     else if (tipo === "ovo") { p.r = rnd(4.5, 7); p.vy = rnd(14, 24); p.vx = rnd(-5, 5); p.vr = rnd(-0.8, 0.8); p.a = rnd(0.5, 0.75); }
     else if (tipo === "engrenagem") { p.r = rnd(4, 7); p.vy = rnd(12, 22); p.vx = rnd(-4, 4); p.vr = rnd(-1.2, 1.2) || 0.6; p.a = rnd(0.35, 0.6); }
     else if (tipo === "junina") { p.r = rnd(4, 6); p.vy = rnd(16, 28); p.vx = rnd(-6, 6); p.vr = rnd(-1, 1); p.a = rnd(0.45, 0.7); }
     else if (tipo === "pipa") { p.r = rnd(6, 9); p.vy = rnd(8, 14); p.vx = rnd(6, 14); p.vr = 0; p.a = rnd(0.45, 0.65); p.x = espalhar ? rnd(0, W) : rnd(-60, W * 0.6); }
-    else if (tipo === "fogo") { p.r = rnd(14, 26); p.vy = 0; p.vx = 0; p.y = rnd(H * 0.08, H * 0.6); p.vida = espalhar ? rnd(-2, 1) : rnd(-2.5, -0.3); p.vel = rnd(0.45, 0.65); p.a = 0.7; }
-    else if (tipo === "faisca") { p.r = rnd(0.8, 1.8); p.vy = -rnd(16, 30); p.vx = rnd(-4, 4); p.a = rnd(0.4, 0.8); p.y = espalhar ? rnd(H * 0.4, H + 20) : H + rnd(5, 30); }
+    else if (tipo === "fogo") { p.r = rnd(14, 26); p.vy = 0; p.vx = 0; p.y = rnd(H * 0.08, H * 0.6); p.vida = espalhar ? rnd(-2, 1) : rnd(-2.5, -0.3); p.vel = rnd(0.45, 0.65); p.a = 0.85; p.cor2 = pega(cores); p.raios = 14 + ((Math.random() * 6) | 0); }
+    else if (tipo === "faisca") { p.r = rnd(1, 2); p.vy = -rnd(16, 30); p.vx = rnd(-4, 4); p.a = rnd(0.4, 0.8); p.y = espalhar ? rnd(H * 0.4, H + 20) : H + rnd(5, 30); }
     else if (tipo === "balao") { p.r = rnd(6, 9); p.vy = -rnd(14, 24); p.vx = rnd(-3, 3); p.a = 0.5; p.y = espalhar ? rnd(0, H + 40) : H + rnd(10, 60); }
     return p;
   }
@@ -417,6 +416,45 @@
     ctx.closePath(); ctx.fill();
   }
 
+  // floco de neve de verdade: seis braços com galhinhos (três desenhos diferentes)
+  function floco(r, forma) {
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(0.8, r * 0.17);
+    ctx.beginPath();
+    for (var i = 0; i < 6; i++) {
+      var a = i * Math.PI / 3, c = Math.cos(a), s = Math.sin(a);
+      ctx.moveTo(0, 0); ctx.lineTo(c * r, s * r);
+      if (r < 2.6) continue;
+      var nos = forma === 1 ? [0.38, 0.68] : [0.55];
+      for (var k = 0; k < nos.length; k++) {
+        var f = nos[k], bx = c * r * f, by = s * r * f, L = r * (forma === 1 ? 0.3 - k * 0.08 : 0.38);
+        for (var sg = -1; sg <= 1; sg += 2) {
+          var b = a + sg * Math.PI / 3.6;
+          ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(b) * L, by + Math.sin(b) * L);
+        }
+      }
+    }
+    ctx.stroke();
+    if (r < 2.6) return;
+    if (forma === 2) {   // hexágono no meio
+      ctx.lineWidth = Math.max(0.6, r * 0.12); ctx.beginPath();
+      for (var j = 0; j <= 6; j++) { var aj = j * Math.PI / 3 + Math.PI / 6; ctx.lineTo(Math.cos(aj) * r * 0.32, Math.sin(aj) * r * 0.32); }
+      ctx.stroke();
+    }
+    // pontinha de gelo em cada braço
+    for (var m = 0; m < 6; m++) { var am = m * Math.PI / 3; ctx.beginPath(); ctx.arc(Math.cos(am) * r, Math.sin(am) * r, Math.max(0.5, r * 0.11), 0, 6.29); ctx.fill(); }
+  }
+
+  // brilho de quatro pontas (estrelinha cintilando) com um halo suave
+  function cintila(x, y, r) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+    var a = ctx.globalAlpha; ctx.globalAlpha = a * 0.25;
+    ctx.beginPath(); ctx.arc(x, y, r * 0.45, 0, 6.29); ctx.fill();
+    ctx.globalAlpha = a;
+  }
+
   function desenharPart(p, dt, t) {
     if (dt) {
       p.y += p.vy * dt; p.x += (p.vx + Math.sin(t * 0.8 + p.fase) * 6) * dt; p.rot += (p.vr || 0) * dt;
@@ -426,14 +464,35 @@
       if (p.y > H + 30 || (sobe && (p.y < -40 || p.a <= 0)) || p.x < -60 || p.x > W + 60) Object.assign(p, nova(p.tipo, p.cores, false), { cores: p.cores });
     }
     ctx.fillStyle = p.cor; ctx.strokeStyle = p.cor;
-    if (p.tipo === "neve") { ctx.globalAlpha = p.a; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill(); }
-    else if (p.tipo === "brilho") { ctx.globalAlpha = Math.sin(Math.PI * Math.min(1, p.vida)) * 0.8; estrela(p.x, p.y, p.r * 1.8); }
-    else if (p.tipo === "faisca") { ctx.globalAlpha = Math.max(0, p.a); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill(); }
+    if (p.tipo === "neve") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.a; floco(p.r, p.forma); ctx.restore(); }
+    else if (p.tipo === "brilho") {
+      ctx.globalAlpha = Math.sin(Math.PI * Math.min(1, p.vida)) * 0.9;
+      if (p.forma) cintila(p.x, p.y, p.r * 2.6); else estrela(p.x, p.y, p.r * 1.9);
+    }
+    else if (p.tipo === "faisca") {   // brasa: miolo claro, halo e um rastro curto
+      var al = Math.max(0, p.a) * (0.75 + 0.25 * Math.sin(t * 14 + p.fase));
+      ctx.globalAlpha = al * 0.25; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.6, 0, 6.29); ctx.fill();
+      ctx.globalAlpha = al * 0.5; ctx.lineWidth = p.r; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.12, p.y - p.vy * 0.18); ctx.stroke();
+      ctx.globalAlpha = al; ctx.fillStyle = "#FFF3C4"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.7, 0, 6.29); ctx.fill();
+    }
     else if (p.tipo === "fogo") {
-      if (p.vida > 0) {
-        var v = p.vida, raio = p.r * (1 - Math.pow(1 - v, 3));
-        ctx.globalAlpha = p.a * (1 - v);
-        for (var k = 0; k < 12; k++) { var an = k * Math.PI / 6 + p.fase; ctx.beginPath(); ctx.arc(p.x + Math.cos(an) * raio, p.y + Math.sin(an) * raio + v * v * 6, 1.3, 0, 6.29); ctx.fill(); }
+      var v = p.vida;
+      if (v > -0.35 && v <= 0) {   // foguete subindo com rastro
+        var sobeY = p.y + (H + 10 - p.y) * (-v / 0.35);
+        ctx.lineCap = "round"; ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(p.x, sobeY); ctx.lineTo(p.x, sobeY + 14); ctx.stroke();
+        ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(p.x, sobeY, 1.3, 0, 6.29); ctx.fill();
+      } else if (v > 0) {   // estouro: raios com rastro que caem um pouco, brilho no centro e pontas cintilando
+        var raio = p.r * (1 - Math.pow(1 - v, 3)), cai = v * v * 8, n = p.raios;
+        if (v < 0.18) { ctx.globalAlpha = (0.18 - v) / 0.18 * 0.5; ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.35, 0, 6.29); ctx.fill(); }
+        ctx.lineCap = "round"; ctx.lineWidth = 1.1;
+        for (var k = 0; k < n; k++) {
+          var an = k * 2 * Math.PI / n + p.fase, cx = Math.cos(an), sy = Math.sin(an);
+          var x2 = p.x + cx * raio, y2 = p.y + sy * raio + cai, x1 = p.x + cx * raio * 0.55, y1 = p.y + sy * raio * 0.55 + cai * 0.4;
+          ctx.strokeStyle = k % 2 ? p.cor : p.cor2; ctx.fillStyle = ctx.strokeStyle;
+          ctx.globalAlpha = p.a * (1 - v) * 0.55; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.globalAlpha = p.a * (1 - v) * (0.7 + 0.3 * Math.sin(t * 20 + k)); ctx.beginPath(); ctx.arc(x2, y2, 1.4, 0, 6.29); ctx.fill();
+        }
       }
     }
     else if (p.tipo === "balao") {
@@ -441,28 +500,53 @@
       ctx.globalAlpha = p.a * 0.6; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(p.x, p.y + p.r); ctx.quadraticCurveTo(p.x + 3, p.y + p.r + 8, p.x - 1, p.y + p.r + 16); ctx.stroke();
     } else {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.a;
-      if (p.tipo === "confete") { ctx.scale(1, Math.cos(t * 3 + p.fase)); ctx.fillRect(-p.r / 2, -p.r, p.r, p.r * 2); }
+      if (p.tipo === "confete") {
+        var gira3 = Math.cos(t * 3 + p.fase);
+        if (p.forma === 1) {   // bolinha de confete que vira de lado
+          ctx.scale(gira3, 1); ctx.beginPath(); ctx.arc(0, 0, p.r * 0.75, 0, 6.29); ctx.fill();
+        } else if (p.forma === 2) {   // tirinha enrolada
+          ctx.scale(1, gira3); ctx.lineWidth = p.r * 0.55; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-p.r, 0);
+          ctx.bezierCurveTo(-p.r * 0.4, -p.r, p.r * 0.4, p.r, p.r, 0); ctx.stroke();
+        } else {   // papelzinho com reflexo de um lado
+          ctx.scale(1, gira3); ctx.fillRect(-p.r / 2, -p.r, p.r, p.r * 2);
+          ctx.globalAlpha = p.a * 0.35 * Math.abs(gira3); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(-p.r / 2, -p.r, p.r * 0.35, p.r * 2);
+        }
+      }
       else if (p.tipo === "bandeira") { ctx.scale(Math.cos(t * 1.6 + p.fase), 1); ctx.beginPath(); ctx.moveTo(-p.r, -p.r * 0.7); ctx.lineTo(p.r, -p.r * 0.7); ctx.lineTo(0, p.r); ctx.closePath(); ctx.fill(); }
-      else if (p.tipo === "petala") { ctx.beginPath(); ctx.ellipse(0, 0, p.r * 0.6, p.r, 0, 0, 6.29); ctx.fill(); }
+      else if (p.tipo === "petala") {   // pétala com ponta, base estreita e nervura clara
+        var pr2 = p.r; ctx.scale(Math.cos(t * 1.4 + p.fase) * 0.35 + 0.75, 1);
+        ctx.beginPath(); ctx.moveTo(0, pr2); ctx.bezierCurveTo(pr2 * 0.95, pr2 * 0.3, pr2 * 0.6, -pr2, 0, -pr2 * 0.75);
+        ctx.bezierCurveTo(-pr2 * 0.6, -pr2, -pr2 * 0.95, pr2 * 0.3, 0, pr2); ctx.fill();
+        ctx.globalAlpha = p.a * 0.45; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(0, pr2 * 0.8); ctx.lineTo(0, -pr2 * 0.4); ctx.stroke();
+      }
       else if (p.tipo === "folha") {
         ctx.scale(Math.cos(t * 1.2 + p.fase) * 0.4 + 0.7, 1);
         ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.quadraticCurveTo(p.r * 0.9, 0, 0, p.r); ctx.quadraticCurveTo(-p.r * 0.9, 0, 0, -p.r); ctx.fill();
-        ctx.globalAlpha = p.a * 0.5; ctx.strokeStyle = "#5A3A1A"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.lineTo(0, p.r + 2); ctx.stroke();
+        ctx.globalAlpha = p.a * 0.5; ctx.strokeStyle = "#5A3A1A"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.lineTo(0, p.r + 2);
+        for (var nv = -1; nv <= 1; nv++) { var ny = nv * p.r * 0.38; ctx.moveTo(0, ny); ctx.lineTo(p.r * 0.42, ny - p.r * 0.3); ctx.moveTo(0, ny); ctx.lineTo(-p.r * 0.42, ny - p.r * 0.3); }
+        ctx.stroke();
       }
       else if (p.tipo === "ovo") {
         var r = p.r; ctx.beginPath(); ctx.moveTo(0, -r); ctx.bezierCurveTo(r * 0.85, -r, r * 0.85, r * 0.9, 0, r * 0.9); ctx.bezierCurveTo(-r * 0.85, r * 0.9, -r * 0.85, -r, 0, -r); ctx.fill();
         ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 0.9; ctx.globalAlpha = p.a * 0.9; ctx.beginPath();
         for (var z = 0; z <= 6; z++) ctx.lineTo(-r * 0.6 + z * r * 0.2, (z % 2 ? -1 : 1) * r * 0.12 + r * 0.05);
         ctx.stroke();
+        ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = p.a * 0.7;
+        for (var pz = -1; pz <= 1; pz++) { ctx.beginPath(); ctx.arc(pz * r * 0.32, -r * 0.4, Math.max(0.5, r * 0.08), 0, 6.29); ctx.fill(); }
       }
       else if (p.tipo === "engrenagem") {
         var g = p.r; ctx.beginPath();
         for (var q = 0; q < 16; q++) { var aq = q * Math.PI / 8, rq = (q % 4 < 2) ? g : g * 0.75; ctx.lineTo(Math.cos(aq) * rq, Math.sin(aq) * rq); }
         ctx.closePath(); ctx.arc(0, 0, g * 0.32, 0, 6.29, true); ctx.fill("evenodd");
+        ctx.globalAlpha = p.a * 0.45; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(0, 0, g * 0.55, 0, 6.29); ctx.stroke();
       }
       else if (p.tipo === "junina") {
         ctx.scale(Math.cos(t * 1.6 + p.fase), 1);
         var w = p.r * 0.75, h = p.r; ctx.beginPath(); ctx.moveTo(-w, -h); ctx.lineTo(w, -h); ctx.lineTo(w, h); ctx.lineTo(0, h * 0.45); ctx.lineTo(-w, h); ctx.closePath(); ctx.fill();
+        // bolinhas de chita e o cordão por cima
+        ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = p.a * 0.5;
+        for (var bq = 0; bq < 3; bq++) { ctx.beginPath(); ctx.arc((bq - 1) * w * 0.55, -h * 0.35 + (bq % 2) * h * 0.45, Math.max(0.5, p.r * 0.12), 0, 6.29); ctx.fill(); }
+        ctx.globalAlpha = p.a * 0.8; ctx.strokeStyle = "#C9B79C"; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-w * 1.4, -h - 0.4); ctx.quadraticCurveTo(0, -h + 0.8, w * 1.4, -h - 0.4); ctx.stroke();
       }
       else if (p.tipo === "pipa") {
         var pr = p.r; ctx.rotate(Math.sin(t * 1.3 + p.fase) * 0.25);
@@ -472,7 +556,14 @@
         for (var u = 1; u <= 4; u++) ctx.quadraticCurveTo((u % 2 ? 4 : -4) + Math.sin(t * 3 + u) * 2, pr * 1.25 + u * 5 - 2.5, 0, pr * 1.25 + u * 5);
         ctx.stroke();
       }
-      else if (p.tipo === "serpentina") { ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.bezierCurveTo(6, -p.r / 3, -6, p.r / 3, 0, p.r); ctx.stroke(); }
+      else if (p.tipo === "serpentina") {   // fita enrolada em espiral, ondulando
+        ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.beginPath();
+        for (var sq = 0; sq <= 28; sq++) {
+          var fr = sq / 28, ang2 = fr * 6 * Math.PI + t * 2 + p.fase, larg = 3.2 * (1 - fr * 0.4);
+          ctx.lineTo(Math.cos(ang2) * larg, -p.r + fr * p.r * 2 + Math.sin(ang2) * 1.4);
+        }
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }
@@ -490,6 +581,46 @@
     var dt = ultimo ? Math.min(0.1, (ms - ultimo) / 1000) : 0;
     ultimo = ms;
     desenhar(ms / 1000, dt);
+  }
+
+  // fundo do topo do calendário do mês: os mesmos efeitos leves do tema do mês
+  // (neve, confete, fogos, bandeirinhas...) numa faixa pequena atrás do título.
+  // Para sozinho quando o quadro fecha ou troca de mês.
+  function fundoAnimado(alvo, mi) {
+    var t = MESES[mi];
+    if (!alvo || !t || !alvo.getContext) return;
+    var m = { ctx: alvo.getContext("2d"), W: 0, H: 0, parts: [], ultimo: 0 };
+    var calmo = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function com(fn) { var s0 = ctx, s1 = W, s2 = H; ctx = m.ctx; W = m.W; H = m.H; try { fn(); } finally { ctx = s0; W = s1; H = s2; } }
+    function medir() {
+      var r = alvo.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+      m.W = Math.max(1, r.width); m.H = Math.max(1, r.height);
+      alvo.width = Math.round(m.W * d); alvo.height = Math.round(m.H * d);
+      m.ctx.setTransform(d, 0, 0, d, 0, 0);
+      var base = Math.min(36, Math.max(10, (m.W * m.H) / 2600));
+      m.parts = [];
+      com(function () {
+        t.part.forEach(function (def) {
+          var n = Math.max(1, Math.round(base * def[2]));
+          for (var i = 0; i < n; i++) { var p = nova(def[0], def[1], true); p.cores = def[1]; if (p.tipo === "fogo") p.r *= 0.7; else p.r *= 1.2; m.parts.push(p); }
+        });
+      });
+    }
+    function pinta(seg, dt) {
+      com(function () { ctx.clearRect(0, 0, W, H); for (var i = 0; i < m.parts.length; i++) desenharPart(m.parts[i], dt, seg); ctx.globalAlpha = 1; });
+    }
+    medir();
+    if (calmo) { pinta(0, 0); return; }
+    function passo(ms) {
+      if (!alvo.isConnected) return;   // quadro fechado ou outro mês: para
+      requestAnimationFrame(passo);
+      if (document.hidden || ms - m.ultimo < 33) return;
+      var dt = m.ultimo ? Math.min(0.1, (ms - m.ultimo) / 1000) : 0;
+      m.ultimo = ms;
+      if (Math.abs(alvo.getBoundingClientRect().width - m.W) > 2) medir();
+      pinta(ms / 1000, dt);
+    }
+    requestAnimationFrame(passo);
   }
 
   function parar() {
@@ -519,5 +650,5 @@
   setInterval(aplicar, 10 * 60 * 1000);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar); else aplicar();
 
-  window.Festa = { aplicar: aplicar, enfeiteHtml: enfeiteHtml, fundoHtml: fundoHtml, iconeFeriado: iconeFeriado, meses: MESES.map(function (m) { return m.titulo; }), temas: Object.keys(TEMAS), atual: function () { return nomeTema; } };
+  window.Festa = { aplicar: aplicar, enfeiteHtml: enfeiteHtml, fundoAnimado: fundoAnimado, iconeFeriado: iconeFeriado, meses: MESES.map(function (m) { return m.titulo; }), temas: Object.keys(TEMAS), atual: function () { return nomeTema; } };
 })();
