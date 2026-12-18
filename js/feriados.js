@@ -30,7 +30,7 @@
       ["2026-10-30", "", "Ponto Facultativo – Dia do Servidor Público"],
       ["2026-11-02", "", "Feriado – Finados"],
       ["2026-11-15", "", "Feriado – Proclamação da República"],
-      ["2026-11-20", "", "Feriado – Nacional de Zumbi e Consciência Negra"],
+      ["2026-11-20", "", "Feriado – Consciência Negra"],
       ["2026-12-07", "", "Ponto Facultativo – Emenda Dia da Justiça"],
       ["2026-12-08", "", "Feriado – Dia da Justiça"],
       ["2026-12-20", "2026-12-31", "Recesso – Recesso Forense (20/12 a 06/01)"],
@@ -59,7 +59,7 @@
       ["2027-10-28", "", "Ponto Facultativo – Dia do Servidor Público"],
       ["2027-11-02", "", "Feriado – Finados"],
       ["2027-11-15", "", "Feriado – Proclamação da República"],
-      ["2027-11-20", "", "Feriado – Nacional de Zumbi e Consciência Negra"],
+      ["2027-11-20", "", "Feriado – Consciência Negra"],
       ["2027-12-08", "", "Feriado – Dia da Justiça"],
       ["2027-12-20", "2027-12-31", "Recesso – Recesso Forense (20/12 a 06/01)"],
       ["2027-12-24", "", "Ponto Facultativo – Véspera Natal"],
@@ -88,7 +88,7 @@
     "Emenda 9 de Julho": "Em seguida ao feriado de 9 de Julho. " + COMP + DEC,
     "Nossa Senhora Aparecida": "Feriado nacional (Lei nº 6.802/1980).",
     "Dia do Servidor Público": "Ponto facultativo nas repartições estaduais" + DEC,
-    "Nacional de Zumbi e Consciência Negra": "Feriado nacional (Lei nº 14.759/2023).",
+    "Consciência Negra": "Feriado nacional (Lei nº 14.759/2023).",
     "Emenda Dia da Justiça": "Emenda Dia da Justiça (8 de dezembro). " + COMP + ". Calendário do TJSP, seguido pela Defensoria Pública de SP.",
     "Dia da Justiça": "Feriado forense (Lei nº 1.408/1951, art. 5º). Calendário do TJSP, seguido pela Defensoria Pública de SP.",
     "Natal (21/12 a 25/12)": "Recesso de fim de ano nas repartições públicas estaduais; compensar as horas de 21 a 23/12" + DEC,
@@ -115,7 +115,7 @@
       var nac = window.Financeiro.feriadosNacionais(ano), NOMES = {
         "01-01": "Confraternização Universal", "04-21": "Tiradentes", "05-01": "Dia do Trabalho",
         "09-07": "Independência do Brasil", "10-12": "Nossa Senhora Aparecida", "11-02": "Finados",
-        "11-15": "Proclamação da República", "11-20": "Nacional de Zumbi e Consciência Negra", "12-25": "Natal"
+        "11-15": "Proclamação da República", "11-20": "Consciência Negra", "12-25": "Natal"
       };
       base = Object.keys(nac).sort().map(function (d) { return [d, "", "Feriado – " + (NOMES[d.slice(5)] || "Sexta-feira Santa")]; });
     }
