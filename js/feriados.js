@@ -125,5 +125,31 @@
     });
   }
 
-  window.Feriados = { doAno: doAno };
+  // emoji de cada feriado, para ver de cara do que se trata: vai no final do nome,
+  // na lista embaixo do calendário do mês e no balão do dia. Procura por palavra,
+  // porque os recessos juntados viram nomes como "Natal e Ano Novo".
+  var EMOJIS = [
+    [/forense|justi[çc]a/i, "⚖️"],
+    [/natal/i, "🎄"],
+    [/ano novo|confraterniza/i, "🎆"],
+    [/anivers[áa]rio/i, "🎂"],
+    [/carnaval/i, "🎭"],
+    [/cinzas|endoen[çc]as|santa|paix[ãa]o/i, "✝️"],
+    [/tiradentes/i, "📜"],
+    [/trabalho/i, "👷"],
+    [/corpus/i, "⛪"],
+    [/constitucionalista|9 de julho/i, "⚔️"],
+    [/independ/i, "💚💛"],
+    [/aparecida/i, "🙏"],
+    [/servidor/i, "🏛️"],
+    [/finados/i, "🕯️"],
+    [/rep[úu]blica/i, "⭐"],
+    [/zumbi|consci[êe]ncia negra/i, "✊🏿"]
+  ];
+  function emoji(nome) {
+    var achou = EMOJIS.find(function (e) { return e[0].test(String(nome || "")); });
+    return achou ? achou[1] : "";
+  }
+
+  window.Feriados = { doAno: doAno, emoji: emoji };
 })();
