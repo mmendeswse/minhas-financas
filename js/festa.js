@@ -136,6 +136,18 @@
   var BANDEIRA_SP = '<g transform="translate(8 1)"><rect width="10" height="7" rx=".6" fill="#FFFFFF"/><rect y="1.4" width="10" height="1.4" fill="#1F2933"/><rect y="4.2" width="10" height="1.4" fill="#1F2933"/><rect width="4" height="3.4" fill="#E0283C"/><circle cx="2" cy="1.7" r="1" fill="#fff"/></g>';
   var BANDEIRA_BR = '<g transform="translate(8 1)"><rect width="10" height="7" rx=".6" fill="#00B347"/><path d="M5 .8 L9.2 3.5 L5 6.2 L.8 3.5 Z" fill="#FFDF00"/><circle cx="5" cy="3.5" r="1.6" fill="#2F6BFF"/><path d="M3.5 3.3 Q5 2.7 6.5 3.5" stroke="#fff" stroke-width=".35" fill="none"/></g>';
 
+  // Nossa Senhora Aparecida centrada em cx: manto azul com borda dourada, rosto escuro,
+  // coroa e uma luz dourada atrás que acende e apaga devagar
+  function figAparecida(cx) {
+    var r = "";
+    for (var i = 0; i < 14; i++) { var a = i * Math.PI / 7; r += "M" + f(cx + Math.cos(a) * 2.6) + " " + f(4.6 + Math.sin(a) * 2.6) + "L" + f(cx + Math.cos(a) * 4.2) + " " + f(4.6 + Math.sin(a) * 4.2); }
+    return pisca('<circle cx="' + cx + '" cy="4.6" r="3.6" fill="#FFD45C" opacity=".22"/><path d="' + r + '" stroke="#FFD45C" stroke-width=".35" stroke-linecap="round" opacity=".8"/>', 2.4, 0, 0.3) +
+      '<g transform="translate(' + f(cx - 13) + ' 0)"><path d="M13 1.5 Q15.7 3.6 16.2 8.7 L9.8 8.7 Q10.3 3.6 13 1.5Z" fill="#1F4FA8" stroke="#E8C873" stroke-width=".4" stroke-linejoin="round"/>' +
+      '<path d="M13 3.6 V8.5" stroke="#E8C873" stroke-width=".25" opacity=".7"/><ellipse cx="13" cy="2.75" rx=".62" ry=".72" fill="#5A3A26"/>' +
+      '<path d="M12.6 4.6 L13 3.9 L13.4 4.6 L13 5.4Z" fill="#5A3A26"/>' +
+      '<path d="M11.9 1.95 L12.05 .7 L12.5 1.3 L13 .3 L13.5 1.3 L13.95 .7 L14.1 1.95Z" fill="#FFD45C" stroke="#C9A227" stroke-width=".15"/></g>';
+  }
+
   var CENAS = {
     anonovo: function () { return fogo(13, 4.4, 3.9, 12, "#FFD45C", 0) + fogo(5, 3, 2.4, 8, "#FFFFFF", 0.6) + fogo(21, 5.4, 2.7, 10, "#FFF3C4", 1.2) + pisca('<circle cx="9" cy="7.6" r=".5" fill="#FFD45C"/><circle cx="24.5" cy="1.5" r=".45" fill="#E8C873"/>', 1.1, 0) + pisca('<circle cx="17.5" cy="1.3" r=".5" fill="#fff"/><circle cx="1.6" cy="7" r=".45" fill="#FFF3C4"/>', 1.1, 0.55); },
     carnaval: function () {
@@ -161,17 +173,9 @@
         gira('<path d="M4.5 1.2 L6.3 3 L4.5 5.2 L2.7 3Z" fill="#2EE59D"/><path d="M4.5 5.2 q-.8 1 0 1.8 t0 1.6" stroke="#A66BFF" stroke-width=".4" fill="none"/>', 4.5, 3.2, 10, 1.8, 0.5);
     },
     independencia: function () { return fita(8, -1, "#00B347", "#FFDF00") + fita(18, 1, "#FFDF00", "#00B347") + bandeira(BANDEIRA_BR) + pisca(estrelaSvg(2.2, 7.4, 1, "#FFDF00"), 1.4, 0) + pisca(estrelaSvg(23.8, 1.4, 0.9, "#FFFFFF"), 1.4, 0.7); },
-    // Nossa Senhora Aparecida: manto azul com borda dourada, coroa e rosto escuro,
-    // com uma luz dourada atrás que acende e apaga devagar, rosas e estrelinhas dos lados
+    // Nossa Senhora Aparecida: a figura (manto azul, coroa, luz dourada), com rosas e estrelinhas dos lados
     aparecida: function () {
-      var r = "";
-      for (var i = 0; i < 14; i++) { var a = i * Math.PI / 7; r += "M" + f(13 + Math.cos(a) * 2.6) + " " + f(4.6 + Math.sin(a) * 2.6) + "L" + f(13 + Math.cos(a) * 4.2) + " " + f(4.6 + Math.sin(a) * 4.2); }
-      return pisca('<circle cx="13" cy="4.6" r="3.6" fill="#FFD45C" opacity=".22"/><path d="' + r + '" stroke="#FFD45C" stroke-width=".35" stroke-linecap="round" opacity=".8"/>', 2.4, 0, 0.3) +
-        '<path d="M13 1.5 Q15.7 3.6 16.2 8.7 L9.8 8.7 Q10.3 3.6 13 1.5Z" fill="#1F4FA8" stroke="#E8C873" stroke-width=".4" stroke-linejoin="round"/>' +
-        '<path d="M13 3.6 V8.5" stroke="#E8C873" stroke-width=".25" opacity=".7"/>' +
-        '<ellipse cx="13" cy="2.75" rx=".62" ry=".72" fill="#5A3A26"/>' +
-        '<path d="M12.6 4.6 L13 3.9 L13.4 4.6 L13 5.4Z" fill="#5A3A26"/>' +
-        '<path d="M11.9 1.95 L12.05 .7 L12.5 1.3 L13 .3 L13.5 1.3 L13.95 .7 L14.1 1.95Z" fill="#FFD45C" stroke="#C9A227" stroke-width=".15"/>' +
+      return figAparecida(13) +
         pisca(estrelaSvg(5.4, 2.6, 0.9, "#FFD45C") + estrelaSvg(20.8, 6.6, 0.8, "#FFFFFF"), 2.4, 0.8, 0.3) +
         pisca(estrelaSvg(20.6, 2.2, 0.8, "#FFF3C4") + estrelaSvg(5.6, 6.8, 0.7, "#FFFFFF"), 2.4, 1.6, 0.3) +
         flutua('<circle cx="2.6" cy="5" r=".9" fill="#FF8AC0"/><circle cx="2.6" cy="5" r=".4" fill="#FF4D7A"/>', 0.4, 2.6, 0) +
@@ -184,8 +188,117 @@
     }
   };
 
-  // enfeite pequeno em cima do quadradinho do mês, com o tema daquele mês;
-  // só o do mês atual se mexe (e nada se mexe com "reduzir movimento" ligado)
+  // ---------- meses com mais de um feriado: um enfeite que junta os temas ----------
+  // o tema de cada feriado, pelo nome dele na lista de feriados
+  var TEMA_FERIADO = [
+    [/Confraterniza|Ano Novo/i, "anonovo"], [/Anivers.*S[aã]o Paulo/i, "aniversp"], [/Carnaval|Cinzas/i, "carnaval"],
+    [/Endoen|Sexta-feira Santa|P[aá]scoa/i, "pascoa"], [/Tiradentes/i, "tiradentes"], [/Trabalho/i, "trabalho"],
+    [/Corpus/i, "corpus"], [/Constitucionalista|9 de Julho/i, "novejulho"], [/Independ/i, "independencia"],
+    [/Aparecida/i, "aparecida"], [/Finados/i, "finados"], [/Proclama/i, "republica"], [/Consci[eê]ncia|Zumbi/i, "consciencia"],
+    [/Justi[cç]a/i, "justica"], [/Natal/i, "natal"]
+  ];
+  var NOME_TEMA = { anonovo: "Ano Novo", aniversp: "Aniversário de São Paulo", pascoa: "Semana Santa", tiradentes: "Tiradentes", corpus: "Corpus Christi", junina: "Festa Junina", aparecida: "Nossa Senhora Aparecida", finados: "Finados", republica: "Proclamação da República", consciencia: "Consciência Negra", justica: "Dia da Justiça", natal: "Natal" };
+  // os temas dos feriados do mês, na ordem das datas (pontos facultativos só contam
+  // quando o mês não tem feriado; os que caem dentro do recesso não contam)
+  function temasDoMes(ano, mi) {
+    if (!window.Feriados) return [MESES[mi].tema];
+    var mm = String(mi + 1).padStart(2, "0"), ini = ano + "-" + mm + "-01", fim = ano + "-" + mm + "-31";
+    var recs = [ano - 1, ano, ano + 1].reduce(function (l, a) { return l.concat(window.Feriados.doAno(a)); }, []).filter(function (x) { return x.tipo === "recesso"; });
+    var todos = window.Feriados.doAno(ano);
+    if (!todos.length) return [MESES[mi].tema];
+    var doMes = todos.filter(function (x) {
+      if (x.tipo === "recesso" || x.inicio > fim || x.fim < ini) return false;
+      return !(x.tipo === "ponto" && recs.some(function (r) { return x.inicio >= r.inicio && x.fim <= r.fim; }));
+    }).sort(function (x, y) { return x.inicio < y.inicio ? -1 : 1; });
+    var fer = doMes.filter(function (x) { return x.tipo === "feriado"; });
+    var lista = fer.length ? fer : doMes, temas = mi === 5 ? ["junina"] : [];
+    lista.forEach(function (x) {
+      var t = null;
+      TEMA_FERIADO.some(function (p) { if (p[0].test(x.nome)) { t = p[1]; return true; } return false; });
+      t = t || MESES[mi].tema;
+      if (temas.indexOf(t) < 0 && (MINI[t] || CENAS[t] || PESO[t])) temas.push(t);
+    });
+    return temas.length ? temas : [MESES[mi].tema];
+  }
+  // bandeira num mastro, tremulando (x, y: canto de cima do pano)
+  function bandeiraEm(c, x, y) {
+    if (!VIVO) return c;
+    return '<g transform="translate(' + x + ' ' + y + ')"><g><animateTransform attributeName="transform" type="skewY" values="0;5;0;-5;0"' + rep(2.2) + '/><g transform="translate(' + (-x) + ' ' + (-y) + ')">' + c + '</g></g></g>';
+  }
+  // varal curto (pisca-pisca ou bandeirinhas) entre x0 e x1
+  function varal(tipo, x0, x1, cores) {
+    var passo = tipo === "luzes" ? 2.9 : 3.2, n = Math.max(2, Math.floor((x1 - x0) / passo)), p = (x1 - x0) / n, v = "", fio = "M" + f(x0) + " 1.4";
+    for (var k = 0; k < n; k++) {
+      var x = f(x0 + p * (k + 0.5)), c = cores[k % cores.length];
+      v += tipo === "luzes"
+        ? '<rect x="' + f(x - 0.45) + '" y="1.9" width=".9" height=".8" fill="#7C8A96"/>' + pisca('<ellipse cx="' + x + '" cy="4.3" rx="1.05" ry="1.6" fill="' + c + '"/>', 2.4, (k % 3) * 0.8, 0.25)
+        : gira('<path d="M' + f(x - 1.3) + ' 1.6 H' + f(x + 1.3) + ' V5.2 L' + x + ' 4.1 L' + f(x - 1.3) + ' 5.2 Z" fill="' + c + '"/>', x, 1.6, 9, 1.6 + (k % 3) * 0.2, (k % 5) * 0.25);
+      fio += " Q" + x + " 2.6 " + f(x0 + p * (k + 1)) + " 1.4";
+    }
+    return '<path d="' + fio + '" stroke="#9AA8B4" stroke-width=".4" fill="none" opacity=".7"/>' + v;
+  }
+  // um desenho pequeno por tema, centrado em cx (cabe em ~9 de largura); w: largura da faixa
+  var MINI = {
+    anonovo: function (cx) { return fogo(cx, 4.3, 3.6, 10, "#FFD45C", 0) + fogo(f(cx + 2.8), 2, 1.6, 7, "#FFFFFF", 0.9); },
+    aniversp: function (cx) {   // bolo de aniversário nas cores de São Paulo
+      return '<rect x="' + f(cx - 3) + '" y="4.6" width="6" height="3.8" rx=".5" fill="#FFFFFF"/><rect x="' + f(cx - 3) + '" y="5.6" width="6" height=".8" fill="#E0283C"/><rect x="' + f(cx - 3) + '" y="7" width="6" height=".6" fill="#1F2933"/>' +
+        '<path d="M' + f(cx - 3.8) + ' 8.6 H' + f(cx + 3.8) + '" stroke="#9AA8B4" stroke-width=".4" stroke-linecap="round"/><rect x="' + f(cx - 0.3) + '" y="2.6" width=".6" height="2" fill="#E0283C"/>' +
+        pisca('<ellipse cx="' + cx + '" cy="1.8" rx=".5" ry=".85" fill="#FFD45C"/>', 1.2, 0, 0.4);
+    },
+    pascoa: function (cx) {
+      return flutua('<ellipse cx="' + f(cx - 1.6) + '" cy="2.7" rx=".8" ry="2" fill="#F4F1EA"/><ellipse cx="' + f(cx + 0.6) + '" cy="2.7" rx=".8" ry="2" fill="#F4F1EA"/><ellipse cx="' + f(cx - 1.6) + '" cy="2.9" rx=".35" ry="1.3" fill="#FFB3C7"/><ellipse cx="' + f(cx + 0.6) + '" cy="2.9" rx=".35" ry="1.3" fill="#FFB3C7"/>' +
+        '<circle cx="' + f(cx - 0.5) + '" cy="6.2" r="2.2" fill="#F4F1EA"/><circle cx="' + f(cx - 1.3) + '" cy="5.9" r=".28" fill="#1F2933"/><circle cx="' + f(cx + 0.3) + '" cy="5.9" r=".28" fill="#1F2933"/><circle cx="' + f(cx - 0.5) + '" cy="6.6" r=".32" fill="#FF8AC0"/>', 0.6, 0.9) + ovo(f(cx + 3.2), 7.1, 0.6, "#FFE59A", 0.4);
+    },
+    tiradentes: function (cx) {   // bandeira de Minas: triângulo vermelho no branco
+      var x = f(cx - 2.8);
+      return '<path d="M' + f(cx - 3.4) + ' .9 V8.7" stroke="#9AA8B4" stroke-width=".45" stroke-linecap="round"/>' +
+        bandeiraEm('<rect x="' + x + '" y="1" width="6.4" height="4.6" rx=".4" fill="#FFFFFF"/><path d="M' + f(cx + 0.4) + ' 1.7 L' + f(cx + 2.1) + ' 4.8 L' + f(cx - 1.3) + ' 4.8 Z" fill="#E0283C"/>', x, 1);
+    },
+    corpus: function (cx) {   // ostensório: hóstia branca com raios dourados
+      var r = "";
+      for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; r += "M" + f(cx + Math.cos(a) * 1.7) + " " + f(3.4 + Math.sin(a) * 1.7) + "L" + f(cx + Math.cos(a) * 3.1) + " " + f(3.4 + Math.sin(a) * 3.1); }
+      return pisca('<path d="' + r + '" stroke="#FFD45C" stroke-width=".45" stroke-linecap="round"/>', 2.4, 0, 0.35) +
+        '<circle cx="' + cx + '" cy="3.4" r="1.5" fill="#FFFFFF" stroke="#E8C873" stroke-width=".4"/><rect x="' + f(cx - 0.3) + '" y="4.9" width=".6" height="2.8" fill="#E8C873"/><path d="M' + f(cx - 1.8) + ' 8.7 Q' + cx + ' 7 ' + f(cx + 1.8) + ' 8.7Z" fill="#E8C873"/>';
+    },
+    aparecida: function (cx) { return figAparecida(cx); },
+    finados: function (cx) {   // vela acesa e flores
+      return pisca('<circle cx="' + f(cx - 0.6) + '" cy="2.6" r="1.7" fill="#FFB020" opacity=".25"/>', 1.6, 0, 0.4) +
+        '<rect x="' + f(cx - 1.5) + '" y="3.8" width="1.8" height="4.9" rx=".3" fill="#F4F1EA"/>' + pisca('<ellipse cx="' + f(cx - 0.6) + '" cy="2.7" rx=".6" ry="1.05" fill="#FFB020"/><ellipse cx="' + f(cx - 0.6) + '" cy="2.95" rx=".25" ry=".5" fill="#FFF3C4"/>', 1.2, 0, 0.55) +
+        '<path d="M' + f(cx + 2) + ' 8.7 V6.4" stroke="#2EE59D" stroke-width=".35"/><circle cx="' + f(cx + 2) + '" cy="5.9" r=".9" fill="#D9C2FF"/><circle cx="' + f(cx + 2) + '" cy="5.9" r=".35" fill="#FFD45C"/>';
+    },
+    republica: function (cx) {
+      return pisca(estrelaSvg(cx, 2.4, 1.6, "#FFFFFF"), 1.6, 0) + pisca(estrelaSvg(f(cx - 2.4), 6.3, 1.2, "#FFDF00"), 1.6, 0.8) + pisca(estrelaSvg(f(cx + 2.4), 6.5, 1.1, "#9CC8FF"), 1.6, 1.2);
+    },
+    consciencia: function (cx) {   // punho erguido num anel vermelho, amarelo e verde
+      var anel = "", cs = ["#E0283C", "#FFD45C", "#00B347"], cir = 2 * Math.PI * 3.9;
+      cs.forEach(function (c, i) { anel += '<circle cx="' + cx + '" cy="4.5" r="3.9" fill="none" stroke="' + c + '" stroke-width=".6" stroke-dasharray="' + f(cir / 3) + ' ' + f(cir * 2 / 3) + '" stroke-dashoffset="' + f(-cir * i / 3) + '"/>'; });
+      return roda360(anel, cx, 4.5, 14, 1) +
+        '<rect x="' + f(cx - 0.9) + '" y="5" width="1.8" height="3.4" fill="#5A3A26"/><rect x="' + f(cx - 1.6) + '" y="1.6" width="3.2" height="3.8" rx=".7" fill="#5A3A26"/>' +
+        '<path d="M' + f(cx - 0.8) + ' 1.8 V3.2 M' + cx + ' 1.8 V3.2 M' + f(cx + 0.8) + ' 1.8 V3.2 M' + f(cx - 1.4) + ' 3.6 H' + f(cx + 0.6) + '" stroke="#2E1C10" stroke-width=".22" stroke-linecap="round"/>';
+    },
+    justica: function (cx) {   // balança da justiça
+      var prato = function (x) { return '<path d="M' + x + ' 2.2 L' + f(x - 1.1) + ' 5 M' + x + ' 2.2 L' + f(x + 1.1) + ' 5" stroke="#E8C873" stroke-width=".25"/><path d="M' + f(x - 1.4) + ' 5 H' + f(x + 1.4) + ' Q' + x + ' 6.8 ' + f(x - 1.4) + ' 5Z" fill="#FFD45C"/>'; };
+      return '<path d="M' + cx + ' 1.6 V8 M' + f(cx - 1.8) + ' 8.5 H' + f(cx + 1.8) + '" stroke="#E8C873" stroke-width=".55" stroke-linecap="round"/><circle cx="' + cx + '" cy="1.4" r=".5" fill="#FFD45C"/>' +
+        gira('<path d="M' + f(cx - 3) + ' 2.2 H' + f(cx + 3) + '" stroke="#E8C873" stroke-width=".45" stroke-linecap="round"/>' + prato(f(cx - 3)) + prato(f(cx + 3)), cx, 2.2, 6, 2.4, 0);
+    }
+  };
+  // quanto de largura cada tema ocupa no enfeite mesclado (varais pedem mais espaço)
+  var PESO = { natal: 2, junina: 2 };
+  function mesclado(temas) {
+    var tot = temas.reduce(function (s, t) { return s + (PESO[t] || 1); }, 0), x = 0, g = "";
+    temas.forEach(function (t) {
+      var w = 26 * (PESO[t] || 1) / tot, cx = f(x + w / 2);
+      if (t === "natal") g += varal("luzes", x + 0.4, x + w - 0.4, C.natal);
+      else if (t === "junina") g += varal("bandeirinhas", x + 0.4, x + w - 0.4, C.junina);
+      else if (MINI[t]) g += MINI[t](cx, w);
+      else { var e = Math.min(1, w / 26); g += '<g transform="translate(' + f(cx - 13 * e) + ' ' + f(4.5 - 4.5 * e) + ') scale(' + f(e) + ')">' + CENAS[t]() + '</g>'; }
+      x += w;
+    });
+    return g;
+  }
+
+  // enfeite pequeno em cima do quadradinho do mês, com o tema daquele mês (ou os temas
+  // de todos os feriados dele, juntos); só o do mês atual se mexe
   function enfeiteHtml(ano, mi) {
     var t = MESES[mi];
     if (!t) return "";
@@ -196,16 +309,21 @@
     // nada se desloca, mas as luzes continuam acendendo e apagando devagar (só brilho, sem movimento)
     PISCA = ano === hoje.getFullYear() && mi === hoje.getMonth();
     VIVO = PISCA && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    var cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
-    var cena = CENAS[t.tema];
-    if (cena) return abre + '<svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + cena() + '</svg></span>';
+    var temas = temasDoMes(ano, mi), um = temas.length === 1 ? TEMAS[temas[0]] : null;
+    var titulo = um ? um.titulo : temas.map(function (x) { return NOME_TEMA[x] || (TEMAS[x] && TEMAS[x].titulo) || x; }).join(" · ");
+    var enf = um ? um.enf : "mesclado";
+    var abre = '<span class="la-enfeite la-enf-' + enf + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="' + titulo + '">';
+    var svg = '<svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">';
+    if (!um) return abre + svg + mesclado(temas) + '</svg></span>';
+    if (CENAS[um.tema]) return abre + svg + CENAS[um.tema]() + '</svg></span>';
+    if (!um.enfCores) return abre + svg + MINI[um.tema](13, 26) + '</svg></span>';
     // varal repetido: pisca-pisca (Natal) ou bandeirinhas (junho). Desenhado peça por
     // peça (sem <pattern>), porque o Safari do iPhone/iPad não anima o que fica dentro
     // de um pattern; 30 peças cobrem até 300px, o resto o quadradinho corta.
-    var n = cores.length, passo = 10, v = "", fio = "";
+    var cores = um.enfCores, n = cores.length, passo = 10, v = "", fio = "";
     for (var k = 0; k < 30; k++) {
       var x = k * passo + passo / 2, c = cores[k % n];
-      v += t.enf === "luzes"
+      v += um.enf === "luzes"
         ? '<rect x="' + (x - 0.9) + '" y="1.6" width="1.8" height="1.4" fill="#7C8A96"/>' + pisca('<ellipse cx="' + x + '" cy="5.2" rx="2" ry="2.6" fill="' + c + '"/>', 2.4, (k % 3) * 0.8, 0.25)
         : gira('<path d="M' + (x - 3.2) + ' 1.4 H' + (x + 3.2) + ' V8 L' + x + ' 6 L' + (x - 3.2) + ' 8 Z" fill="' + c + '"/>', x, 1.4, 9, 1.6 + (k % 3) * 0.2, (k % 5) * 0.25);
       fio += (k ? " " : "M0 1.4 ") + "Q" + (x) + " 2.6 " + (x + passo / 2) + " 1.4";
