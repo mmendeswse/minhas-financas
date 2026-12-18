@@ -77,7 +77,7 @@
   // os outros meses têm uma cena pequena e variada no centro (26 x 9).
   function f(n) { return Math.round(n * 100) / 100; }
   // movimento: só no enfeite do mês atual (VIVO); os outros meses ficam parados
-  var VIVO = false;
+  var VIVO = false, PISCA = false;   // PISCA: só acender e apagar (vale mesmo com "reduzir movimento")
   function rep(dur, ini) { return ' dur="' + dur + 's" begin="' + (ini || 0) + 's" repeatCount="indefinite"'; }
   // balança em volta de um ponto (graus)
   function gira(c, cx, cy, ang, dur, ini) {
@@ -96,7 +96,7 @@
   }
   // acende e apaga
   function pisca(c, dur, ini, min) {
-    if (!VIVO) return c;
+    if (!PISCA) return c;
     return '<g><animate attributeName="opacity" values="1;' + (min == null ? 0.25 : min) + ';1"' + rep(dur, ini) + '/>' + c + '</g>';
   }
   // fogo de artifício: estoura (cresce e some) e volta
@@ -177,8 +177,11 @@
     // mês sem feriado: o mesmo traço discreto em todos, para saber de cara que não tem feriado
     if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="9" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet"><path d="M9 4.5 H17" stroke="#5F6E7A" stroke-width=".9" stroke-linecap="round"/></svg></span>';
     var hoje = new Date();
-    VIVO = ano === hoje.getFullYear() && mi === hoje.getMonth() && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    var cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (VIVO ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
+    // com "reduzir movimento" ligado (Ajustes > Acessibilidade > Movimento, no iPhone/iPad),
+    // nada se desloca, mas as luzes continuam acendendo e apagando devagar (só brilho, sem movimento)
+    PISCA = ano === hoje.getFullYear() && mi === hoje.getMonth();
+    VIVO = PISCA && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
     var cena = CENAS[t.tema];
     if (cena) return abre + '<svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + cena() + '</svg></span>';
     // varal repetido: pisca-pisca (Natal) ou bandeirinhas (junho). Desenhado peça por
