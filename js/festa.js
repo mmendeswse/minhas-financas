@@ -74,8 +74,7 @@
 
   // ---------- enfeite do quadradinho do mês ----------
   // Natal (pisca-pisca) e junho (bandeirinhas) repetem um varal pela largura toda;
-  // os outros meses têm uma cena pequena e variada no centro (26 x 9), com pontinhos
-  // bem leves nas cores do tema enchendo o resto do quadradinho.
+  // os outros meses têm uma cena pequena e variada no centro (26 x 9).
   function f(n) { return Math.round(n * 100) / 100; }
   // movimento: só no enfeite do mês atual (VIVO); os outros meses ficam parados
   var VIVO = false;
@@ -179,25 +178,21 @@
     if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="9" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet"><path d="M9 4.5 H17" stroke="#5F6E7A" stroke-width=".9" stroke-linecap="round"/></svg></span>';
     var hoje = new Date();
     VIVO = ano === hoje.getFullYear() && mi === hoje.getMonth() && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    var id = "enf" + ano + "_" + mi, cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (VIVO ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
+    var cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (VIVO ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
     var cena = CENAS[t.tema];
-    if (cena) {
-      // pontinhos leves espalhados (sem padrão regular) + a cena no centro
-      var pts = [[3, 6.5], [9, 2], [15.5, 7.2], [21, 3], [27, 6], [33, 1.8]], d = "";
-      pts.forEach(function (p, k) { d += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".7" fill="' + cores[k % cores.length] + '"/>'; });
-      return abre + '<svg width="100%" height="9"><defs><pattern id="' + id + '" width="37" height="9" patternUnits="userSpaceOnUse">' + d + '</pattern></defs><rect width="100%" height="9" fill="url(#' + id + ')" opacity=".55"/>' +
-        '<svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + cena() + '</svg></svg></span>';
-    }
-    // varal repetido: pisca-pisca (Natal) ou bandeirinhas (junho)
-    var n = cores.length, passo = 10, larg = passo * n, v = "";
-    for (var k = 0; k < n; k++) {
-      var x = k * passo + passo / 2, c = cores[k];
+    if (cena) return abre + '<svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + cena() + '</svg></span>';
+    // varal repetido: pisca-pisca (Natal) ou bandeirinhas (junho). Desenhado peça por
+    // peça (sem <pattern>), porque o Safari do iPhone/iPad não anima o que fica dentro
+    // de um pattern; 30 peças cobrem até 300px, o resto o quadradinho corta.
+    var n = cores.length, passo = 10, v = "", fio = "";
+    for (var k = 0; k < 30; k++) {
+      var x = k * passo + passo / 2, c = cores[k % n];
       v += t.enf === "luzes"
-        ? '<rect x="' + (x - 0.9) + '" y="1.6" width="1.8" height="1.4" fill="#7C8A96"/>' + pisca('<ellipse cx="' + x + '" cy="5.2" rx="2" ry="2.6" fill="' + c + '"/>', 3.4, (k % 2) * 1.7 + (k % 3) * 0.5, 0.5)
-        : gira('<path d="M' + (x - 3.2) + ' 1.4 H' + (x + 3.2) + ' V8 L' + x + ' 6 L' + (x - 3.2) + ' 8 Z" fill="' + c + '"/>', x, 1.4, 9, 1.6 + (k % 3) * 0.2, k * 0.25);
+        ? '<rect x="' + (x - 0.9) + '" y="1.6" width="1.8" height="1.4" fill="#7C8A96"/>' + pisca('<ellipse cx="' + x + '" cy="5.2" rx="2" ry="2.6" fill="' + c + '"/>', 2.4, (k % 3) * 0.8, 0.25)
+        : gira('<path d="M' + (x - 3.2) + ' 1.4 H' + (x + 3.2) + ' V8 L' + x + ' 6 L' + (x - 3.2) + ' 8 Z" fill="' + c + '"/>', x, 1.4, 9, 1.6 + (k % 3) * 0.2, (k % 5) * 0.25);
+      fio += (k ? " " : "M0 1.4 ") + "Q" + (x) + " 2.6 " + (x + passo / 2) + " 1.4";
     }
-    var fio = '<path d="M0 1.4 Q' + (larg / 2) + ' 2.6 ' + larg + ' 1.4" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>';
-    return abre + '<svg width="100%" height="9"><defs><pattern id="' + id + '" width="' + larg + '" height="9" patternUnits="userSpaceOnUse">' + fio + v + '</pattern></defs><rect width="100%" height="9" fill="url(#' + id + ')"/></svg></span>';
+    return abre + '<svg width="100%" height="9"><path d="' + fio + '" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>' + v + '</svg></span>';
   }
 
   // ---------- desenho ----------
