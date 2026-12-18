@@ -1,8 +1,9 @@
 // Clima das datas comemorativas: um visual por mês, pela data daquele mês (fogos no
 // Ano Novo, confete no Carnaval, folhas no outono, ovinhos na Páscoa, bandeirinhas
 // na Festa Junina, pipas em agosto, balões no Dia das Crianças, neve no Natal...).
-// Partículas bem suaves caem num <canvas> fixo que não recebe toques, e um enfeite
-// pequeno aparece só no quadradinho do mês em que estamos (enfeiteHtml).
+// As partículas do mês de hoje caem bem suaves num <canvas> fixo que não recebe
+// toques, e um enfeite
+// pequeno fica em cima do quadradinho de cada mês, com o tema dele (enfeiteHtml).
 // Para testar outro mês: ?festa=6 (número do mês) ou ?festa=natal.
 (function () {
   "use strict";
@@ -54,11 +55,12 @@
   // o visual de agora: o do mês de hoje
   function temaAgora() { return forcado() || MESES[new Date().getMonth()]; }
 
-  // enfeite pequeno em cima do quadradinho do mês: só no mês em que estamos
+  // enfeite pequeno em cima do quadradinho do mês, com o tema daquele mês
+  // (o mês atual pisca; os que passaram e os que virão ficam apagados pelo CSS)
   function enfeiteHtml(ano, mi) {
-    var hoje = new Date();
-    if (ano !== hoje.getFullYear() || mi !== hoje.getMonth()) return '<span class="la-enfeite vazio" aria-hidden="true"></span>';
-    var t = temaAgora(), cores = t.enfCores, n = cores.length, passo = 10, d = "", fio = "";
+    var t = MESES[mi];
+    if (!t) return "";
+    var cores = t.enfCores, n = cores.length, passo = 10, d = "", fio = "";
     var unico = t.enf === "sp" || t.enf === "brasil";
     if (unico) { n = 1; passo = 13; }
     var larg = passo * n, id = "enf" + ano + "_" + mi;
