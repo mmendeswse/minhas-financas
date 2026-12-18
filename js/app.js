@@ -3248,8 +3248,10 @@
     for (let n = 1; n <= diasM; n++) {
       const doDia = lista.filter((f) => n >= f.d1 && n <= f.d2);
       const ld = lancsDia(n), temE = ld.some((x) => x.cor === "up"), temD = ld.some((x) => x.cor === "down");
-      const mov = ld.length ? `<i class="calf-mov">${temE ? '<b class="e"></b>' : ""}${temD ? '<b class="d"></b>' : ""}</i>` : "";
       const dia1 = doDia.find((f) => f.tipo === "feriado") || doDia.find((f) => f.tipo === "ponto");
+      // enfeite pequenininho do feriado em cima do número (as bolinhas continuam embaixo)
+      const orn = dia1 ? emojiFer(dia1.nome).replace(/width="\d+" height="\d+" viewBox="([^"]+)"/, (m, vb) => vb === "0 0 26 9" ? `width="22" height="8" viewBox="${vb}"` : `width="11" height="10" viewBox="${vb}"`) : "";
+      const mov = (orn ? `<em class="calf-orn">${orn}</em>` : "") + (ld.length ? `<i class="calf-mov">${temE ? '<b class="e"></b>' : ""}${temD ? '<b class="d"></b>' : ""}</i>` : "");
       const rec = doDia.some((f) => f.tipo === "recesso");
       const sem = new Date(ano, mi, n).getDay();
       const cls = ["calf-dia", dia1 ? dia1.tipo : "", rec ? "rec" : "", sem === 0 || sem === 6 ? "fds" : "", ehHoje(n) ? "hoje" : ""].filter(Boolean).join(" ");
