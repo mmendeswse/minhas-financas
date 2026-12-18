@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.754";
+  const VERSAO_APP = "3.6.755";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -2196,7 +2196,7 @@
     const el = document.getElementById("popData");
     if (!el || !el.classList.contains("on")) return;
     const iso = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-    const feriado = (dt) => F.feriadosNacionais(dt.getFullYear())[iso(dt)] ? (NOMES_FERIADOS[iso(dt).slice(5)] || "Sexta-feira Santa") : "";
+    const feriado = (dt) => F.feriadosNacionais(dt.getFullYear())[iso(dt)] ? (NOMES_FERIADOS[iso(dt).slice(5)] || "Sexta-Feira Santa") : "";
     const util = (dt) => dt.getDay() >= 1 && dt.getDay() <= 5 && !feriado(dt);
     const fer = feriado(agora);
     // pregão da B3: das 9 às 18 horas nos dias úteis
@@ -3258,8 +3258,8 @@
       const dica = [...doDia.map((f) => `${f.rotulo} – ${f.nome}`), ...ld.map((x) => `${x.sinal}${brl(x.valor)} ${x.descricao || ""}`)].join("\n");
       cels.push(`<span class="${cls}"${dica ? ` title="${esc(dica)}" data-dia="${n}" role="button"` : ""}>${n}${mov}</span>`);
     }
-    const nFer = lista.filter((f) => f.tipo === "feriado").length, nPonto = lista.filter((f) => f.tipo === "ponto").length;
-    const resumo = [nFer ? `${nFer} Feriado${nFer > 1 ? "s" : ""}` : "", nPonto ? `${nPonto} Ponto${nPonto > 1 ? "s" : ""} Facultativo${nPonto > 1 ? "s" : ""}` : "", lista.some((f) => f.tipo === "recesso") ? "Recesso" : ""].filter(Boolean).join(" · ");
+    const nFer = lista.filter((f) => f.tipo === "feriado").length, nPonto = lista.filter((f) => f.tipo === "ponto").length, nRec = lista.filter((f) => f.tipo === "recesso").length;
+    const resumo = [nFer ? `${nFer} Feriado${nFer > 1 ? "s" : ""}` : "", nPonto ? `${nPonto} Ponto${nPonto > 1 ? "s" : ""} Facultativo${nPonto > 1 ? "s" : ""}` : "", nRec ? `${nRec} Recesso${nRec > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
     abrirModal(`<div class="calf-topo">
         <button type="button" class="btn btn-icone" id="calfAnt" aria-label="Mês anterior">‹</button>
         <h3>${nome.charAt(0).toUpperCase() + nome.slice(1)}</h3>
