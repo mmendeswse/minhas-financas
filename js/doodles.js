@@ -400,16 +400,18 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   // html da faixa para o dia (hoje: "AAAA-MM-DD"); "" quando o mês não tem data com tema
-  function html(hoje, cenaForcada) {
+  // mesAlvo ("AAAA-MM", opcional): o mês escolhido na linha dos meses; nele a faixa mostra só a data
+  function html(hoje, cenaForcada, mesAlvo) {
     hoje = hoje || isoDe(new Date());
-    var esc1 = escolher(hoje);
+    var outroMes = mesAlvo && mesAlvo !== hoje.slice(0, 7);
+    var esc1 = escolher(outroMes ? mesAlvo + "-01" : hoje);
     if (cenaForcada && CENAS[cenaForcada]) {
       var t = TEMAS.filter(function (x) { return x.cena === cenaForcada; })[0];
       esc1 = { tema: t, data: hoje, nome: t.titulo };
     }
     if (!esc1) return "";
     var t2 = esc1.tema, mi = +esc1.data.slice(5, 7) - 1;
-    var sub = legenda(esc1.data, hoje);
+    var sub = outroMes ? esc1.data.slice(8, 10) + "/" + esc1.data.slice(5, 7) + "/" + esc1.data.slice(0, 4) : legenda(esc1.data, hoje);
     var lj = window.innerWidth || 1200, enq = enquadrar(t2.cena, lj > 700 ? lj : lj - 32, 104);
     return '<div class="doodle doodle-' + t2.cena + '" data-fer-mes="' + mi + '" data-doodle-ano="' + esc1.data.slice(0, 4) + '" role="img" aria-label="' + esc(t2.titulo + " — " + sub) + '" title="' + esc(esc1.nome + " · toque para ver os feriados do mês") + '">' +
       '<svg class="doodle-cena" data-cena="' + t2.cena + '" viewBox="' + enq.vb + '" preserveAspectRatio="' + enq.par + '" aria-hidden="true">' + CENAS[t2.cena]() + '</svg>' +

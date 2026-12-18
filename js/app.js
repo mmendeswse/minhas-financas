@@ -505,6 +505,11 @@
   // data "AAAA-MM-DD" no fuso do aparelho (toISOString usaria UTC: no Brasil,
   // depois das 21h já seria o dia seguinte)
   const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  // mês escolhido na linha dos meses (um clique); null = mês atual. O Dashboard
+  // (quadros, faixas e painéis de detalhe) mostra os dados desse mês.
+  let mesDash = null;
+  const mesDashRef = () => mesDash || F.mesAtual();
+  const mesAntDe = (m) => { const [a, mm] = m.split("-").map(Number); const dt = new Date(a, mm - 2, 1); return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`; };
   const hojeISO = () => isoLocal(new Date());
 
   // sparkline embutida (SVG leve, sem depender do Chart.js)
@@ -1701,11 +1706,22 @@
       // bolinha com o total de feriados: abre o calendário do mês
       const qtdLA = e.target.closest('#linhaAno .la-qtd');
       if (qtdLA) { e.preventDefault(); e.stopPropagation(); abrirFeriadosMes(new Date().getFullYear(), +qtdLA.dataset.mi); return; }
-      const mesLA = e.target.closest('#linhaAno [data-mes]');
-      // tocar no mês abre o calendário dele (com a opção de ver receitas e despesas)
-      if (mesLA) { e.preventDefault(); abrirFeriadosMes(+mesLA.dataset.mes.slice(0, 4), +mesLA.dataset.mes.slice(5, 7) - 1); return; }
-      const ferLA = e.target.closest('#linhaAno [data-fer-mes]');
-      if (ferLA) { e.preventDefault(); abrirFeriadosMes(new Date().getFullYear(), +ferLA.dataset.ferMes); }
+      // um toque no mês: seleciona e o Dashboard mostra os dados dele;
+      // dois toques seguidos: abre o calendário do mês
+      const mesLA = e.target.closest('#linhaAno .la-mes');
+      if (mesLA) {
+        e.preventDefault();
+        const chave = mesLA.dataset.mes || `${new Date().getFullYear()}-${String(+mesLA.dataset.ferMes + 1).padStart(2, "0")}`;
+        const agora = Date.now();
+        if (cliqueMesLA.chave === chave && agora - cliqueMesLA.t < 450) {
+          cliqueMesLA = {};
+          abrirFeriadosMes(+chave.slice(0, 4), +chave.slice(5, 7) - 1);
+          return;
+        }
+        cliqueMesLA = { chave, t: agora };
+        selecionarMesDash(chave);
+        return;
+      }
       // doodle do mês no Dashboard: abre o calendário com os feriados do mês
       const dood = e.target.closest('#conteudo .doodle');
       if (dood) { e.preventDefault(); abrirFeriadosMes(+dood.dataset.doodleAno, +dood.dataset.ferMes); }
@@ -1813,6 +1829,7 @@
     // Dashboard e Relatórios abrem sempre no ano atual: receitas x despesas
     // em 12 meses, metas em 12m (valor de hoje) e evolução patrimonial em 12m
     if (secao === "dashboard") {
+      mesDash = null;   // a guia abre sempre no mês atual
       anoRD = String(new Date().getFullYear()); mesesRD = 12;
       anoMetas = String(new Date().getFullYear()); periodoMetas = 12;
       anoEvo = String(new Date().getFullYear()); mesesEvo = 12;   // evolução patrimonial sempre em 12m
@@ -2896,6 +2913,8 @@
   // WIDGETS — KPI com anel, gauge semicircular, barras, alertas, ticker
   // =========================================================================
   const EMOJI_KPI = { "Patrimônio líquido": "💎", "Saldo bancário": "🏦", "Bolsa Líquido": "📈", "Receitas mês": "💰", "Despesas mês": "💸" };
+  // "Receitas Nov" (mês escolhido na linha dos meses) usa o mesmo emoji de "Receitas mês"
+  const emojiKpi = (r) => EMOJI_KPI[r] || EMOJI_KPI[r.replace(/^(Receitas|Despesas) .*/, "$1 mês")];
   // valores dos KPIs do topo: ~85% do maior tamanho em que todos cabem (até 18,5px), com folga até o anel
   function ajustarValoresKpi() {
     document.querySelectorAll(".kpi-row").forEach(linha => {
@@ -2923,7 +2942,7 @@
     const gauge = gaugePct == null ? "" :
       `<button class="kpi-gauge${chave ? " clicavel" : ""}"${clicavel}>${gaugeSVG(gaugePct, cor, 66)}<span class="kpi-gauge-txt${Math.round(Math.max(0, Math.min(100, gaugePct))) >= 100 ? " txt-cem" : ""}">${Math.round(Math.max(0, Math.min(100, gaugePct)))}%</span></button>`;
     return `<div class="kpi">
-      <div class="kpi-rotulo">${EMOJI_KPI[rotulo] ? `<span class="kpi-emoji">${EMOJI_KPI[rotulo]}</span>` : ""}<span class="kpi-rotulo-txt">${rotulo}</span></div>
+      <div class="kpi-rotulo">${emojiKpi(rotulo) ? `<span class="kpi-emoji">${emojiKpi(rotulo)}</span>` : ""}<span class="kpi-rotulo-txt">${rotulo}</span></div>
       <div class="kpi-corpo">${gauge}<div class="kpi-info">
         <div class="kpi-valor">${valor}</div>
         ${deltaHtml ? `<div class="kpi-delta">${deltaHtml}</div>` : ""}
@@ -3348,6 +3367,20 @@
     document.getElementById("calfAnt").onclick = () => { fecharBalaoFeriado(); abrirFeriadosMes(ano, mi - 1); };
     document.getElementById("calfProx").onclick = () => { fecharBalaoFeriado(); abrirFeriadosMes(ano, mi + 1); };
   }
+  let cliqueMesLA = {};
+  function selecionarMesDash(chave) {
+    const novo = chave === F.mesAtual() ? null : chave;
+    if (novo === mesDash) return;
+    mesDash = novo;
+    renderRota();
+    renderLinhaAno(true);
+  }
+  // rótulo curto do mês escolhido para os quadros ("mês" quando é o atual)
+  function rotMesDash() {
+    if (!mesDash) return "mês";
+    const t = new Date(mesDash + "-01T00:00:00").toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+    return t.charAt(0).toUpperCase() + t.slice(1) + (mesDash.slice(0, 4) !== String(new Date().getFullYear()) ? `/${mesDash.slice(2, 4)}` : "");
+  }
   function renderLinhaAno(forcar) {
     const el = document.getElementById("linhaAno");
     if (!el) return;
@@ -3364,6 +3397,9 @@
     const ano = agora.getFullYear(), mesAt = agora.getMonth(), dia = agora.getDate();
     const diasMes = new Date(ano, mesAt + 1, 0).getDate();
     const serie = serieMensalPeriodo(DADOS, `${ano}-01-01`, `${ano}-12-31`);
+    // caixinha de selecionado: no mês escolhido (ou no atual, sem escolha)
+    const mesSel = mesDashRef();
+    const sel = (i) => (mesSel === `${ano}-${String(i + 1).padStart(2, "0")}` ? " sel" : "");
     const meses = serie.map((s, i) => {
       const fase = i < mesAt ? "passado" : i === mesAt ? "atual" : "futuro";
       const nome = new Date(ano, i, 1).toLocaleDateString("pt-BR", { month: "long" });
@@ -3379,8 +3415,8 @@
       if (fase === "futuro") {
         // com feriado, o mês futuro abre a lista dos feriados
         return fers.length
-          ? `<button type="button" class="la-mes futuro" data-fer-mes="${i}" title="${esc(`${nome} de ${ano}${dicaFer}`)}"><span class="la-rot">${rot}${selo}</span><span class="la-barra">${marcas}</span><span class="la-val">—</span></button>`
-          : `<button type="button" class="la-mes futuro" data-fer-mes="${i}" title="${nome} de ${ano}"><span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></button>`;
+          ? `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${esc(`${nome} de ${ano}${dicaFer}`)}"><span class="la-rot">${rot}${selo}</span><span class="la-barra">${marcas}</span><span class="la-val">—</span></button>`
+          : `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${nome} de ${ano}"><span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></button>`;
       }
       const sobra = s.entradas - s.despesas;
       const pct = fase === "atual" ? (dia / diasMes) * 100 : 100;
@@ -3391,13 +3427,13 @@
       const nomeRot = fase === "passado"
         ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
         : rot;
-      return `<button type="button" class="la-mes ${fase}${saldo}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>
+      return `<button type="button" class="la-mes ${fase}${saldo}${sel(i)}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>
         <span class="la-rot">${fase === "passado" ? '<span class="la-ok" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.2 6.3l1.9 1.9 3.7-4"/></svg></span>' : ""}<span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}<span class="la-ano">/${ano}</span></small>` : ""}${selo}</span>
         <span class="la-barra"><i style="width:${pct.toFixed(1)}%"></i>${marcas}</span>
         <span class="la-val">${brlSinal(sobra).replace(/R\$\s?/, () => '<span class="la-rs">R$\u00a0</span>')}</span>
       </button>`;
     }).join("");
-    el.innerHTML = `<div class="la-meses">${meses}</div>`;
+    el.innerHTML = `<div class="la-meses${mesDash ? " com-sel" : ""}">${meses}</div>`;
   }
 
   // =========================================================================
@@ -3626,6 +3662,7 @@
       if (mesAgora !== mesVisto && !janelaAberta) {   // com uma janela aberta, espera ela fechar
         if (mesAgora.slice(0, 4) !== mesVisto.slice(0, 4)) anoMetas = String(agora.getFullYear());
         mesVisto = mesAgora;
+        mesDash = null;
         renderRota();
       }
       renderLinhaAno();   // só redesenha quando o dia muda
@@ -3682,7 +3719,7 @@
     painelReabrir = () => explicarKPI(chave);
     const d = DADOS;
     const p = I.patrimonio(d);
-    const mes = F.mesAtual(), mesAnt = F.mesAnterior();
+    const mes = mesDashRef(), mesAnt = mesAntDe(mes);
     // receitas e despesas seguem o status: só o que está Pago; o previsto aparece à parte
     const entradas = totalEntradasEfetivas(d, mes), entradasAnt = totalEntradasEfetivas(d, mesAnt);
     const despesas = totalDespesasPagasMes(d, mes), despesasAnt = totalDespesasPagasMes(d, mesAnt);
@@ -4317,7 +4354,7 @@
 
   function explicarStrip(chave, opc) {
     const d = DADOS;
-    const mes = F.mesAtual();
+    const mes = mesDashRef();
     const entradas = totalEntradasEfetivas(d, mes), despesas = totalDespesasPagasMes(d, mes);
     const hoje = new Date(), dia = hoje.getDate();
     const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
@@ -4414,7 +4451,7 @@
     if (chave === "avencer") {
       // mesmo formato do painel "Despesas do mês", só com o que ainda não foi pago
       painelReabrir = () => explicarStrip("avencer");
-      const itens = pendentesDoMes(d, F.mesAtual());
+      const itens = pendentesDoMes(d, mes);
       const total = itens.reduce((sm, x) => sm + Number(x.valor || 0), 0);
       const saldo = F.totalBancos(d);
       painelSimples("Contas Pendentes", saldo > 0 ? (total / saldo) * 100 : 0,
@@ -4653,13 +4690,13 @@
     if (!window.Doodles) return "";
     try {
       const forcar = new URLSearchParams(location.search).get("doodle");
-      return window.Doodles.html(isoLocal(new Date()), forcar);
+      return window.Doodles.html(isoLocal(new Date()), forcar, mesDash);
     } catch (e) { return ""; }
   }
 
   function renderDashboard(d) {
     const p = I.patrimonio(d);
-    const mesAtual = F.mesAtual(), mesAnt = F.mesAnterior();
+    const mesAtual = mesDashRef(), mesAnt = mesAntDe(mesAtual);
     // receitas e despesas do mês seguem o status: só o que está Pago
     const entradasMes = totalEntradasEfetivas(d, mesAtual), entradasAnt = totalEntradasEfetivas(d, mesAnt);
     const despesasMes = totalDespesasPagasMes(d, mesAtual), despesasAnt = totalDespesasPagasMes(d, mesAnt);
@@ -4694,10 +4731,10 @@
 
     const acoes = I.listaAcoesComCalculo(d);
     const melhor = acoes.length ? acoes.reduce((a, b) => (a.rentabilidade >= b.rentabilidade ? a : b)) : null;
-    const maiorDesp = maiorDespesaPaga(d);
+    const maiorDesp = maiorDespesaPaga(d, mesAtual);
     const hoje = new Date(), diaAtual = hoje.getDate(), diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
     const projecao = diaAtual > 0 ? (despesasMes / diaAtual) * diasNoMes : 0;
-    const vencendo = pendentesDoMes(d, F.mesAtual());
+    const vencendo = pendentesDoMes(d, mesAtual);
     const totalVencendo = vencendo.reduce((s, c) => s + Number(c.valor || 0), 0);
 
     const movRecentes = [
@@ -4712,8 +4749,8 @@
         ${kpiCard("Patrimônio líquido", brlSinal(p.bancos + I.totalLiquidoOutros(d) + p.acoes + p.cripto - p.dividas), pctLivre, "var(--cy)", delta(F.variacaoPercentual(p.liquido, patrimonioAnt), "vs mês anterior"), `Dívidas: ${brl(p.dividas)}`, "patrimonio", "dividas")}
         ${kpiCard("Saldo bancário", brlSinal(p.bancos), pctBancos, "var(--cy)", delta(pctBancos, "patrimônio"), `${bancos.length} ${bancos.length === 1 ? "Conta" : "Contas"}`, "bancos", "bancos")}
         ${kpiCard("Bolsa Líquido", brlSinal(I.totalLiquidoOutros(d) + p.acoes + p.cripto), pctInvestido, "var(--cy)", delta(rentCarteira, "rentabilidade"), `${pctInvestido.toFixed(0)}% Investido`, "investido", "investido")}
-        ${kpiCard("Receitas mês", "+" + brl(entradasMes), entradasMes + despesasMes > 0 ? (entradasMes / (entradasMes + despesasMes)) * 100 : 0, "var(--cy)", delta(F.variacaoPercentual(entradasMes, entradasAnt), "vs mês anterior"), `Anterior: ${brl(entradasAnt)}`, "receitas", "receitasAnt")}
-        ${kpiCard("Despesas mês", "−" + brl(despesasMes), pctDespesas, "var(--cy)", delta(F.variacaoPercentual(despesasMes, despesasAnt), "vs mês anterior", true), `${pctDespesas.toFixed(0)}% Receitas`, "despesas", "despesasReceitas")}
+        ${kpiCard(`Receitas ${rotMesDash()}`, "+" + brl(entradasMes), entradasMes + despesasMes > 0 ? (entradasMes / (entradasMes + despesasMes)) * 100 : 0, "var(--cy)", delta(F.variacaoPercentual(entradasMes, entradasAnt), "vs mês anterior"), `Anterior: ${brl(entradasAnt)}`, "receitas", "receitasAnt")}
+        ${kpiCard(`Despesas ${rotMesDash()}`, "−" + brl(despesasMes), pctDespesas, "var(--cy)", delta(F.variacaoPercentual(despesasMes, despesasAnt), "vs mês anterior", true), `${pctDespesas.toFixed(0)}% Receitas`, "despesas", "despesasReceitas")}
       </div>
 
       <div class="grid">
@@ -5855,7 +5892,7 @@
 
 
   // Contas previstas (ainda não pagas) do mês que vem — usadas na Projeção de despesas
-  function mesQueVem() { const [a, m] = F.mesAtual().split("-").map(Number); const d2 = new Date(a, m, 1); return `${d2.getFullYear()}-${String(d2.getMonth() + 1).padStart(2, "0")}`; }
+  function mesQueVem() { const [a, m] = mesDashRef().split("-").map(Number); const d2 = new Date(a, m, 1); return `${d2.getFullYear()}-${String(d2.getMonth() + 1).padStart(2, "0")}`; }
   function nomeMesQueVem() { const t = new Date(mesQueVem() + "-01T00:00:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" }); return t.charAt(0).toUpperCase() + t.slice(1); }
   function despesasPrevistasMesQueVem(d) {
     return listaDespesasTodasMes(d, mesQueVem()).filter((x) => x.status !== "Pago")
