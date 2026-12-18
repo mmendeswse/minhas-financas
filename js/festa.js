@@ -184,13 +184,20 @@
     }
   };
 
-  // mês sem feriado: o mesmo desenho em todos — uma nuvem cinza passando devagar
-  // na frente de um sol fraquinho (dia comum, sem festa)
+  // mês sem feriado: o mesmo desenho em todos — uma folhinha de calendário cinza
+  // com os dias comuns acendendo um por um (os dias passam, sem nada a comemorar).
+  // Só acende e apaga, então vale também com "reduzir movimento".
   function semFeriadoSvg() {
-    var sol = pisca('<circle cx="14.6" cy="3.6" r="2" fill="#FFD45C" opacity=".35"/>', 3, 0, 0.4);
-    var nuvem = '<path d="M9.2 7.4 Q8 7.4 8 6.3 Q8 5.2 9.3 5.3 Q9.6 3.7 11.4 3.9 Q12.6 2.9 13.9 4.1 Q15.6 3.9 15.8 5.5 Q17.2 5.6 17 6.6 Q16.9 7.4 15.8 7.4Z" fill="#8C98A4"/>';
-    if (VIVO) nuvem = '<g><animateTransform attributeName="transform" type="translate" values="-1.2 0;1.2 0;-1.2 0"' + rep(6) + '/>' + nuvem + '</g>';
-    return sol + nuvem;
+    var g = '<path d="M11 .5 V2 M15 .5 V2" stroke="#9AA8B4" stroke-width=".5" stroke-linecap="round"/>' +
+      '<rect x="9.4" y="1.2" width="7.2" height="7.4" rx=".8" fill="#243140" stroke="#5F6E7A" stroke-width=".4"/>' +
+      '<path d="M9.6 2.9 H16.4" stroke="#5F6E7A" stroke-width=".4"/>';
+    var xs = [10.9, 13, 15.1], ys = [4.5, 6.8];
+    for (var k = 0; k < 6; k++) {
+      var x = xs[k % 3], y = ys[Math.floor(k / 3)];
+      g += '<circle cx="' + x + '" cy="' + y + '" r=".55" fill="#5F6E7A"/>';
+      if (PISCA) g += '<circle cx="' + x + '" cy="' + y + '" r=".7" fill="#9CC8FF" opacity="0"><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.08;.17;1"' + rep(6, k) + '/></circle>';
+    }
+    return g;
   }
   function semFeriadoHtml(viewBox) {
     return '<svg class="fer-icone" width="22" height="20" viewBox="' + (viewBox || "8 0 10 9") + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + semFeriadoSvg() + '</svg>';
@@ -306,7 +313,7 @@
     var hoje = new Date();
     PISCA = ano === hoje.getFullYear() && mi === hoje.getMonth();
     VIVO = PISCA && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    // mês sem feriado: o mesmo desenho em todos (nuvem e sol), para saber de cara que não tem feriado
+    // mês sem feriado: o mesmo desenho em todos (folhinha de calendário), para saber de cara que não tem feriado
     if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada' + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + semFeriadoSvg() + '</svg></span>';
     var cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
     var cena = CENAS[t.tema];
