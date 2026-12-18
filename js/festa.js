@@ -303,9 +303,21 @@
     return g;
   }
 
+  // recesso (férias): guarda-sol listrado balançando de leve na areia, com o sol piscando
+  function recessoSvg() {
+    var sol = pisca('<circle cx="16.9" cy="1.5" r=".95" fill="#FFD23F"/>', 2.6, 0, 0.45);
+    var guarda = '<path d="M13 3.3 L13.7 8.3" stroke="#C9CED3" stroke-width=".4" stroke-linecap="round"/>' +
+      '<path d="M9.6 4 Q13 -0.4 16.4 4 Z" fill="#FF8A3D"/>' +
+      '<path d="M11.9 3.95 Q13 0.6 14.1 3.95 Z" fill="#FFF3E0"/>' +
+      '<path d="M9.6 4 Q10.45 3.5 11.3 4 Q12.15 3.5 13 4 Q13.85 3.5 14.7 4 Q15.55 3.5 16.4 4" fill="none" stroke="#E0702A" stroke-width=".3"/>';
+    return sol + gira(guarda, 13.7, 8.3, 4, 3.2) +
+      '<path d="M8.6 8.6 Q13 7.7 17.4 8.6" fill="none" stroke="#E8C27A" stroke-width=".6" stroke-linecap="round"/>';
+  }
+
   // svg pequeno e animado do feriado (vazio se o nome não for conhecido);
   // com "reduzir movimento" ligado só pisca, sem se mexer
   function iconeFeriado(nome, tipo) {
+    if (tipo === "recesso") { PISCA = true; VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); return '<svg class="fer-icone" width="18" height="16" viewBox="8 0 10 9" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + recessoSvg() + '</svg>'; }
     if (tipo === "ponto") { PISCA = true; VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); return '<svg class="fer-icone" width="18" height="16" viewBox="8 0 10 9" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + pontoSvg() + '</svg>'; }
     if (nome === "") { PISCA = true; VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); return semFeriadoHtml(); }
     var achou = DESENHO_FERIADO.find(function (d) { return d[0].test(String(nome || "")); });
@@ -323,13 +335,13 @@
 
   // enfeite pequeno em cima do quadradinho do mês, com o tema daquele mês;
   // só o do mês atual se mexe (e nada se mexe com "reduzir movimento" ligado)
-  function enfeiteHtml(ano, mi, sempre) {
+  function enfeiteHtml(ano, mi) {
     var t = MESES[mi];
     if (!t) return "";
     // com "reduzir movimento" ligado (Ajustes > Acessibilidade > Movimento, no iPhone/iPad),
     // nada se desloca, mas as luzes continuam acendendo e apagando devagar (só brilho, sem movimento)
     var hoje = new Date();
-    PISCA = !!sempre || (ano === hoje.getFullYear() && mi === hoje.getMonth());
+    PISCA = ano === hoje.getFullYear() && mi === hoje.getMonth();
     VIVO = PISCA && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     // mês sem feriado: o mesmo desenho em todos (folhinha de calendário), para saber de cara que não tem feriado
     if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada' + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + semFeriadoSvg() + '</svg></span>';
@@ -348,19 +360,6 @@
       fio += (k ? " " : "M0 1.4 ") + "Q" + (x) + " 2.6 " + (x + passo / 2) + " 1.4";
     }
     return abre + '<svg width="100%" height="9"><path d="' + fio + '" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>' + v + '</svg></span>';
-  }
-
-  // fundo bem de leve do topo do calendário do mês: a mesma animação do título do mês,
-  // esticada na largura toda (sempre se mexendo, menos com "reduzir movimento")
-  function fundoHtml(ano, mi) {
-    var h = enfeiteHtml(ano, mi, true), m = /<svg([^>]*)>([\s\S]*)<\/svg>/.exec(h);
-    if (!m) return "";
-    var dentro = m[2], g = "";
-    if (/viewBox="0 0 26 9"/.test(m[1])) {
-      // cena do mês (26 x 9): repetida 4 vezes lado a lado, de ponta a ponta
-      for (var k = 0; k < 4; k++) g += '<g transform="translate(' + (k * 26) + ' 0)">' + dentro + '</g>';
-    } else g = dentro;   // varal (pisca-pisca / bandeirinhas): já vai de ponta a ponta
-    return '<div class="calf-fundo" aria-hidden="true"><svg width="100%" height="100%" viewBox="0 0 104 9" preserveAspectRatio="xMidYMid meet">' + g + '</svg></div>';
   }
 
   // ---------- desenho ----------
@@ -492,6 +491,46 @@
     desenhar(ms / 1000, dt);
   }
 
+  // fundo do topo do calendário do mês: os mesmos efeitos leves do tema do mês
+  // (neve, confete, fogos, bandeirinhas...) numa faixa pequena atrás do título.
+  // Para sozinho quando o quadro fecha ou troca de mês.
+  function fundoAnimado(alvo, mi) {
+    var t = MESES[mi];
+    if (!alvo || !t || !alvo.getContext) return;
+    var m = { ctx: alvo.getContext("2d"), W: 0, H: 0, parts: [], ultimo: 0 };
+    var calmo = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function com(fn) { var s0 = ctx, s1 = W, s2 = H; ctx = m.ctx; W = m.W; H = m.H; try { fn(); } finally { ctx = s0; W = s1; H = s2; } }
+    function medir() {
+      var r = alvo.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+      m.W = Math.max(1, r.width); m.H = Math.max(1, r.height);
+      alvo.width = Math.round(m.W * d); alvo.height = Math.round(m.H * d);
+      m.ctx.setTransform(d, 0, 0, d, 0, 0);
+      var base = Math.min(36, Math.max(10, (m.W * m.H) / 2600));
+      m.parts = [];
+      com(function () {
+        t.part.forEach(function (def) {
+          var n = Math.max(1, Math.round(base * def[2]));
+          for (var i = 0; i < n; i++) { var p = nova(def[0], def[1], true); p.cores = def[1]; if (p.tipo === "fogo") p.r *= 0.7; m.parts.push(p); }
+        });
+      });
+    }
+    function pinta(seg, dt) {
+      com(function () { ctx.clearRect(0, 0, W, H); for (var i = 0; i < m.parts.length; i++) desenharPart(m.parts[i], dt, seg); ctx.globalAlpha = 1; });
+    }
+    medir();
+    if (calmo) { pinta(0, 0); return; }
+    function passo(ms) {
+      if (!alvo.isConnected) return;   // quadro fechado ou outro mês: para
+      requestAnimationFrame(passo);
+      if (document.hidden || ms - m.ultimo < 33) return;
+      var dt = m.ultimo ? Math.min(0.1, (ms - m.ultimo) / 1000) : 0;
+      m.ultimo = ms;
+      if (Math.abs(alvo.getBoundingClientRect().width - m.W) > 2) medir();
+      pinta(ms / 1000, dt);
+    }
+    requestAnimationFrame(passo);
+  }
+
   function parar() {
     rodando = false;
     if (cv) { cv.remove(); cv = null; ctx = null; }
@@ -519,5 +558,5 @@
   setInterval(aplicar, 10 * 60 * 1000);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar); else aplicar();
 
-  window.Festa = { aplicar: aplicar, enfeiteHtml: enfeiteHtml, fundoHtml: fundoHtml, iconeFeriado: iconeFeriado, meses: MESES.map(function (m) { return m.titulo; }), temas: Object.keys(TEMAS), atual: function () { return nomeTema; } };
+  window.Festa = { aplicar: aplicar, enfeiteHtml: enfeiteHtml, fundoAnimado: fundoAnimado, iconeFeriado: iconeFeriado, meses: MESES.map(function (m) { return m.titulo; }), temas: Object.keys(TEMAS), atual: function () { return nomeTema; } };
 })();

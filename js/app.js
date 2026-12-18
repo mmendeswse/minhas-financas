@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.757";
+  const VERSAO_APP = "3.6.758";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3260,8 +3260,7 @@
     }
     const nFer = lista.filter((f) => f.tipo === "feriado").length, nPonto = lista.filter((f) => f.tipo === "ponto").length, nRec = juntarRecessos(lista).filter((f) => f.tipo === "recesso").length;
     const resumo = [nFer ? `${nFer} Feriado${nFer > 1 ? "s" : ""}` : "", nPonto ? `${nPonto} Ponto${nPonto > 1 ? "s" : ""} Facultativo${nPonto > 1 ? "s" : ""}` : "", nRec ? `${nRec} Recesso${nRec > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
-    const fundo = window.Festa && window.Festa.fundoHtml ? window.Festa.fundoHtml(ano, mi) : "";
-    abrirModal(`<div class="calf-cab">${fundo}<div class="calf-topo">
+    abrirModal(`<div class="calf-cab"><canvas class="calf-fundo" aria-hidden="true"></canvas><div class="calf-topo">
         <button type="button" class="btn btn-icone" id="calfAnt" aria-label="Mês anterior">‹</button>
         <h3>${nome.charAt(0).toUpperCase() + nome.slice(1)}</h3>
         <button type="button" class="btn btn-icone" id="calfProx" aria-label="Próximo mês">›</button>
@@ -3272,6 +3271,8 @@
       <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span>${lista.some((f) => f.tipo === "recesso") ? '<span><i class="fer-ponto recesso"></i>Recesso</span>' : ""}<span><i class="fer-ponto mov-e"></i>Entrada</span><span><i class="fer-ponto mov-d"></i>Despesa</span></div>
       ${listaFeriadosHtml(lista, mi)}
       </div><div class="calf-col calf-col-lanc">${lancamentosMesHtml(mesIso)}</div></div>`, "calf");
+    // fundo do topo: efeitos leves do tema do mês (neve, confete, fogos...)
+    if (window.Festa && window.Festa.fundoAnimado) window.Festa.fundoAnimado(document.querySelector("#modal .calf-fundo"), mi);
     document.querySelectorAll("#modal .calf-dia[data-dia]").forEach((c) => {
       c.onclick = (ev) => { ev.stopPropagation(); mostrarBalaoFeriado(c, itensDoDia(lista, +c.dataset.dia), mi, lancsDia(+c.dataset.dia)); };
     });
