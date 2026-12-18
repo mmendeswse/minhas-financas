@@ -323,13 +323,13 @@
 
   // enfeite pequeno em cima do quadradinho do mês, com o tema daquele mês;
   // só o do mês atual se mexe (e nada se mexe com "reduzir movimento" ligado)
-  function enfeiteHtml(ano, mi) {
+  function enfeiteHtml(ano, mi, sempre) {
     var t = MESES[mi];
     if (!t) return "";
     // com "reduzir movimento" ligado (Ajustes > Acessibilidade > Movimento, no iPhone/iPad),
     // nada se desloca, mas as luzes continuam acendendo e apagando devagar (só brilho, sem movimento)
     var hoje = new Date();
-    PISCA = ano === hoje.getFullYear() && mi === hoje.getMonth();
+    PISCA = !!sempre || (ano === hoje.getFullYear() && mi === hoje.getMonth());
     VIVO = PISCA && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     // mês sem feriado: o mesmo desenho em todos (folhinha de calendário), para saber de cara que não tem feriado
     if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada' + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + semFeriadoSvg() + '</svg></span>';
@@ -348,6 +348,19 @@
       fio += (k ? " " : "M0 1.4 ") + "Q" + (x) + " 2.6 " + (x + passo / 2) + " 1.4";
     }
     return abre + '<svg width="100%" height="9"><path d="' + fio + '" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>' + v + '</svg></span>';
+  }
+
+  // fundo bem de leve do topo do calendário do mês: a mesma animação do título do mês,
+  // esticada na largura toda (sempre se mexendo, menos com "reduzir movimento")
+  function fundoHtml(ano, mi) {
+    var h = enfeiteHtml(ano, mi, true), m = /<svg([^>]*)>([\s\S]*)<\/svg>/.exec(h);
+    if (!m) return "";
+    var dentro = m[2], g = "";
+    if (/viewBox="0 0 26 9"/.test(m[1])) {
+      // cena do mês (26 x 9): repetida 4 vezes lado a lado, de ponta a ponta
+      for (var k = 0; k < 4; k++) g += '<g transform="translate(' + (k * 26) + ' 0)">' + dentro + '</g>';
+    } else g = dentro;   // varal (pisca-pisca / bandeirinhas): já vai de ponta a ponta
+    return '<div class="calf-fundo" aria-hidden="true"><svg width="100%" height="100%" viewBox="0 0 104 9" preserveAspectRatio="xMidYMid meet">' + g + '</svg></div>';
   }
 
   // ---------- desenho ----------
@@ -506,5 +519,5 @@
   setInterval(aplicar, 10 * 60 * 1000);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar); else aplicar();
 
-  window.Festa = { aplicar: aplicar, enfeiteHtml: enfeiteHtml, iconeFeriado: iconeFeriado, meses: MESES.map(function (m) { return m.titulo; }), temas: Object.keys(TEMAS), atual: function () { return nomeTema; } };
+  window.Festa = { aplicar: aplicar, enfeiteHtml: enfeiteHtml, fundoHtml: fundoHtml, iconeFeriado: iconeFeriado, meses: MESES.map(function (m) { return m.titulo; }), temas: Object.keys(TEMAS), atual: function () { return nomeTema; } };
 })();
