@@ -272,11 +272,6 @@
       .reduce(function (s, x) { return s + Number(x.valor || 0); }, 0);
   }
 
-  function faturaAtualCartao(d, cartao) {
-    // total de tudo lançado no cartão que ainda não foi marcado como pago
-    // via "Contas a pagar" — aqui mostramos o total do ciclo em aberto
-    return limiteUsadoCartao(d, cartao);
-  }
 
   function listaCartoesComUso(d) {
     return d.cartoes.map(function (c) {
