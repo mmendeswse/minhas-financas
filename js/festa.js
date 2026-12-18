@@ -30,16 +30,18 @@
     { tema: "anonovo", titulo: "Ano Novo", part: [["fogo", C.ouro, 0.25], ["brilho", C.ouro, 0.5]], enf: "fogos", enfCores: C.ouro },
     { tema: "carnaval", titulo: "Carnaval", part: [["confete", C.carnaval, 1], ["serpentina", C.carnaval, 0.2]], enf: "confete", enfCores: C.carnaval },
     { tema: "outono", titulo: "Outono", part: [["folha", C.outono, 0.6]], enf: "folhas", enfCores: C.outono },
-    { tema: "pascoa", titulo: "Páscoa", part: [["ovo", C.pastel, 0.45]], enf: "ovos", enfCores: C.pastel },
+    { tema: "pascoa", titulo: "Páscoa", part: [["ovo", C.pastel, 0.38], ["coelho", ["#F4EEE6", "#E6D3BC", "#CFC6BD"], 0.07]], enf: "ovos", enfCores: C.pastel },
     { tema: "trabalho", titulo: "Dia do Trabalho", part: [["engrenagem", C.trabalho, 0.35]], enf: "engrenagens", enfCores: C.trabalho },
     { tema: "junina", titulo: "Festa Junina", part: [["junina", C.junina, 0.5], ["faisca", C.fogueira, 0.4]], enf: "bandeirinhas", enfCores: C.junina },
     { tema: "novejulho", titulo: "9 de Julho", part: [["confete", C.sp, 0.5], ["brilho", ["#FFFFFF", "#E0283C"], 0.3]], enf: "sp", enfCores: C.sp },
     { tema: "agosto", titulo: "Ventos de agosto", part: [["pipa", C.pipa, 0.22]], enf: "pipas", enfCores: C.pipa },
     { tema: "independencia", titulo: "Independência do Brasil", part: [["confete", C.brasil, 0.6], ["brilho", ["#FFFFFF", "#FFDF00"], 0.3]], enf: "brasil", enfCores: C.brasil },
     { tema: "aparecida", titulo: "Nossa Senhora Aparecida", part: [["brilho", C.ouro, 0.6], ["petala", ["#FFFFFF", "#FFB3C7", "#9CC8FF"], 0.25]], enf: "aparecida", enfCores: C.ouro },
-    { tema: "republica", titulo: "Proclamação da República", part: [["brilho", C.ceu, 0.8]], enf: "estrelas", enfCores: C.ceu },
+    { tema: "republica", titulo: "Proclamação da República", part: [["cavaleiro", ["#E8EEF5"], 0.05], ["brilho", C.ceu, 0.6]], enf: "estrelas", enfCores: C.ceu },
     { tema: "natal", titulo: "Natal", part: [["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
   ];
+  // mês sem feriado: folhinhas de calendário em branco caindo (dias comuns, nada marcado)
+  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["folhinha", ["#C9D3DC", "#B7C3CE", "#DDE4EA"], 0.4]] };
   var TEMAS = {};
   MESES.forEach(function (m, i) { m.mes = i; TEMAS[m.tema] = m; });
 
@@ -377,12 +379,15 @@
     else if (tipo === "brilho") { p.r = rnd(1.3, 2.8); p.forma = Math.random() < 0.5 ? 1 : 0; p.vy = rnd(3, 8); p.vx = rnd(-2, 2); p.a = 0; p.vida = rnd(0, 1); p.vel = rnd(0.15, 0.35); if (!espalhar) p.y = rnd(0, H); }
     else if (tipo === "bandeira") { p.r = rnd(4, 6); p.vy = rnd(16, 30); p.vx = rnd(-6, 6); p.vr = rnd(-1.2, 1.2); p.a = rnd(0.4, 0.65); }
     else if (tipo === "folha") { p.r = rnd(4, 6.5); p.vy = rnd(14, 24); p.vx = rnd(-12, 12); p.vr = rnd(-1.5, 1.5); p.a = rnd(0.45, 0.75); }
-    else if (tipo === "ovo") { p.r = rnd(4.5, 7); p.vy = rnd(14, 24); p.vx = rnd(-5, 5); p.vr = rnd(-0.8, 0.8); p.a = rnd(0.5, 0.75); }
+    else if (tipo === "ovo") { p.r = rnd(4.5, 7); p.vy = rnd(14, 24); p.vx = rnd(-5, 5); p.vr = rnd(-0.8, 0.8); p.a = rnd(0.6, 0.85); p.forma = (Math.random() * 3) | 0; p.cor2 = pega(["#FFFFFF", "#FF8AC0", "#7FB3FF", "#FFD45C", "#8FE3B5"]); }
     else if (tipo === "engrenagem") { p.r = rnd(4, 7); p.vy = rnd(12, 22); p.vx = rnd(-4, 4); p.vr = rnd(-1.2, 1.2) || 0.6; p.a = rnd(0.35, 0.6); }
     else if (tipo === "junina") { p.r = rnd(4, 6); p.vy = rnd(16, 28); p.vx = rnd(-6, 6); p.vr = rnd(-1, 1); p.a = rnd(0.45, 0.7); }
     else if (tipo === "pipa") { p.r = rnd(6, 9); p.vy = rnd(8, 14); p.vx = rnd(6, 14); p.vr = 0; p.a = rnd(0.45, 0.65); p.x = espalhar ? rnd(0, W) : rnd(-60, W * 0.6); }
     else if (tipo === "fogo") { p.r = rnd(14, 26); p.vy = 0; p.vx = 0; p.y = rnd(H * 0.08, H * 0.6); p.vida = espalhar ? rnd(-2, 1) : rnd(-2.5, -0.3); p.vel = rnd(0.45, 0.65); p.a = 0.85; p.cor2 = pega(cores); p.raios = 14 + ((Math.random() * 6) | 0); }
     else if (tipo === "faisca") { p.r = rnd(1, 2); p.vy = -rnd(16, 30); p.vx = rnd(-4, 4); p.a = rnd(0.4, 0.8); p.y = espalhar ? rnd(H * 0.4, H + 20) : H + rnd(5, 30); }
+    else if (tipo === "cavaleiro") { p.r = rnd(17, 21); p.vx = rnd(16, 22); p.vy = 0; p.a = rnd(0.5, 0.65); p.x = espalhar ? rnd(0, W) : -50; p.y = rnd(H * 0.45, H * 0.85); }
+    else if (tipo === "coelho") { p.r = rnd(6, 8); p.vx = rnd(20, 30); p.vy = 0; p.a = rnd(0.55, 0.75); p.x = espalhar ? rnd(0, W) : -30; p.y = rnd(H * 0.55, H * 0.92); }
+    else if (tipo === "folhinha") { p.r = rnd(6, 9); p.vy = rnd(10, 16); p.vx = rnd(-4, 4); p.vr = rnd(-0.3, 0.3); p.rot = rnd(-0.4, 0.4); p.a = rnd(0.45, 0.65); }
     else if (tipo === "balao") { p.r = rnd(6, 9); p.vy = -rnd(14, 24); p.vx = rnd(-3, 3); p.a = 0.5; p.y = espalhar ? rnd(0, H + 40) : H + rnd(10, 60); }
     return p;
   }
@@ -455,6 +460,93 @@
     ctx.globalAlpha = a;
   }
 
+  // desenha uma figura de várias partes numa tela à parte e cola com a transparência de uma vez só
+  // (sem isso, as partes que se sobrepõem ficam com emendas mais claras)
+  var oc = null, octx = null;
+  function isolado(x, y, tam, alfa, fn) {
+    var d = Math.min(2, window.devicePixelRatio || 1), px = Math.ceil(tam * 2 * d);
+    if (!oc) { oc = document.createElement("canvas"); octx = oc.getContext("2d"); }
+    if (oc.width < px) { oc.width = px; oc.height = px; }
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, px, px);
+    octx.setTransform(d, 0, 0, d, tam * d, tam * d); octx.globalAlpha = 1;
+    var s0 = ctx; ctx = octx;
+    try { fn(); } finally { ctx = s0; }
+    var a0 = ctx.globalAlpha; ctx.globalAlpha = alfa;
+    ctx.drawImage(oc, 0, 0, px, px, x - tam, y - tam, tam * 2, tam * 2);
+    ctx.globalAlpha = a0;
+  }
+
+  // Proclamação da República: cavaleiro com a espada erguida, a galope
+  function cavaleiro(s, t, fase, brilhoCor) {
+    var g = t * 9 + fase;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    // cauda
+    ctx.lineWidth = 2.2 * s; ctx.beginPath(); ctx.moveTo(-10 * s, -2 * s);
+    ctx.quadraticCurveTo(-16 * s, (-1 + Math.sin(g) * 1.5) * s, -18 * s, (5 + Math.sin(g + 1) * 1.5) * s); ctx.stroke();
+    // pernas (duas articulações, alternando no galope)
+    ctx.lineWidth = 1.9 * s;
+    [[7, 0], [5, 1.6], [-7, 3.1], [-9, 4.7]].forEach(function (pe) {
+      var a1 = Math.sin(g + pe[1]) * 0.55, a2 = a1 + Math.max(0, Math.sin(g + pe[1] + 1)) * 0.9;
+      var jx = pe[0] * s + Math.sin(a1) * 6 * s, jy = 3 * s + Math.cos(a1) * 6 * s;
+      ctx.beginPath(); ctx.moveTo(pe[0] * s, 2 * s); ctx.lineTo(jx, jy); ctx.lineTo(jx - Math.sin(a2) * 5 * s, jy + Math.cos(a2) * 5 * s); ctx.stroke();
+    });
+    // corpo, pescoço e cabeça
+    ctx.beginPath(); ctx.ellipse(0, 0, 11.5 * s, 5.2 * s, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(6 * s, -3.5 * s); ctx.lineTo(11 * s, -12 * s); ctx.lineTo(12.5 * s, -15 * s); ctx.lineTo(14 * s, -13.2 * s);
+    ctx.quadraticCurveTo(18 * s, -11 * s, 19.5 * s, -8 * s); ctx.lineTo(18 * s, -6.4 * s); ctx.lineTo(14 * s, -8.2 * s); ctx.lineTo(11 * s, 1 * s); ctx.closePath(); ctx.fill();
+    // crina
+    ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.moveTo(11.5 * s, -13 * s); ctx.quadraticCurveTo(8 * s, -9 * s, 6 * s, -4 * s); ctx.stroke();
+    // cavaleiro: perna, tronco, cabeça com quepe, capa e braço erguido
+    ctx.lineWidth = 2.1 * s; ctx.beginPath(); ctx.moveTo(0, -4 * s); ctx.lineTo(3 * s, 0.5 * s); ctx.lineTo(2 * s, 4.5 * s); ctx.stroke();
+    ctx.lineWidth = 3.2 * s; ctx.beginPath(); ctx.moveTo(0, -4.5 * s); ctx.lineTo(-0.8 * s, -12.5 * s); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-0.6 * s, -16 * s, 2.2 * s, 0, 6.29); ctx.fill();
+    ctx.fillRect(-2.6 * s, -19.6 * s, 4 * s, 1.8 * s);
+    var vento = Math.sin(t * 5 + fase) * 1.2;
+    ctx.beginPath(); ctx.moveTo(-1.2 * s, -12.5 * s); ctx.quadraticCurveTo(-6 * s, (-11 + vento) * s, -9 * s, (-6 + vento) * s); ctx.lineTo(-2 * s, -6 * s); ctx.closePath(); ctx.fill();
+    ctx.lineWidth = 1.6 * s; ctx.beginPath(); ctx.moveTo(-0.6 * s, -12 * s); ctx.lineTo(2.2 * s, -17.5 * s); ctx.lineTo(3.6 * s, -22 * s); ctx.stroke();
+    // espada erguida com reflexo
+    var a = ctx.globalAlpha;
+    ctx.strokeStyle = brilhoCor; ctx.lineWidth = 1 * s;
+    ctx.beginPath(); ctx.moveTo(3.6 * s, -22 * s); ctx.lineTo(8 * s, -34 * s); ctx.stroke();
+    ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.moveTo(2 * s, -22.8 * s); ctx.lineTo(5.2 * s, -21.2 * s); ctx.stroke();
+    var lampejo = Math.max(0, Math.sin(t * 1.7 + fase));
+    if (lampejo > 0.6) { ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = (lampejo - 0.6) * 2.5; cintila(8 * s, -34 * s, 3.2 * s); }
+    ctx.globalAlpha = a;
+  }
+
+  // Páscoa: coelhinho pulando
+  function coelho(r, t, fase) {
+    ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.72, 0, 0, 6.29); ctx.fill();             // corpo
+    ctx.beginPath(); ctx.arc(r * 0.85, -r * 0.55, r * 0.5, 0, 6.29); ctx.fill();          // cabeça
+    var orelha = Math.sin(t * 4 + fase) * 0.12;
+    [[0.7, -0.25], [1.0, -0.05]].forEach(function (o) {                                     // orelhas
+      ctx.save(); ctx.translate(r * o[0], -r * 0.9); ctx.rotate(o[1] + orelha);
+      ctx.beginPath(); ctx.ellipse(0, -r * 0.55, r * 0.17, r * 0.6, 0, 0, 6.29); ctx.fill(); ctx.restore();
+    });
+    ctx.beginPath(); ctx.ellipse(r * 0.45, r * 0.55, r * 0.45, r * 0.18, 0, 0, 6.29); ctx.fill();   // pata
+    var a = ctx.globalAlpha;
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(-r * 0.95, -r * 0.1, r * 0.3, 0, 6.29); ctx.fill();   // rabinho
+    ctx.fillStyle = "#FF9BB8"; ctx.beginPath(); ctx.arc(r * 1.3, -r * 0.5, r * 0.09, 0, 6.29); ctx.fill();    // focinho
+    ctx.fillStyle = "#2A2F36"; ctx.globalAlpha = a * 0.9; ctx.beginPath(); ctx.arc(r * 1.0, -r * 0.65, r * 0.08, 0, 6.29); ctx.fill();   // olho
+    ctx.globalAlpha = a;
+  }
+
+  // folhinha de calendário em branco (mês sem feriado)
+  function folhinha(r, cor) {
+    var w = r * 1.6, h = r * 1.8, raio = r * 0.18;
+    ctx.fillStyle = cor; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, raio); else ctx.rect(-w / 2, -h / 2, w, h);
+    ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = "#7D8994"; ctx.fillRect(-w / 2, -h / 2, w, h * 0.27); ctx.restore();
+    // argolas
+    ctx.strokeStyle = "#4A5560"; ctx.lineWidth = Math.max(0.7, r * 0.13); ctx.lineCap = "round"; ctx.beginPath();
+    ctx.moveTo(-w * 0.22, -h / 2 - r * 0.18); ctx.lineTo(-w * 0.22, -h / 2 + r * 0.2);
+    ctx.moveTo(w * 0.22, -h / 2 - r * 0.18); ctx.lineTo(w * 0.22, -h / 2 + r * 0.2); ctx.stroke();
+    // dias vazios: só a grade, sem nenhum dia marcado
+    ctx.fillStyle = "#8C98A4";
+    for (var l = 0; l < 3; l++) for (var c = 0; c < 4; c++) ctx.fillRect(-w * 0.36 + c * w * 0.21, -h * 0.1 + l * h * 0.19, w * 0.13, h * 0.1);
+  }
+
   function desenharPart(p, dt, t) {
     if (dt) {
       p.y += p.vy * dt; p.x += (p.vx + Math.sin(t * 0.8 + p.fase) * 6) * dt; p.rot += (p.vr || 0) * dt;
@@ -495,6 +587,24 @@
         }
       }
     }
+    else if (p.tipo === "cavaleiro") {
+      var sc = p.r / 18;
+      isolado(p.x, p.y - Math.abs(Math.sin(t * 4.5 + p.fase)) * 1.5, 40 * sc, p.a, function () {
+        ctx.fillStyle = p.cor; ctx.strokeStyle = p.cor; cavaleiro(sc, t, p.fase, "#FFE7A3");
+      });
+    }
+    else if (p.tipo === "coelho") {
+      var fs = t * 3.2 + p.fase, salto = Math.abs(Math.sin(fs));
+      isolado(p.x, p.y - salto * p.r * 1.6, p.r * 2.6, p.a, function () {
+        ctx.rotate(Math.cos(fs) * (Math.sin(fs) > 0 ? -1 : 1) * 0.18);
+        ctx.fillStyle = p.cor; coelho(p.r, t, p.fase);
+      });
+    }
+    else if (p.tipo === "folhinha") {
+      isolado(p.x, p.y, p.r * 1.8, p.a, function () {
+        ctx.rotate(p.rot); ctx.scale(Math.cos(t * 1.1 + p.fase) * 0.2 + 0.8, 1); folhinha(p.r, p.cor);
+      });
+    }
     else if (p.tipo === "balao") {
       ctx.globalAlpha = p.a; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 0.85, p.r, 0, 0, 6.29); ctx.fill();
       ctx.globalAlpha = p.a * 0.6; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(p.x, p.y + p.r); ctx.quadraticCurveTo(p.x + 3, p.y + p.r + 8, p.x - 1, p.y + p.r + 16); ctx.stroke();
@@ -526,13 +636,21 @@
         for (var nv = -1; nv <= 1; nv++) { var ny = nv * p.r * 0.38; ctx.moveTo(0, ny); ctx.lineTo(p.r * 0.42, ny - p.r * 0.3); ctx.moveTo(0, ny); ctx.lineTo(-p.r * 0.42, ny - p.r * 0.3); }
         ctx.stroke();
       }
-      else if (p.tipo === "ovo") {
-        var r = p.r; ctx.beginPath(); ctx.moveTo(0, -r); ctx.bezierCurveTo(r * 0.85, -r, r * 0.85, r * 0.9, 0, r * 0.9); ctx.bezierCurveTo(-r * 0.85, r * 0.9, -r * 0.85, -r, 0, -r); ctx.fill();
-        ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 0.9; ctx.globalAlpha = p.a * 0.9; ctx.beginPath();
-        for (var z = 0; z <= 6; z++) ctx.lineTo(-r * 0.6 + z * r * 0.2, (z % 2 ? -1 : 1) * r * 0.12 + r * 0.05);
-        ctx.stroke();
-        ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = p.a * 0.7;
-        for (var pz = -1; pz <= 1; pz++) { ctx.beginPath(); ctx.arc(pz * r * 0.32, -r * 0.4, Math.max(0.5, r * 0.08), 0, 6.29); ctx.fill(); }
+      else if (p.tipo === "ovo") {   // ovo de Páscoa pintado: faixa em zigue-zague, bolinhas ou listras, com brilho
+        var r = p.r; ctx.rotate(-p.rot + Math.sin(t * 1.5 + p.fase) * 0.35);
+        ctx.beginPath(); ctx.moveTo(0, -r); ctx.bezierCurveTo(r * 0.85, -r, r * 0.85, r * 0.9, 0, r * 0.9); ctx.bezierCurveTo(-r * 0.85, r * 0.9, -r * 0.85, -r, 0, -r); ctx.fill();
+        ctx.save(); ctx.clip();
+        ctx.strokeStyle = p.cor2; ctx.fillStyle = p.cor2; ctx.globalAlpha = p.a * 0.95; ctx.lineWidth = Math.max(0.8, r * 0.16);
+        if (p.forma === 0) {
+          ctx.beginPath(); for (var z = 0; z <= 8; z++) ctx.lineTo(-r + z * r * 0.25, (z % 2 ? -1 : 1) * r * 0.14 + r * 0.05); ctx.stroke();
+          ctx.lineWidth = Math.max(0.6, r * 0.08); ctx.beginPath(); ctx.moveTo(-r, -r * 0.35); ctx.lineTo(r, -r * 0.35); ctx.moveTo(-r, r * 0.45); ctx.lineTo(r, r * 0.45); ctx.stroke();
+        } else if (p.forma === 1) {
+          for (var pz = 0; pz < 7; pz++) { ctx.beginPath(); ctx.arc(((pz * 37) % 10 / 10 - 0.5) * r * 1.3, ((pz * 53) % 10 / 10 - 0.5) * r * 1.6, Math.max(0.6, r * 0.13), 0, 6.29); ctx.fill(); }
+        } else {
+          for (var lz = -1; lz <= 1; lz++) { ctx.fillRect(-r, lz * r * 0.5 - r * 0.1, r * 2, r * 0.22); }
+        }
+        ctx.restore();
+        ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = p.a * 0.4; ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.45, r * 0.14, r * 0.28, -0.4, 0, 6.29); ctx.fill();
       }
       else if (p.tipo === "engrenagem") {
         var g = p.r; ctx.beginPath();
@@ -586,8 +704,8 @@
   // fundo do topo do calendário do mês: os mesmos efeitos leves do tema do mês
   // (neve, confete, fogos, bandeirinhas...) numa faixa pequena atrás do título.
   // Para sozinho quando o quadro fecha ou troca de mês.
-  function fundoAnimado(alvo, mi) {
-    var t = MESES[mi];
+  function fundoAnimado(alvo, mi, ano) {
+    var t = (ano != null && !temFeriado(ano, mi)) ? SEM_FERIADO : MESES[mi];
     if (!alvo || !t || !alvo.getContext) return;
     var m = { ctx: alvo.getContext("2d"), W: 0, H: 0, parts: [], ultimo: 0 };
     var calmo = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
