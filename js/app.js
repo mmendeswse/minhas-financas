@@ -2997,6 +2997,23 @@
     return { chave: "atencao", deposito: mensal - noMes, rotulo: `Guardou ${brl(noMes)} · falta ${brl(mensal - noMes)} este mês`, curto: `✅ ${brl(noMes)} · 🔐 ${brl(mensal - noMes)}` };
   }
 
+  // situação da meta num mês que já passou (mês escolhido na linha dos meses):
+  // o que entrou nela naquele mês comparado ao "Guardar Mês"
+  function situacaoMetaMes(m, mes) {
+    const objetivo = Number(m.objetivo || 0), valor = valorMetaEm(m, fimDoMes(mes)), nome = rotMes(mes);
+    if (objetivo > 0 && valor >= objetivo) return { chave: "ok", rotulo: "Meta concluída", curto: "🏆 Concluída" };
+    const mensal = Number(m.aporteMensal || 0);
+    const noMes = Math.max(0, Math.round((valor - valorMetaEm(m, fimDoMes(mesAnterior(mes)))) * 100) / 100);
+    if (noMes <= 0) return { chave: "nada", rotulo: mensal > 0 ? `Nenhum depósito em ${nome} · guardar ${brl(mensal)}` : `Nenhum depósito em ${nome}`, curto: mensal > 0 ? `🔐 ${brl(mensal)}` : "Sem depósito" };
+    if (!(mensal > 0) || noMes >= mensal - 0.005) return { chave: "ok", rotulo: `Guardou ${brl(noMes)} em ${nome}`, curto: `✅ ${brl(noMes)}` };
+    return { chave: "atencao", rotulo: `Guardou ${brl(noMes)} · faltou ${brl(mensal - noMes)} em ${nome}`, curto: `✅ ${brl(noMes)} · 🔐 ${brl(mensal - noMes)}` };
+  }
+  // nome curto do mês ("out", "out/25" em outro ano)
+  function rotMes(mes) {
+    const t = new Date(mes + "-01T00:00:00").toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+    return t + (mes.slice(0, 4) !== String(new Date().getFullYear()) ? `/${mes.slice(2, 4)}` : "");
+  }
+
   // Histórico do valor guardado em cada meta ({ data, valor }), gravado a cada
   // mudança do "Atual" — é dele que sai a evolução por período do quadro.
   // Metas antigas, sem histórico, começam a ser registradas a partir de agora.
@@ -3034,25 +3051,26 @@
     return isoLocal(d);
   }
 
-  function metasMini(d) {
+  // mes: mês passado escolhido na linha dos meses (as metas mostram como estavam no fim dele)
+  function metasMini(d, mes) {
     if (!d.metas.length) return `<div class="empty" style="padding:14px">Nenhuma meta cadastrada.</div>`;
     // todas as metas; a lista mostra 3 de cada vez (mesma altura do quadro
     // Receitas x despesas) e rola dentro do quadro para ver as outras
-    return `<div class="metas-lista${d.metas.length > 3 ? " metas-rolagem" : ""}">` + d.metas.map(itemMetaHtml).join("")   /* lugar fixo: ordem de criação, sem mudar pelo status */ + `</div>`;
+    return `<div class="metas-lista${d.metas.length > 3 ? " metas-rolagem" : ""}">` + d.metas.map((m) => itemMetaHtml(m, false, mes)).join("")   /* lugar fixo: ordem de criação, sem mudar pelo status */ + `</div>`;
   }
 
   // uma meta como no quadro Metas do Dashboard (usado também nos quadros da guia Metas)
   // sempreAtual: na guia Metas (sem filtro de período) mostra sempre o valor de hoje
-  function itemMetaHtml(m, sempreAtual) {
+  function itemMetaHtml(m, sempreAtual, mesPass) {
     {
       // fora de "Atual", os valores e a barra mostram como a meta estava no começo do período escolhido
       const naHoje = sempreAtual === true || ((periodoMetas === 12 || periodoMetas === 0) && dataRefAnoMetas() === hojeISO());
-      const valor = naHoje ? Number(m.atual || 0) : valorMetaEm(m, dataInicioPeriodoMetas(m));
+      const valor = mesPass ? valorMetaEm(m, fimDoMes(mesPass)) : naHoje ? Number(m.atual || 0) : valorMetaEm(m, dataInicioPeriodoMetas(m));
       const objetivo = Number(m.objetivo || 0);
       const p = objetivo > 0 ? Math.min(100, (valor / objetivo) * 100) : 0;
-      const st = situacaoMeta(m);
+      const st = mesPass ? situacaoMetaMes(m, mesPass) : situacaoMeta(m);
       // situação do mês ("Guardou R$ 1.000,00 este mês") no meio, entre o guardado e o que falta
-      const diasPrazo = m.prazo ? F.diasEntre(m.prazo) : null;
+      const diasPrazo = m.prazo && !mesPass ? F.diasEntre(m.prazo) : null;
       const vencida = diasPrazo !== null && diasPrazo < 0 && Number(m.atual || 0) < objetivo;
       const situacao = vencida ? `<span class="down">prazo vencido há ${plural(Math.abs(diasPrazo), "dia")}</span>` : esc(st.rotulo);
       return `<button class="meta-item clicavel st-${st.chave}" style="--meta-cor:${esc(m.cor || "var(--up)")}" data-acao="explicar-meta" data-id="${m.id}" title="Ver detalhes da meta">
@@ -3064,10 +3082,10 @@
   }
 
   // subtítulo do quadro de metas: "N de M no caminho certo"
-  function resumoMetas(d) {
+  function resumoMetas(d, mes) {
     if (!d.metas.length) return "progressos";
-    const ok = d.metas.filter((m) => situacaoMeta(m).chave === "ok").length;
-    return `${ok} de ${d.metas.length} guardado mês`;
+    const ok = d.metas.filter((m) => (mes ? situacaoMetaMes(m, mes) : situacaoMeta(m)).chave === "ok").length;
+    return `${ok} de ${d.metas.length} guardado ${mes ? rotMes(mes) : "mês"}`;
   }
 
   function stripKpis(itens) {
@@ -4636,12 +4654,12 @@
             </div>
             <div class="legenda">${legendaComp}</div>
           </div>`)}</div>
-        <div class="c4 dash-metas">${card("", "Metas", resumoMetas(d), "", metasMini(d))}</div>
+        <div class="c4 dash-metas">${card("", "Metas", resumoMetas(d, mesPassado ? mesDash : null), "", metasMini(d, mesPassado ? mesDash : null))}</div>
       </div>
 
       <!-- Receitas x despesas na largura toda -->
       <div class="grid">
-        <div class="c12">${card("", "Receitas x despesas", `${mesesRD} ${mesesRD === 1 ? "mês" : "meses"} de ${anoRD}`,
+        <div class="c12">${card("", "Receitas x despesas", mesDash && mesDash.slice(0, 4) === String(anoRD) && +mesDash.slice(5, 7) < mesesRD ? `até ${rotMes(mesDash)} de ${anoRD}` : `${mesesRD} ${mesesRD === 1 ? "mês" : "meses"} de ${anoRD}`,
           `<div class="filtro-mes">${LEGENDA_RD}${abasMeses("periodo-rd", mesesRD, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}</div>`, `<div class="grafico-cheio" style="padding:8px 14px 12px;height:280px;flex:none"><div class="grafico-cheio-area"><canvas id="graf-receitas-despesas"></canvas></div></div>`)}</div>
       </div>
 
@@ -9029,6 +9047,11 @@
   // anos com dados, para os seletores dos quadros do dashboard
   function serieRD(d) {
     const fx = intervaloAnoMeses(anoRD, mesesRD);
+    // mês escolhido na linha dos meses, no ano do gráfico: o gráfico vai até ele
+    if (mesDash && mesDash.slice(0, 4) === String(anoRD)) {
+      const ult = Math.min(mesesRD, +mesDash.slice(5, 7));
+      fx.fim = isoLocal(new Date(+anoRD, ult, 0));
+    }
     return serieMensalPeriodo(d, fx.ini, fx.fim);
   }
 

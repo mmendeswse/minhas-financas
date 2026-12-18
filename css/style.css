@@ -3778,7 +3778,6 @@ button.la-mes.futuro { cursor: pointer; }
 .la-enfeite { display: block; height: 9px; margin: 0 2px -1px; overflow: hidden; pointer-events: none; }
 .la-enfeite svg { display: block; height: 100%; }
 @media (min-width: 761px) { .la-enfeite { height: 12px; } }
-.la-mes.atual .la-enfeite { animation: la-enfeite 2.6s ease-in-out infinite; }
 /* meses que já passaram: tudo apagado (inativo), menos o valor do saldo, que mantém a cor */
 .la-mes.passado .la-enfeite { opacity: .4; filter: grayscale(.7); }
 .la-mes.passado .la-rot { color: #5F6E7A; }
@@ -3787,5 +3786,3 @@ button.la-mes.futuro { cursor: pointer; }
 .la-mes.passado .la-ok svg { stroke: #7C8A96; }
 .la-mes.passado .la-fer, .la-mes.passado .la-qtd { opacity: .45; }
 .la-mes.passado:hover .la-rot { color: #A9BCC8; }
-@keyframes la-enfeite { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
-@media (prefers-reduced-motion: reduce) { .la-mes .la-enfeite { animation: none; } }
