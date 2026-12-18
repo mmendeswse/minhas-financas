@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.753";
+  const VERSAO_APP = "3.6.754";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3141,13 +3141,14 @@
   // enfeite animado do feriado no final do nome (o mesmo desenho do enfeite do
   // mês; os feriados sem enfeite de mês têm um desenho próprio, em js/festa.js)
   const emojiFer = (nome, tipo) => (window.Festa && window.Festa.iconeFeriado ? window.Festa.iconeFeriado(nome, tipo) : "");
-  // nome + enfeite: a última palavra vai grudada no enfeite, para ele nunca cair
-  // sozinho na linha de baixo (fica sempre logo depois do texto, na mesma linha)
+  // nome + enfeite: o enfeite fica sempre na PRIMEIRA linha do nome, logo depois
+  // do texto, com a base alinhada à base das letras (nunca desce para a linha de
+  // baixo, nem quando o nome é comprido e quebra em duas linhas)
   // (ponto facultativo: o mesmo enfeite para todos)
-  const nomeComIcone = (nome, chave, tipo) => {
+  const nomeComIcone = (nome, chave, tipo, antes) => {
     const ic = emojiFer(chave === undefined ? nome : chave, tipo);
-    const t = String(nome || ""), i = t.lastIndexOf(" ");
-    return ic ? `${esc(t.slice(0, i + 1))}<span class="fer-fim">${esc(t.slice(i + 1))}${ic}</span>` : esc(t);
+    const txt = (antes || "") + esc(String(nome || ""));
+    return ic ? `<span class="fer-nome"><span class="fer-txt">${txt}</span>${ic}</span>` : txt;
   };
   const dataCurtaFer = (f, mi) => {
     const dd = (n) => `${String(n).padStart(2, "0")}/${String(mi + 1).padStart(2, "0")}`;
@@ -3209,7 +3210,7 @@
   function listaFeriadosHtml(lista, mi) {
     if (!lista.length) return '<div class="fer-lista"><h4>Feriados e recessos</h4><div class="kv"><span class="dim">' + nomeComIcone("Nenhum Feriado", "") + '</span><b>—</b></div></div>';
     return `<div class="fer-lista"><h4>Feriados e recessos</h4>${juntarRecessos(lista).map((f) =>
-      `<div class="kv"><span class="dim"><i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · ${nomeComIcone(f.nome, undefined, f.tipo)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
+      `<div class="kv"><span class="dim">${nomeComIcone(f.nome, undefined, f.tipo, `<i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · `)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
   }
   // calendário do mês com os feriados, pontos facultativos e recessos marcados;
   // as setas passam para o mês anterior/seguinte

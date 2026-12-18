@@ -3705,9 +3705,12 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-balao .fb-topo .dim { margin-left: auto; font-variant-numeric: tabular-nums; }
 .fer-balao .fb-nome { margin-top: 4px; font-weight: 700; font-size: 14px; }
 /* enfeite animado do feriado no final do nome (lista do mês e balão do dia) */
-/* a última palavra do nome e o enfeite andam juntos (o enfeite nunca desce sozinho) */
-.fer-fim { white-space: nowrap; }
-.fer-icone { display: inline-block; margin-left: 5px; vertical-align: -3px; overflow: visible; }
+/* o enfeite fica na primeira linha do nome, logo depois do texto, com a base
+   alinhada à base das letras (nunca desce para a linha de baixo) */
+.fer-nome { display: flex; align-items: flex-start; gap: 6px; }
+.fer-nome .fer-txt { min-width: 0; }
+.fer-lista .kv { gap: 12px; }
+.fer-icone { display: block; flex: none; overflow: visible; }
 .fer-balao .fb-desc { margin-top: 4px; font-size: 12px; }
 .lm-emoji { display: inline-block; width: 1.4em; margin-right: 6px; text-align: center; }
 .fer-lista .kv.lm-saldo { border-top: 1px solid var(--linha-2); font-weight: 800; } .fer-lista .kv.lm-saldo > span { font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; color: var(--dim); }
