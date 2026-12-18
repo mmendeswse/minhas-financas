@@ -975,7 +975,7 @@
         if (!el || !el.firstChild) return;
         var rg = document.createRange(); rg.selectNodeContents(el);
         var r = rg.getBoundingClientRect();
-        if (r.width) cx.push({ x1: r.left - base.left - 8, x2: r.right - base.left + 8, y1: r.top - base.top - 6, y2: r.bottom - base.top + 6 });
+        if (r.width) cx.push({ x1: r.left - base.left - 10, x2: r.right - base.left + 10, y1: r.top - base.top - 10, y2: r.bottom - base.top + 10 });
       });
       m.bot = [cab.querySelector("#calfAnt"), cab.querySelector("#calfProx")].map(function (el) {
         if (!el) return null; var r = el.getBoundingClientRect(); return { x1: r.left - base.left, x2: r.right - base.left };
@@ -1004,6 +1004,7 @@
       var t2 = tamanho(p) * 0.7;
       for (var i = 0; i < m.fora.length; i++) { var c = m.fora[i]; if (p.x + t2 > c.x1 && p.x - t2 < c.x2 && p.y + t2 > c.y1 && p.y - t2 < c.y2) return true; }
       // nem em cima de outra figura já desenhada (as paradas vêm primeiro e têm a vez)
+      if (MIUDAS[p.tipo]) return false;
       for (var j = 0; j < ate; j++) {
         var o = m.parts[j];
         if (MIUDAS[o.tipo] || !(o.vis > 0.3)) continue;
@@ -1036,9 +1037,8 @@
         ctx.clearRect(0, 0, W, H);
         for (var i = 0; i < m.parts.length; i++) {
           var p = m.parts[i];
-          if (MIUDAS[p.tipo]) { desenharPart(p, dt, seg); continue; }
-          // figura passando pelo texto: some de leve e volta depois
-          p.vis = Math.max(0, Math.min(1, (p.vis == null ? 1 : p.vis) + (emCima(p, i) ? -5 : 2.5) * (dt || 1)));
+          // nada fica por trás do título nem do resumo: o que passa por eles some de leve e volta depois
+          p.vis = Math.max(0, Math.min(1, (p.vis == null ? 1 : p.vis) + (emCima(p, i) ? -8 : 2.5) * (dt || 1)));
           var id = p.id, a0 = p.a, forma = p.forma; p.a = a0 * p.vis;
           desenharPart(p, dt, seg);
           if (p.id === id) p.a = a0; else { p.vis = 0; p.forma = forma; }
