@@ -15,6 +15,15 @@ jobs:
           node-version: 20
       - name: Sintaxe dos arquivos
         run: for f in js/*.js sw.js; do node --check "$f"; done
+      # nenhuma chave secreta no código: chave do GitHub, segredo de cliente do
+      # Google, chave privada ou conta de serviço. (A chave pública do seletor do
+      # Drive e os IDs de cliente do Google podem ficar: são públicos por natureza.)
+      - name: Sem chaves secretas no código
+        run: |
+          if git grep -nIE 'gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|GOCSPX-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|"type": *"service_account"|sk-[A-Za-z0-9]{32,}' -- . ':!js/vendor'; then
+            echo "::error::Achei algo com cara de chave secreta no código (linhas acima). Tire do código e troque a chave."
+            exit 1
+          fi
       - name: Instalar o navegador de teste
         run: |
           npm install --no-save playwright@1.47.2
