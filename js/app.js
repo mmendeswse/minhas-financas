@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.746";
+  const VERSAO_APP = "3.6.747";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3201,7 +3201,7 @@
     return [...lista.filter((f) => f.tipo !== "recesso"), ...out].sort((a, b) => a.d1 - b.d1 || (a.tipo === "recesso") - (b.tipo === "recesso"));
   }
   function listaFeriadosHtml(lista, mi) {
-    if (!lista.length) return '<div class="fer-lista"><h4>Feriados e recessos</h4><div class="kv"><span class="dim">Nenhum feriado no mês</span><b>—</b></div></div>';
+    if (!lista.length) return '<div class="fer-lista"><h4>Feriados e recessos</h4><div class="kv"><span class="dim">Nenhum feriado</span><b>—</b></div></div>';
     return `<div class="fer-lista"><h4>Feriados e recessos</h4>${juntarRecessos(lista).map((f) =>
       `<div class="kv"><span class="dim"><i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · ${esc(f.nome)}${emojiFer(f.nome)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
   }
@@ -3258,7 +3258,7 @@
         <h3>${nome.charAt(0).toUpperCase() + nome.slice(1)}</h3>
         <button type="button" class="btn btn-icone" id="calfProx" aria-label="Próximo mês">›</button>
       </div>
-      <p class="calf-resumo dim">${resumo || "Nenhum Feriado Neste Mês"}</p>
+      <p class="calf-resumo dim">${resumo || "Nenhum Feriado"}</p>
       <div class="calf-duas"><div class="calf-col">
       <div class="calf-grade">${["D", "S", "T", "Q", "Q", "S", "S"].map((x) => `<span class="calf-sem">${x}</span>`).join("")}${cels.join("")}</div>
       <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span>${lista.some((f) => f.tipo === "recesso") ? '<span><i class="fer-ponto recesso"></i>Recesso</span>' : ""}<span><i class="fer-ponto mov-e"></i>Entrada</span><span><i class="fer-ponto mov-d"></i>Despesa</span></div>
