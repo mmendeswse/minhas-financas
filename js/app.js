@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.752";
+  const VERSAO_APP = "3.6.753";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3140,11 +3140,12 @@
   }
   // enfeite animado do feriado no final do nome (o mesmo desenho do enfeite do
   // mês; os feriados sem enfeite de mês têm um desenho próprio, em js/festa.js)
-  const emojiFer = (nome) => (window.Festa && window.Festa.iconeFeriado ? window.Festa.iconeFeriado(nome) : "");
+  const emojiFer = (nome, tipo) => (window.Festa && window.Festa.iconeFeriado ? window.Festa.iconeFeriado(nome, tipo) : "");
   // nome + enfeite: a última palavra vai grudada no enfeite, para ele nunca cair
   // sozinho na linha de baixo (fica sempre logo depois do texto, na mesma linha)
-  const nomeComIcone = (nome, chave) => {
-    const ic = emojiFer(chave === undefined ? nome : chave);
+  // (ponto facultativo: o mesmo enfeite para todos)
+  const nomeComIcone = (nome, chave, tipo) => {
+    const ic = emojiFer(chave === undefined ? nome : chave, tipo);
     const t = String(nome || ""), i = t.lastIndexOf(" ");
     return ic ? `${esc(t.slice(0, i + 1))}<span class="fer-fim">${esc(t.slice(i + 1))}${ic}</span>` : esc(t);
   };
@@ -3171,7 +3172,7 @@
     b.id = "ferBalao"; b.className = "fer-balao"; b.setAttribute("role", "dialog");
     b.innerHTML = itens.map((f) => `<div class="fb-item">
         <div class="fb-topo"><i class="fer-ponto ${f.tipo}"></i><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b><span class="dim">${dataCurtaFer(f, mi)}</span></div>
-        <div class="fb-nome">${nomeComIcone(f.nome)}</div>
+        <div class="fb-nome">${nomeComIcone(f.nome, undefined, f.tipo)}</div>
         ${f.desc ? `<div class="fb-desc dim">${esc(f.desc)}</div>` : ""}
       </div>`).join("") + (lancs.length ? `<div class="fb-item fb-lancs">${lancs.map((it) =>
         `<div class="fb-lanc"><span><span class="lm-emoji">${emojiDe(it)}</span>${esc(it.descricao || "")}</span><b>${it.sinal}${brl(it.valor)}</b></div>`).join("")}</div>` : "");
@@ -3208,7 +3209,7 @@
   function listaFeriadosHtml(lista, mi) {
     if (!lista.length) return '<div class="fer-lista"><h4>Feriados e recessos</h4><div class="kv"><span class="dim">' + nomeComIcone("Nenhum Feriado", "") + '</span><b>—</b></div></div>';
     return `<div class="fer-lista"><h4>Feriados e recessos</h4>${juntarRecessos(lista).map((f) =>
-      `<div class="kv"><span class="dim"><i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · ${nomeComIcone(f.nome)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
+      `<div class="kv"><span class="dim"><i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · ${nomeComIcone(f.nome, undefined, f.tipo)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
   }
   // calendário do mês com os feriados, pontos facultativos e recessos marcados;
   // as setas passam para o mês anterior/seguinte
