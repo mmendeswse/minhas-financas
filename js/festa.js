@@ -1,8 +1,7 @@
 // Clima das datas comemorativas: partículas bem suaves caindo pela tela (neve no
-// Natal, confete no Carnaval, pétalas na Páscoa...) e uma decoração fina nas
-// bordas do app (varal de luzes ou bandeirinhas no topo e um filete nas
-// laterais). Tudo num <canvas> fixo que não recebe toques e fica abaixo das
-// janelas, então nada cobre os botões nem as informações.
+// Natal, bandeirinhas e confete no Carnaval, pétalas na Páscoa...) num <canvas>
+// fixo que não recebe toques e fica abaixo das janelas, e um enfeite pequeno em
+// cima do quadradinho de cada mês na linha dos meses (enfeiteHtml).
 // A data vem da lista de feriados da linha dos meses (window.Feriados).
 // Para testar outra data: ?festa=carnaval (ou natal, pascoa, anonovo...).
 (function () {
@@ -21,23 +20,27 @@
     cores: ["#FF5C6A", "#FFD45C", "#00C8E8", "#2EE59D", "#A66BFF"]
   };
 
-  // tema: partículas (tipo, cores, densidade), enfeite do topo e cores das laterais
+  // tema: partículas que caem (tipo, cores, densidade) e o enfeite do quadradinho do mês
   var TEMAS = {
-    natal: { titulo: "Natal", part: [["neve", ["#FFFFFF"], 1]], topo: "luzes", topoCores: C.natal, lados: ["#FF4D5E", "#FFFFFF"] },
-    anonovo: { titulo: "Ano Novo", part: [["brilho", C.ouro, 0.6], ["confete", C.ouro, 0.4]], topo: "estrelas", topoCores: C.ouro, lados: ["#FFD45C", "#FFF3C4"] },
-    aniversariosp: { titulo: "Aniversário de São Paulo", part: [["confete", C.sp, 0.7]], topo: "bandeiras", topoCores: C.sp, lados: ["#FFFFFF", "#1A1A1A"] },
-    carnaval: { titulo: "Carnaval", part: [["confete", C.carnaval, 1.1], ["serpentina", C.carnaval, 0.15]], topo: "bandeiras", topoCores: C.carnaval, lados: C.carnaval },
-    pascoa: { titulo: "Páscoa", part: [["petala", C.pastel, 0.7]], topo: "bandeiras", topoCores: C.pastel, lados: C.pastel },
-    tiradentes: { titulo: "Tiradentes", part: [["petala", C.minas, 0.5]], topo: "bandeiras", topoCores: C.minas, lados: C.minas },
-    trabalho: { titulo: "Dia do Trabalho", part: [["brilho", C.trabalho, 0.5]], topo: "bandeiras", topoCores: C.trabalho, lados: C.trabalho },
-    corpuschristi: { titulo: "Corpus Christi", part: [["petala", C.cores, 0.8]], topo: "bandeiras", topoCores: C.cores, lados: C.cores },
-    novejulho: { titulo: "9 de Julho", part: [["confete", C.sp, 0.6]], topo: "bandeiras", topoCores: C.sp, lados: ["#FFFFFF", "#1A1A1A"] },
-    independencia: { titulo: "Independência do Brasil", part: [["confete", C.brasil, 0.8]], topo: "bandeiras", topoCores: C.brasil, lados: ["#00B347", "#FFDF00"] },
-    criancas: { titulo: "Dia das Crianças", part: [["balao", C.cores, 0.35], ["confete", C.cores, 0.4]], topo: "bandeiras", topoCores: C.cores, lados: C.cores },
-    republica: { titulo: "Proclamação da República", part: [["brilho", ["#FFFFFF", "#FFDF00"], 0.5], ["confete", C.brasil, 0.4]], topo: "estrelas", topoCores: ["#FFFFFF", "#FFDF00"], lados: ["#00B347", "#FFDF00"] },
-    conscienciaNegra: { titulo: "Consciência Negra", part: [["petala", C.kente, 0.6]], topo: "bandeiras", topoCores: C.kente, lados: C.kente },
-    justica: { titulo: "Dia da Justiça", part: [["brilho", C.ouro, 0.5]], topo: "estrelas", topoCores: C.ouro, lados: ["#E8C873", "#FFF3C4"] }
+    natal: { titulo: "Natal", part: [["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal },
+    anonovo: { titulo: "Ano Novo", part: [["brilho", C.ouro, 0.6], ["confete", C.ouro, 0.4]], enf: "estrelas", enfCores: C.ouro },
+    aniversariosp: { titulo: "Aniversário de São Paulo", part: [["confete", C.sp, 0.5], ["bandeira", C.sp, 0.3]], enf: "bandeiras", enfCores: C.sp },
+    carnaval: { titulo: "Carnaval", part: [["confete", C.carnaval, 1], ["serpentina", C.carnaval, 0.15], ["bandeira", C.carnaval, 0.3]], enf: "bandeiras", enfCores: C.carnaval },
+    pascoa: { titulo: "Páscoa", part: [["petala", C.pastel, 0.6], ["bandeira", C.pastel, 0.25]], enf: "bandeiras", enfCores: C.pastel },
+    tiradentes: { titulo: "Tiradentes", part: [["petala", C.minas, 0.4], ["bandeira", C.minas, 0.3]], enf: "bandeiras", enfCores: C.minas },
+    trabalho: { titulo: "Dia do Trabalho", part: [["brilho", C.trabalho, 0.4], ["bandeira", C.trabalho, 0.3]], enf: "bandeiras", enfCores: C.trabalho },
+    corpuschristi: { titulo: "Corpus Christi", part: [["petala", C.cores, 0.6], ["bandeira", C.cores, 0.3]], enf: "bandeiras", enfCores: C.cores },
+    novejulho: { titulo: "9 de Julho", part: [["confete", C.sp, 0.4], ["bandeira", C.sp, 0.35]], enf: "bandeiras", enfCores: C.sp },
+    independencia: { titulo: "Independência do Brasil", part: [["confete", C.brasil, 0.5], ["bandeira", C.brasil, 0.4]], enf: "bandeiras", enfCores: C.brasil },
+    criancas: { titulo: "Dia das Crianças", part: [["balao", C.cores, 0.3], ["confete", C.cores, 0.3], ["bandeira", C.cores, 0.3]], enf: "bandeiras", enfCores: C.cores },
+    republica: { titulo: "Proclamação da República", part: [["brilho", ["#FFFFFF", "#FFDF00"], 0.4], ["bandeira", C.brasil, 0.35]], enf: "estrelas", enfCores: ["#FFFFFF", "#FFDF00", "#00B347"] },
+    conscienciaNegra: { titulo: "Consciência Negra", part: [["petala", C.kente, 0.5], ["bandeira", C.kente, 0.3]], enf: "bandeiras", enfCores: C.kente },
+    justica: { titulo: "Dia da Justiça", part: [["brilho", C.ouro, 0.5]], enf: "estrelas", enfCores: C.ouro },
+    // meses sem data comemorativa na lista
+    outono: { titulo: "Outono", part: [["petala", ["#FF8A3D", "#FFC233", "#E0603A", "#C9A227"], 0.6]], enf: "folhas", enfCores: ["#FF8A3D", "#FFC233", "#E0603A", "#C9A227"] },
+    agosto: { titulo: "Ventos de agosto", part: [["bandeira", C.cores, 0.5]], enf: "bandeiras", enfCores: C.cores }
   };
+
 
   // nome do feriado na lista -> tema (Páscoa = Sexta-feira Santa + 2 dias)
   var REGRAS = [
@@ -73,9 +76,34 @@
     return lista[lista.length - 1];
   }
 
+  // tema de qualquer mês: o da data comemorativa ou, sem data na lista, o da estação
+  var RESERVA = { 2: "outono", 7: "agosto" };
+  function temaDoMes(hoje) {
+    var e = escolher(hoje);
+    if (e) return e;
+    var r = RESERVA[+hoje.slice(5, 7) - 1];
+    return r ? { tema: r, data: hoje } : null;
+  }
+
+  // enfeite pequeno em cima do quadradinho do mês (linha dos meses): uma faixa com
+  // luzes, bandeirinhas, estrelas ou folhas nas cores do tema do mês
+  function enfeiteHtml(ano, mi) {
+    var e = temaDoMes(ano + "-" + String(mi + 1).padStart(2, "0") + "-01");
+    if (!e) return "";
+    var t = TEMAS[e.tema], cores = t.enfCores, n = cores.length, passo = 10, larg = passo * n, id = "enf" + ano + "_" + mi, d = "";
+    for (var k = 0; k < n; k++) {
+      var x = k * passo + passo / 2, c = cores[k];
+      if (t.enf === "luzes") d += '<rect x="' + (x - 0.9) + '" y="1.6" width="1.8" height="1.4" fill="#7C8A96"/><ellipse cx="' + x + '" cy="5.2" rx="2" ry="2.6" fill="' + c + '"/>';
+      else if (t.enf === "bandeiras") d += '<path d="M' + (x - 4) + ' 1.2 L' + (x + 4) + ' 1.2 L' + x + ' 8 Z" fill="' + c + '"/>';
+      else if (t.enf === "estrelas") d += '<path d="M' + x + ' 1 L' + (x + 1.1) + ' 3.6 L' + (x + 3.6) + ' 3.8 L' + (x + 1.7) + ' 5.4 L' + (x + 2.3) + ' 8 L' + x + ' 6.6 L' + (x - 2.3) + ' 8 L' + (x - 1.7) + ' 5.4 L' + (x - 3.6) + ' 3.8 L' + (x - 1.1) + ' 3.6 Z" fill="' + c + '"/>';
+      else d += '<ellipse cx="' + x + '" cy="4.6" rx="2.2" ry="3.4" transform="rotate(' + (k % 2 ? 35 : -35) + ' ' + x + ' 4.6)" fill="' + c + '"/>';
+    }
+    var fio = t.enf === "luzes" || t.enf === "bandeiras" ? '<path d="M0 1.2 Q' + (larg / 2) + ' 2.4 ' + larg + ' 1.2" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>' : "";
+    return '<span class="la-enfeite la-enf-' + t.enf + '" aria-hidden="true"><svg width="100%" height="9"><defs><pattern id="' + id + '" width="' + larg + '" height="9" patternUnits="userSpaceOnUse">' + fio + d + '</pattern></defs><rect width="100%" height="9" fill="url(#' + id + ')"/></svg></span>';
+  }
+
   // ---------- desenho ----------
   var cv = null, ctx = null, tema = null, nomeTema = "", parts = [], W = 0, H = 0, dpr = 1, ultimo = 0, rodando = false, quieto = false;
-  var TOPO = 12;   // altura do varal (px): fica na faixa de cima, antes do conteúdo
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pega(arr) { return arr[(Math.random() * arr.length) | 0]; }
@@ -87,6 +115,7 @@
     else if (tipo === "serpentina") { p.r = rnd(10, 16); p.vy = rnd(18, 28); p.vx = rnd(-5, 5); p.vr = rnd(-1, 1); p.a = 0.55; }
     else if (tipo === "petala") { p.r = rnd(3, 5); p.vy = rnd(16, 28); p.vx = rnd(-10, 10); p.vr = rnd(-1.2, 1.2); p.a = rnd(0.45, 0.75); }
     else if (tipo === "brilho") { p.r = rnd(1, 2.4); p.vy = rnd(3, 8); p.vx = rnd(-2, 2); p.a = 0; p.vida = rnd(0, 1); p.vel = rnd(0.15, 0.35); if (!espalhar) p.y = rnd(0, H); }
+    else if (tipo === "bandeira") { p.r = rnd(4, 6); p.vy = rnd(16, 30); p.vx = rnd(-6, 6); p.vr = rnd(-1.2, 1.2); p.a = rnd(0.4, 0.65); }
     else if (tipo === "balao") { p.r = rnd(6, 9); p.vy = -rnd(14, 24); p.vx = rnd(-3, 3); p.a = 0.5; p.y = espalhar ? rnd(0, H + 40) : H + rnd(10, 60); }
     return p;
   }
@@ -120,48 +149,6 @@
     ctx.closePath(); ctx.fill();
   }
 
-  // varal do topo: fio com luzes que piscam, bandeirinhas que balançam ou estrelinhas
-  function desenharTopo(t) {
-    var cores = tema.topoCores, passo = tema.topo === "bandeiras" ? 22 : 26, vao = passo * 4;
-    ctx.save();
-    ctx.globalAlpha = 0.55; ctx.strokeStyle = "#C9D6DF"; ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    for (var x0 = 0; x0 < W; x0 += vao) { ctx.moveTo(x0, 1); ctx.quadraticCurveTo(x0 + vao / 2, 7, x0 + vao, 1); }
-    ctx.stroke();
-    var k = 0;
-    for (var x = passo / 2; x < W; x += passo, k++) {
-      var u = ((x % vao) / vao), y = 1 + 12 * u * (1 - u);   // acompanha a curva do fio
-      var cor = cores[k % cores.length];
-      if (tema.topo === "luzes") {
-        var brilho = quieto ? 0.85 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.2 + k * 1.7));
-        ctx.globalAlpha = 0.7; ctx.fillStyle = "#5A6470"; ctx.fillRect(x - 1.2, y, 2.4, 2);
-        ctx.globalAlpha = brilho * 0.35; ctx.fillStyle = cor; ctx.beginPath(); ctx.arc(x, y + 5, 5.5, 0, 6.29); ctx.fill();
-        ctx.globalAlpha = brilho; ctx.beginPath(); ctx.ellipse(x, y + 5, 2.2, 3, 0, 0, 6.29); ctx.fill();
-      } else if (tema.topo === "bandeiras") {
-        var ang = quieto ? 0 : Math.sin(t * 1.4 + k * 0.9) * 0.12;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-        ctx.globalAlpha = 0.75; ctx.fillStyle = cor;
-        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.lineTo(0, TOPO - 2); ctx.closePath(); ctx.fill();
-        ctx.restore();
-      } else {
-        var tw = quieto ? 0.8 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 1.8 + k * 2.3));
-        ctx.globalAlpha = tw; ctx.fillStyle = cor; estrela(x, y + 5, 3.6);
-      }
-    }
-    ctx.restore();
-  }
-
-  // filetes nas laterais (bem finos, por fora do conteúdo)
-  function desenharLados() {
-    var cores = tema.lados, larg = W < 700 ? 2 : 3, seg = 14;
-    ctx.save(); ctx.globalAlpha = 0.4;
-    for (var y = 0, k = 0; y < H; y += seg, k++) {
-      ctx.fillStyle = cores[k % cores.length];
-      ctx.fillRect(0, y, larg, seg); ctx.fillRect(W - larg, y, larg, seg);
-    }
-    ctx.restore();
-  }
-
   function desenharPart(p, dt, t) {
     if (dt) {
       p.y += p.vy * dt; p.x += (p.vx + Math.sin(t * 0.8 + p.fase) * 6) * dt; p.rot += (p.vr || 0) * dt;
@@ -177,6 +164,7 @@
     } else {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.a;
       if (p.tipo === "confete") { ctx.scale(1, Math.cos(t * 3 + p.fase)); ctx.fillRect(-p.r / 2, -p.r, p.r, p.r * 2); }
+      else if (p.tipo === "bandeira") { ctx.scale(Math.cos(t * 1.6 + p.fase), 1); ctx.beginPath(); ctx.moveTo(-p.r, -p.r * 0.7); ctx.lineTo(p.r, -p.r * 0.7); ctx.lineTo(0, p.r); ctx.closePath(); ctx.fill(); }
       else if (p.tipo === "petala") { ctx.beginPath(); ctx.ellipse(0, 0, p.r * 0.6, p.r, 0, 0, 6.29); ctx.fill(); }
       else if (p.tipo === "serpentina") { ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.bezierCurveTo(6, -p.r / 3, -6, p.r / 3, 0, p.r); ctx.stroke(); }
       ctx.restore();
@@ -187,8 +175,6 @@
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < parts.length; i++) desenharPart(parts[i], dt, t);
     ctx.globalAlpha = 1;
-    desenharLados();
-    desenharTopo(t);
   }
 
   function quadro(ms) {
@@ -203,14 +189,13 @@
   function parar() {
     rodando = false;
     if (cv) { cv.remove(); cv = null; ctx = null; }
-    document.documentElement.classList.remove("com-festa");
     tema = null; nomeTema = "";
   }
 
   function aplicar() {
     var forcar = null;
     try { forcar = new URLSearchParams(location.search).get("festa"); } catch (e) { /* sem URL */ }
-    var hoje = isoDe(new Date()), esc = forcar && TEMAS[forcar] ? { tema: forcar } : escolher(hoje);
+    var hoje = isoDe(new Date()), esc = forcar && TEMAS[forcar] ? { tema: forcar } : temaDoMes(hoje);
     if (!esc) { parar(); return; }
     if (esc.tema === nomeTema && cv) return;
     parar();
@@ -221,7 +206,6 @@
     cv.dataset.tema = nomeTema; cv.title = "";
     document.body.appendChild(cv);
     ctx = cv.getContext("2d");
-    document.documentElement.classList.add("com-festa");
     redimensionar();
     if (!quieto) { rodando = true; ultimo = 0; requestAnimationFrame(quadro); }
   }
@@ -231,5 +215,5 @@
   setInterval(aplicar, 10 * 60 * 1000);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar); else aplicar();
 
-  window.Festa = { aplicar: aplicar, escolher: escolher, temas: Object.keys(TEMAS), atual: function () { return nomeTema; } };
+  window.Festa = { aplicar: aplicar, escolher: escolher, enfeiteHtml: enfeiteHtml, temas: Object.keys(TEMAS), atual: function () { return nomeTema; } };
 })();

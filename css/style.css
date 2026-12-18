@@ -3774,5 +3774,9 @@ button.la-mes.futuro { cursor: pointer; }
 .la-meses.com-sel .la-mes.atual:not(.sel) { background: transparent; box-shadow: none; }
 .la-mes.sel { background: rgba(0,229,255,.08); box-shadow: inset 0 0 0 1px rgba(0,229,255,.35); opacity: 1; }
 .la-mes.sel:not(.atual) .la-rot { color: var(--cy); font-weight: 800; }
-/* com o varal no topo, a barra de cima ganha um respiro para o enfeite não encostar no logo */
-html.com-festa .sidebar { border-top: 10px solid transparent; }
+/* enfeite do tema em cima do quadradinho de cada mês (js/festa.js), dentro dos limites dele */
+.la-enfeite { display: block; height: 9px; margin: 0 2px -1px; overflow: hidden; pointer-events: none; opacity: .55; }
+.la-enfeite svg { display: block; }
+.la-mes.atual .la-enfeite, .la-mes.sel .la-enfeite { opacity: 1; animation: la-enfeite 2.6s ease-in-out infinite; }
+@keyframes la-enfeite { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .la-mes .la-enfeite { animation: none; } }

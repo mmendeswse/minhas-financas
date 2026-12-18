@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.736";
+  const VERSAO_APP = "3.6.737";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -378,7 +378,7 @@
   let anoRD = null;    // ano escolhido no quadro Receitas x despesas
   let anoEvo = null;   // ano escolhido no quadro Evolução patrimonial
   let mesesRD = 6;        // meses no gráfico receitas x despesas
-  let mesesEvo = 12;      // meses no gráfico de evolução patrimonial (sempre abre em 12m)   // período mostrado no gráfico do ativo
+      // meses no gráfico de evolução patrimonial (sempre abre em 12m)   // período mostrado no gráfico do ativo
   let filtrosHistorico = { periodo: "3m", banco: "", categoria: "", tipo: "todos", busca: "", ordenarPor: "data", ordemAsc: false };
   // cada quadro de relatório tem o seu próprio intervalo de datas
   // mês selecionado nas guias Entradas e Despesas (começa no mês atual)
@@ -639,11 +639,6 @@
     if (/iPhone/.test(ua)) return "iPhone";
     if (/Android/.test(ua)) return "Android";
     return "Navegador";
-  }
-  function descreverAlteracao(d) {
-    if (!d || !d.atualizadoEm) return "";
-    const quando = new Date(d.atualizadoEm).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-    return `última alteração: ${d.alteradoPor || "outro aparelho"} · ${quando}`;
   }
   // a sincronização está ligada neste aparelho?
   function cfgSync() { const on = S.conectado(); return { token: on ? "conta" : "", ligada: on }; }
@@ -1305,55 +1300,6 @@
 
 
 
-  // ---------------------------------------------------------------------
-  // IMPORTAR BANCO — traz investimentos e ações de um arquivo .json
-  // (aceita tanto um backup completo quanto um arquivo só com essas duas
-  // listas). Nada fora das guias Investimentos e Ações é tocado.
-  // ---------------------------------------------------------------------
-  function importarBanco(arquivo) {
-    const leitor = new FileReader();
-    leitor.onload = () => {
-      let obj;
-      try { obj = JSON.parse(leitor.result); }
-      catch (e) { toast("Arquivo inválido: não é um JSON."); return; }
-      const invs = Array.isArray(obj.investimentos) ? obj.investimentos : [];
-      const acs = Array.isArray(obj.acoes) ? obj.acoes : [];
-      if (!invs.length && !acs.length) { toast("O arquivo não tem investimentos nem ações."); return; }
-
-      abrirModal(`
-        <h3>Importar banco</h3>
-        <p style="margin-top:0;font-size:13px">O arquivo tem <b>${plural(invs.length, "investimento")}</b> e <b>${plural(acs.length, "ativo")} de bolsa</b>.</p>
-        <p class="campo ajuda">Só as guias Investimentos e Ações são afetadas. Bancos, entradas, despesas, contas e metas ficam como estão.</p>
-        <div class="explica-lista">
-          <div class="kv"><span class="dim">Hoje você tem</span><b>${plural(DADOS.investimentos.length, "investimento")} · ${plural(DADOS.acoes.length, "ativo")}</b></div>
-        </div>
-        <div class="modal-acoes" style="margin-top:16px">
-          <button class="btn primario salvar" id="btnAcrescentar">Acrescentar aos atuais</button>
-          <button class="btn perigo" id="btnSubstituir">Substituir os atuais</button>
-        </div>`);
-
-      const aplicar = (substituir) => {
-        const novosInv = invs.map((i) => Object.assign({ categoria: "Renda fixa", quantidade: 0, isentoIR: false, obs: "" }, i, { id: A.novoId() }));
-        const novasAcoes = acs.map((a) => {
-          const preco = Number(a.precoAtual || 0);
-          return Object.assign({
-            categoria: "Ação", dividendos: 0, obs: "", atualizadoEm: hojeISO(),
-            historicoPrecos: preco > 0 ? [{ data: hojeISO(), preco }] : []
-          }, a, { id: A.novoId() });
-        });
-        DADOS.investimentos = substituir ? novosInv : [...DADOS.investimentos, ...novosInv];
-        DADOS.acoes = substituir ? novasAcoes : [...DADOS.acoes, ...novasAcoes];
-        fecharModal();
-        salvarEAtualizar(`${substituir ? "Substituído" : "Importado"}: ${plural(novosInv.length, "investimento")} e ${plural(novasAcoes.length, "ativo")}.`);
-      };
-      document.getElementById("btnAcrescentar").onclick = () => aplicar(false);
-      document.getElementById("btnSubstituir").onclick = () => {
-        confirmarExclusao("Substituir todos os investimentos e ações atuais pelos do arquivo?", () => aplicar(true));
-      };
-    };
-    leitor.onerror = () => toast("Não consegui ler o arquivo.");
-    leitor.readAsText(arquivo);
-  }
 
 
   // ---------------------------------------------------------------------
@@ -1829,7 +1775,7 @@
       mesDash = null;   // a guia abre sempre no mês atual
       anoRD = String(new Date().getFullYear()); mesesRD = 12;
       anoMetas = String(new Date().getFullYear()); periodoMetas = 12;
-      anoEvo = String(new Date().getFullYear()); mesesEvo = 12;   // evolução patrimonial sempre em 12m
+      anoEvo = String(new Date().getFullYear());
     }
     if (secao === "relatorios") {
       anoRelA = String(new Date().getFullYear()); mesesRelA = 12;   // receitas x despesas sempre em 12m
@@ -2630,10 +2576,6 @@
       ${legenda ? `<div class="legenda">${legenda}</div>` : ""}
     </${tag}>`;
   }
-  function variacaoPill(v, rotulo) {
-    const boa = v >= 0;
-    return `<span class="variacao ${boa ? "pos" : "neg"}">${boa ? "▲" : "▼"} ${Math.abs(v).toFixed(1).replace(".", ",")}%</span> <span class="dim" style="font-size:11px">${rotulo || ""}</span>`;
-  }
 
 
   // ícones próprios dos indicadores do rodapé do dashboard, desenhados
@@ -2753,12 +2695,6 @@
       .observe(document.documentElement, { childList: true, subtree: true });
   }
 
-  const ICONES_REL = {
-    receitas: '<path d="M3.5 19.5h17"/><path d="M12 16.5V4.5"/><path d="M7.5 9l4.5-4.5L16.5 9"/><path d="M6 19.5v-3M18 19.5v-5"/>',
-    despesas: '<path d="M3.5 19.5h17"/><path d="M12 4.5v12"/><path d="M7.5 12l4.5 4.5L16.5 12"/><path d="M6 19.5v-5M18 19.5v-3"/>',
-    resultado: '<path d="M4 18.5h16"/><path d="M4 14.5l4.5-4.5 3.5 3L20 5.5"/><path d="M15.5 5.5H20v4.5"/><circle cx="8.5" cy="10" r="1.3"/>',
-    rentabilidade: '<circle cx="12" cy="12" r="8.5"/><path d="M9 15l6-6"/><circle cx="9.6" cy="9.6" r="1.4"/><circle cx="14.4" cy="14.4" r="1.4"/>'
-  };
 
   const ICONES_STRIP = {
     // cofrinho: taxa de poupança
@@ -2885,14 +2821,6 @@
     voltar: '<path d="M12 15l-5-5 5-5"/>'
   };
 
-  function linhaAcoes(editarAcao, editarId, excluirAcao, excluirId) {
-    return `<button class="btn fantasma" data-acao="${editarAcao}" data-id="${editarId}" title="Editar" aria-label="Editar">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONES.editar}</svg>
-      </button>
-      <button class="btn fantasma" data-acao="${excluirAcao}" data-id="${excluirId}" title="Excluir" aria-label="Excluir" style="color:var(--down)">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONES.excluir}</svg>
-      </button>`;
-  }
 
   function faixaDemo(d) {
     if (!d.demo || demoBannerOculto) return "";
@@ -2947,7 +2875,10 @@
       ${sub ? (subChave ? `<button class="kpi-sub clicavel" data-acao="kpi-sub" data-kpi="${subChave}" title="Ver detalhes">${sub}</button>` : `<div class="kpi-sub">${sub}</div>`) : ""}
     </div>`;
   }
+  // variação para os quadros: sem valor no mês de comparação não há percentual ("—" em vez de "↑ 100%")
+  const varComp = (atual, anterior) => (Number(anterior) ? F.variacaoPercentual(atual, anterior) : null);
   function delta(v, texto, inverter) {
+    if (v == null) return `<b class="dim">—</b> <span class="dim">${texto || ""}</span>`;
     const n = Number(v) || 0;
     const boa = inverter ? n <= 0 : n >= 0;
     return `<b class="${boa ? "up" : "down"}">${n >= 0 ? "↑" : "↓"} ${Math.abs(n).toFixed(1).replace(".", ",")}%</b> <span class="dim">${texto || ""}</span>`;
@@ -2991,45 +2922,7 @@
     }).join("") + `</div>`;
   }
 
-  // tabela comparativa de despesas por categoria (mês anterior x atual)
-  function tabelaCategoriasComparativa(d) {
-    const atual = despesasPorCategoriaPagas(d, F.mesAtual());
-    const antMap = {};
-    despesasPorCategoriaPagas(d, F.mesAnterior()).forEach((c) => { antMap[c.categoria] = c.valor; });
-    if (!atual.length) return `<div class="empty">Nenhuma despesa neste mês ainda.</div>`;
-    const totalAtual = atual.reduce((s, c) => s + c.valor, 0);
-    const totalAnt = Object.keys(antMap).reduce((s, k) => s + antMap[k], 0);
-    const max = atual[0].valor || 1;
-    const grid = "grid-template-columns:1fr 92px 120px 78px 56px";
-    let html = `<div class="hd" style="${grid}"><i>Categoria</i><i class="r">Mês ant.</i><i class="r">Mês atual</i><i class="r">Var.</i><i class="r">Share</i></div>`;
-    html += atual.map((c, i) => {
-      const ant = antMap[c.categoria] || 0;
-      const varPct = ant > 0 ? ((c.valor - ant) / ant) * 100 : (c.valor > 0 ? 100 : 0);
-      return `<div class="rw comp" style="${grid}">
-        <div class="comp-nome"><span class="legenda-ponto" style="background:${G.PALETA_CATEGORIAS[i % G.PALETA_CATEGORIAS.length]}"></span>${esc(c.categoria)}</div>
-        <div class="r big dim">${brl(ant)}</div>
-        <div class="r comp-barra"><i style="width:${((c.valor / max) * 100).toFixed(0)}%"></i><b>${brl(c.valor)}</b></div>
-        <div class="r big ${varPct > 0 ? "down" : "up"}">${varPct > 0 ? "+" : ""}${varPct.toFixed(1).replace(".", ",")}% ${varPct > 0 ? "↑" : "↓"}</div>
-        <div class="r big">${((c.valor / totalAtual) * 100).toFixed(1).replace(".", ",")}%</div>
-      </div>`;
-    }).join("");
-    const varTot = totalAnt > 0 ? ((totalAtual - totalAnt) / totalAnt) * 100 : 0;
-    html += `<div class="rw comp total" style="${grid}">
-      <div>TOTAL</div><div class="r big">${brl(totalAnt)}</div><div class="r big acc-laranja">${brl(totalAtual)}</div>
-      <div class="r big ${varTot > 0 ? "down" : "up"}">${varTot > 0 ? "+" : ""}${varTot.toFixed(1).replace(".", ",")}%</div><div class="r big">100%</div>
-    </div>`;
-    return html;
-  }
 
-  function alertasCards(d, limite) {
-    const alertas = gerarAlertas(d).slice(0, limite || 4);
-    if (!alertas.length) return `<div class="alerta-card sucesso"><span class="ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONE_ALERTA.sucesso}</svg></span><div><b>Tudo em ordem</b><p>Nenhum alerta no momento.</p></div></div>`;
-    return alertas.map((a) => `<div class="alerta-card ${a.tipo}">
-      <span class="ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONE_ALERTA[a.tipo]}</svg></span>
-      <div><b>${TITULO_ALERTA[a.tipo]}</b><p>${a.texto}</p></div>
-    </div>`).join("");
-  }
-  const TITULO_ALERTA = { perigo: "Atenção imediata", aviso: "Aviso", sucesso: "Bom sinal", info: "Informação" };
 
   // situação da meta: concluída, prazo vencido, ou se o "Guardar Mês" dá
   // conta do que falta até o prazo (sem prazo, basta ter um valor por mês)
@@ -3104,8 +2997,6 @@
     return { chave: "atencao", deposito: mensal - noMes, rotulo: `Guardou ${brl(noMes)} · falta ${brl(mensal - noMes)} este mês`, curto: `✅ ${brl(noMes)} · 🔐 ${brl(mensal - noMes)}` };
   }
 
-  const ICONE_GUARDAR_MES = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13.2v5M9.8 15.4h4.4"/></svg>';
-  const brlCurto = (v) => brl(v).replace(/,00$/, "");   // sem centavos quando o valor é redondo
   // Histórico do valor guardado em cada meta ({ data, valor }), gravado a cada
   // mudança do "Atual" — é dele que sai a evolução por período do quadro.
   // Metas antigas, sem histórico, começam a ser registradas a partir de agora.
@@ -3397,6 +3288,8 @@
     // caixinha de selecionado: no mês escolhido (ou no atual, sem escolha)
     const mesSel = mesDashRef();
     const sel = (i) => (mesSel === `${ano}-${String(i + 1).padStart(2, "0")}` ? " sel" : "");
+    // enfeite do tema do mês em cima do quadradinho (js/festa.js)
+    const enf = (i) => (window.Festa && window.Festa.enfeiteHtml ? window.Festa.enfeiteHtml(ano, i) : "");
     const meses = serie.map((s, i) => {
       const fase = i < mesAt ? "passado" : i === mesAt ? "atual" : "futuro";
       const nome = new Date(ano, i, 1).toLocaleDateString("pt-BR", { month: "long" });
@@ -3412,8 +3305,8 @@
       if (fase === "futuro") {
         // com feriado, o mês futuro abre a lista dos feriados
         return fers.length
-          ? `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${esc(`${nome} de ${ano}${dicaFer}`)}"><span class="la-rot">${rot}${selo}</span><span class="la-barra">${marcas}</span><span class="la-val">—</span></button>`
-          : `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${nome} de ${ano}"><span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></button>`;
+          ? `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${esc(`${nome} de ${ano}${dicaFer}`)}">${enf(i)}<span class="la-rot">${rot}${selo}</span><span class="la-barra">${marcas}</span><span class="la-val">—</span></button>`
+          : `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${nome} de ${ano}">${enf(i)}<span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></button>`;
       }
       const sobra = s.entradas - s.despesas;
       const pct = fase === "atual" ? (dia / diasMes) * 100 : 100;
@@ -3424,7 +3317,7 @@
       const nomeRot = fase === "passado"
         ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
         : rot;
-      return `<button type="button" class="la-mes ${fase}${saldo}${sel(i)}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>
+      return `<button type="button" class="la-mes ${fase}${saldo}${sel(i)}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>${enf(i)}
         <span class="la-rot">${fase === "passado" ? '<span class="la-ok" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.2 6.3l1.9 1.9 3.7-4"/></svg></span>' : ""}<span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}<span class="la-ano">/${ano}</span></small>` : ""}${selo}</span>
         <span class="la-barra"><i style="width:${pct.toFixed(1)}%"></i>${marcas}</span>
         <span class="la-val">${brlSinal(sobra).replace(/R\$\s?/, () => '<span class="la-rs">R$\u00a0</span>')}</span>
@@ -4353,8 +4246,6 @@
     const d = DADOS;
     const mes = mesDashRef();
     const entradas = totalEntradasEfetivas(d, mes), despesas = totalDespesasPagasMes(d, mes);
-    const hoje = new Date(), dia = hoje.getDate();
-    const diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
     const linha = (r, v, c) => `<div class="kv"><span class="dim">${rotuloPainel(r)}</span><b class="${c || ""}">${v}</b></div>`;
 
     if (chave === "poupanca") {
@@ -4688,14 +4579,20 @@
     // receitas e despesas do mês seguem o status: só o que está Pago
     const entradasMes = totalEntradasEfetivas(d, mesAtual), entradasAnt = totalEntradasEfetivas(d, mesAnt);
     const despesasMes = totalDespesasPagasMes(d, mesAtual), despesasAnt = totalDespesasPagasMes(d, mesAnt);
-    const resultadoMes = entradasMes - despesasMes, resultadoAnt = entradasAnt - despesasAnt;
+    const resultadoMes = entradasMes - despesasMes;
+    // patrimônio pelo histórico: num mês passado escolhido na linha dos meses, o valor do fim
+    // daquele mês (comparado ao fim do mês anterior); no mês atual, o valor de hoje
+    const histPat = histPatrimonio(d);
+    const patEm = (dataStr) => { let ref = null; for (const h of histPat) if (h.data <= dataStr) ref = h; return ref ? ref.valor : null; };
+    const fimDoMes = (m) => isoLocal(new Date(+m.slice(0, 4), +m.slice(5, 7), 0));
+    const mesPassado = !!mesDash && mesDash < F.mesAtual();
+    const patPassado = mesPassado ? patEm(fimDoMes(mesDash)) : null;
+    const patLiq = patPassado != null ? patPassado : p.liquido;
     const patrimonioAnt = (() => {
-      const hist = histPatrimonio(d);
+      if (patPassado != null) return patEm(fimDoMes(mesAnt));
       const alvo = new Date(); alvo.setMonth(alvo.getMonth() - 1);
-      const alvoStr = isoLocal(alvo);
-      let ref = hist[0];
-      for (const h of hist) if (h.data <= alvoStr) ref = h;
-      return ref ? ref.valor : p.liquido;
+      const v = patEm(isoLocal(alvo));
+      return v != null ? v : (histPat[0] ? histPat[0].valor : p.liquido);
     })();
     const pctDespesas = entradasMes > 0 ? (despesasMes / entradasMes) * 100 : 0;
     const taxaPoupanca = entradasMes > 0 ? (resultadoMes / entradasMes) * 100 : 0;
@@ -4713,31 +4610,21 @@
     if (!anoRD) anoRD = String(new Date().getFullYear());
     if (!anoEvo) anoEvo = String(new Date().getFullYear());
 
-    // o pico é o maior valor dentro do período escolhido no quadro E
-    const histPeriodo = historicoEvo(d);
-    const pico = histPeriodo.length ? Math.max(...histPeriodo.map((h) => h.valor)) : 0;
 
     const acoes = I.listaAcoesComCalculo(d);
     const melhor = acoes.length ? acoes.reduce((a, b) => (a.rentabilidade >= b.rentabilidade ? a : b)) : null;
     const maiorDesp = maiorDespesaPaga(d, mesAtual);
-    const hoje = new Date(), diaAtual = hoje.getDate(), diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
-    const projecao = diaAtual > 0 ? (despesasMes / diaAtual) * diasNoMes : 0;
     const vencendo = pendentesDoMes(d, mesAtual);
     const totalVencendo = vencendo.reduce((s, c) => s + Number(c.valor || 0), 0);
-
-    const movRecentes = [
-      ...d.entradas.map((e) => ({ ...e, __tipo: "entrada" })),
-      ...d.despesas.map((x) => ({ ...x, __tipo: "despesa" }))
-    ].sort((a, b) => (b.data || "").localeCompare(a.data || "")).slice(0, 6);
 
     return `
       ${faixaDemo(d)}
       <div class="kpi-row">
-        ${kpiCard("Patrimônio líquido", brlSinal(p.bancos + I.totalLiquidoOutros(d) + p.acoes + p.cripto - p.dividas), pctLivre, "var(--cy)", delta(F.variacaoPercentual(p.liquido, patrimonioAnt), "vs mês anterior"), `Dívidas: ${brl(p.dividas)}`, "patrimonio", "dividas")}
+        ${kpiCard("Patrimônio líquido", brlSinal(patPassado != null ? patPassado : p.bancos + I.totalLiquidoOutros(d) + p.acoes + p.cripto - p.dividas), pctLivre, "var(--cy)", delta(varComp(patLiq, patrimonioAnt), "vs mês anterior"), patPassado != null ? `Em ${fimDoMes(mesDash).split("-").reverse().join("/")}` : `Dívidas: ${brl(p.dividas)}`, "patrimonio", "dividas")}
         ${kpiCard("Saldo bancário", brlSinal(p.bancos), pctBancos, "var(--cy)", delta(pctBancos, "patrimônio"), `${bancos.length} ${bancos.length === 1 ? "Conta" : "Contas"}`, "bancos", "bancos")}
         ${kpiCard("Bolsa Líquido", brlSinal(I.totalLiquidoOutros(d) + p.acoes + p.cripto), pctInvestido, "var(--cy)", delta(rentCarteira, "rentabilidade"), `${pctInvestido.toFixed(0)}% Investido`, "investido", "investido")}
-        ${kpiCard(`Receitas ${rotMesDash()}`, "+" + brl(entradasMes), entradasMes + despesasMes > 0 ? (entradasMes / (entradasMes + despesasMes)) * 100 : 0, "var(--cy)", delta(F.variacaoPercentual(entradasMes, entradasAnt), "vs mês anterior"), `Anterior: ${brl(entradasAnt)}`, "receitas", "receitasAnt")}
-        ${kpiCard(`Despesas ${rotMesDash()}`, "−" + brl(despesasMes), pctDespesas, "var(--cy)", delta(F.variacaoPercentual(despesasMes, despesasAnt), "vs mês anterior", true), `${pctDespesas.toFixed(0)}% Receitas`, "despesas", "despesasReceitas")}
+        ${kpiCard(`Receitas ${rotMesDash()}`, "+" + brl(entradasMes), entradasMes + despesasMes > 0 ? (entradasMes / (entradasMes + despesasMes)) * 100 : 0, "var(--cy)", delta(varComp(entradasMes, entradasAnt), "vs mês anterior"), `Anterior: ${brl(entradasAnt)}`, "receitas", "receitasAnt")}
+        ${kpiCard(`Despesas ${rotMesDash()}`, "−" + brl(despesasMes), pctDespesas, "var(--cy)", delta(varComp(despesasMes, despesasAnt), "vs mês anterior", true), `${pctDespesas.toFixed(0)}% Receitas`, "despesas", "despesasReceitas")}
       </div>
 
       <div class="grid">
@@ -4788,17 +4675,6 @@
     return html;
   }
 
-  function tabelaMovimentacoes(d, lista) {
-    if (!lista.length) return `<div class="empty">Nenhuma movimentação registrada ainda.</div>`;
-    const grid = "grid-template-columns:1fr 90px";
-    let html = `<div class="hd" style="${grid}"><i>Descrição</i><i class="r">Valor</i></div>`;
-    html += lista.map((m) => `
-      <div class="rw" style="${grid}">
-        <div><div class="nm">${descEmoji(m)}</div><div class="sub">${fmtDataCurta(m.data)} · ${subDe(m)}${seloDe(m, m.data)}</div></div>
-        <div class="r big ${m.__tipo === "entrada" ? "up" : "down"}">${m.__tipo === "entrada" ? "+" : "−"}${brl(m.valor)}</div>
-      </div>`).join("");
-    return html;
-  }
 
   // =========================================================================
   // FINANÇAS — resumo patrimonial (item 15)
@@ -4966,7 +4842,6 @@
   function renderBancos(d) {
     const bancos = bancosNaOrdem(bancosDoPeriodo(d));
     const total = bancos.reduce((t, b) => t + Number(b.valor || 0), 0);
-    const rotuloPeriodo = mesesBancos ? `Movimentação últimos ${mesesBancos} meses` : "";
     let listaHtml;
     if (!bancos.length) {
       listaHtml = `<div class="empty">Nenhum banco cadastrado. Use "+ Novo banco" para começar.</div>`;
@@ -5818,12 +5693,6 @@
     return html.replace('<div class="kv">', `<div class="kv kv-editavel" data-acao-editar="${item.acaoEditar}" data-id="${esc(item.id)}" data-data="${item.data || ""}" title="Abrir para editar">`);
   }
 
-  // títulos das colunas nos painéis de lançamentos, no mesmo padrão das guias
-  // última linha dos painéis: "Total · N lançamentos" e o valor, no padrão das linhas da lista
-  // linha "Previsto" dos painéis: o que ainda não foi pago e por isso não entra no total
-  function linhaPrevistoPainel(valor) {
-    return `<div class="kv kv-previsto"><span class="dim">Previsto · ainda não entra no total</span><b><span class="col-valor dim">${valor}</span></b></div>`;
-  }
   function linhaTotalPainel(qtd, valor, rotulo) {
     // verde quando positivo (+) e vermelho quando negativo (−), igual ao Saldo
     const zero = /^[+−-]?R\$\s*0,00$/.test(String(valor).trim());
@@ -5866,16 +5735,6 @@
   }
 
 
-  // Despesas (lançadas e programadas, qualquer status) de hoje até 30 dias à frente
-  function despesasProximos30Dias(d) {
-    const hoje = hojeISO();
-    const lim = new Date(hoje + "T00:00:00"); lim.setDate(lim.getDate() + 30);
-    const fim = isoLocal(lim);
-    const meses = [...new Set([hoje.slice(0, 7), fim.slice(0, 7)])];
-    return meses.flatMap((m) => listaDespesasTodasMes(d, m))
-      .filter((x) => (x.data || "") >= hoje && (x.data || "") <= fim)
-      .sort((a, b) => (a.data || "").localeCompare(b.data || ""));
-  }
 
 
   // Contas previstas (ainda não pagas) do mês que vem — usadas na Projeção de despesas
@@ -6602,7 +6461,7 @@
     return `
       <div class="grid g-top">
         <div class="c12">${card("c12", `Despesas ${resumoPills([["pago", "Pagas", "+" + brl(totalMes), totalMes], ["prevista", "Previstas", "−" + brl(emAberto), emAberto], ["atrasado", "Atrasadas", "−" + brl(atrasadas), atrasadas]], "filtrar-despesas", filtroDespesas)}`, "",
-          `${abasMeses12("mes-despesas", mesDespesas, "anoDespesas", anosDisponiveis(d))}<button class="btn primario so-icone" data-acao="nova-despesa" title="Nova despesa" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`,
+          `${abasMeses12("mes-despesas", mesDespesas, "anoDespesas", anosDisponiveis(d))}<button class="btn so-icone" data-acao="ir-cartoes" title="Cartões de crédito" aria-label="Cartões de crédito"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M2.5 8h15M5.5 12.5h3"/></svg><span class="rot">CARTÕES</span></button><button class="btn primario so-icone" data-acao="nova-despesa" title="Nova despesa" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`,
           corpo)}</div>
       </div>
     `;
@@ -6829,100 +6688,8 @@
     };
   }
 
-  // =========================================================================
-  // CONTAS A PAGAR
-  // =========================================================================
-  function seloStatus(status) {
-    const classe = status === "Pago" ? "selo-pago" : status === "Atrasado" ? "selo-atrasado" : "selo-pendente";
-    return `<span class="selo-tag ${classe}">${status}</span>`;
-  }
 
-  function renderContasPagar(d) {
-    const lista = F.listaContasPagarComStatus(d).sort((a, b) => (a.vencimento || "").localeCompare(b.vencimento || ""));
-    const totalAberto = F.totalAPagar(d);
-    const dispensadasAviso = (d.config && d.config.contasDispensadas) || [];
-    const chaveConta = (c) => c.id + ":" + (c.vencimento || "") + ":" + c.statusReal;
-    const atrasadas = F.contasAtrasadas(d).filter((c) => dispensadasAviso.indexOf(chaveConta(c)) === -1);
-    const vencendo = F.contasVencendoEm(d, 7).filter((c) => c.statusReal === "Pendente" && dispensadasAviso.indexOf(chaveConta(c)) === -1);
-    const grid = "grid-template-columns:26px 1fr 120px 110px 100px";
 
-    let corpo;
-    if (!lista.length) {
-      corpo = `<div class="empty">Nenhuma conta a pagar cadastrada.</div>`;
-    } else {
-      corpo = `<div class="hd" style="${grid}"><i></i><i>Descrição</i><i>Vencimento</i><i class="r">Valor</i><i class="r">Status</i></div>` +
-        lista.map((c) => `
-        <div class="rw" style="${grid}">
-          <button class="btn fantasma" data-acao="alternar-pago" data-id="${c.id}" title="${c.statusReal === "Pago" ? "Marcar como pendente" : "Pagar"}" style="color:${c.statusReal === "Pago" ? "var(--up)" : "var(--dim)"}">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l3.5 3.5L16 5"/></svg>
-          </button>
-          <button data-acao="editar-conta" data-id="${c.id}" style="text-align:left"><div class="nm">${descEmoji(c)}</div><div class="sub">${subDe(c)}${seloDe(c, c.vencimento)}</div></button>
-          <div class="dim" style="font-size:12.5px">${fmtData(c.vencimento)}</div>
-          <div class="r big">${brl(c.valor)}</div>
-          <div class="r" style="display:flex;gap:6px;justify-content:flex-end;align-items:center">${seloStatus(c.statusReal)}
-            <button class="btn fantasma" data-acao="excluir-conta" data-id="${c.id}" title="Excluir" style="color:var(--down)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONES.excluir}</svg></button>
-          </div>
-        </div>`).join("");
-    }
-
-    let avisos = "";
-    if (atrasadas.length || vencendo.length) {
-      avisos = `<div class="faixa-demo" style="border-color:rgba(255,176,32,.3)">
-        <div>${atrasadas.length ? `<b class="down">${plural(atrasadas.length, "conta atrasada", "contas atrasadas")}</b>` : ""}${atrasadas.length && vencendo.length ? " · " : ""}${vencendo.length ? `<b class="acc">${vencendo.length} vencendo nos próximos 7 dias</b>` : ""}</div>
-        <button class="fechar" data-acao="dispensar-contas" title="Não avisar mais sobre estas contas" aria-label="Dispensar aviso">×</button>
-      </div>`;
-    }
-
-    return `
-      ${avisos}
-      <div class="grid g-top">
-        <div class="c12">${card("c12", "Contas a pagar", `${plural(lista.length, "conta")}`, `<button class="btn primario" data-acao="nova-conta"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg>Nova conta</button>`, corpo, `<span class="dim">Total em aberto</span><span class="down" style="font-size:14px">${brl(totalAberto)}</span>`)}</div>
-      </div>
-    `;
-  }
-
-  function abrirModalContaPagar(id) {
-    const c = id ? achar(DADOS.contasPagar, id) : null;
-    abrirModal(`
-      <h3>${c ? "Editar conta" : "Nova conta a pagar"}</h3>
-      <div class="campo"><label for="f_desc">Descrição</label><input id="f_desc" value="${c ? esc(c.descricao) : ""}" placeholder="Condomínio"></div>
-      <div class="par">
-        <div class="campo"><label for="f_cat">Categoria</label><input id="f_cat" value="${c ? esc(c.categoria || "") : ""}" placeholder="Moradia"></div>
-        <div class="campo"><label for="f_venc">Vencimento</label><input id="f_venc" type="date" value="${c ? c.vencimento : hojeISO()}"></div>
-      </div>
-      <div class="par">
-        <div class="campo"><label for="f_valor">Valor</label>${campoMoeda("f_valor", c ? c.valor : "")}</div>
-        <div class="campo"><label for="f_status">Status</label><select id="f_status">${opcoes(["Pendente", "Pago"], c ? c.status : "Pendente")}</select></div>
-      </div>
-      <p class="campo ajuda">O status "Atrasado" aparece sozinho quando a data de vencimento já passou e a conta ainda não foi marcada como paga.</p>
-      <div class="modal-acoes">
-        <button class="btn primario salvar" id="btnSalvar">Salvar</button>
-        ${c ? `<button class="btn perigo" id="btnExcluir">Excluir</button>` : ""}
-      </div>`);
-
-    document.getElementById("btnSalvar").onclick = () => {
-      const desc = document.getElementById("f_desc").value.trim();
-      if (!desc) { toast("Descreva a conta."); return; }
-      const registro = {
-        id: c ? c.id : A.novoId(),
-        descricao: desc,
-        categoria: document.getElementById("f_cat").value.trim(),
-        vencimento: document.getElementById("f_venc").value || hojeISO(),
-        valor: numIn(document.getElementById("f_valor").value),
-        status: document.getElementById("f_status").value
-      };
-      if (c) Object.assign(c, registro); else DADOS.contasPagar.push(registro);
-      fecharModal();
-      salvarEAtualizar(c ? "Conta atualizada." : "Conta cadastrada.");
-    };
-    if (c) document.getElementById("btnExcluir").onclick = () => {
-      fecharModal();
-      confirmarExclusao("Excluir esta conta?", () => {
-        DADOS.contasPagar = DADOS.contasPagar.filter((r) => r.id !== c.id);
-        salvarEAtualizar("Conta excluída.");
-      });
-    };
-  }
 
   // =========================================================================
   // HISTÓRICO FINANCEIRO (busca, filtros, ordenação)
@@ -8074,23 +7841,9 @@
     return base.preco > 0 ? (ult.preco / base.preco - 1) * 100 : null;
   }
   const pctMercado = (v) => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2).replace(".", ",") + "%";
-  const celPct = (v) => v == null ? '<span class="dim">—</span>' : `<span class="${v >= 0 ? "up" : "down"}">${pctMercado(v)}</span>`;
   const fmtPontos = (v) => fmtBR(0, 0).format(Number(v || 0));
   const usd = (v) => "US$ " + fmtBR(2, 2).format(Number(v || 0));
 
-  function tabelaMercado(lista, sufixo, moeda) {
-    const q = mercado.cotacoes;
-    const linhas = lista.map(([t, nome]) => {
-      const c = q[t + sufixo];
-      if (!c) return `<tr><td class="papel">${t}<small>${esc(nome)}</small></td><td class="r dim" colspan="4">sem cotação</td></tr>`;
-      return `<tr><td class="papel">${t}<small>${esc(nome)}</small></td>
-        <td class="r">${moeda(c.preco)}</td><td class="r">${celPct(c.variacaoPct)}</td>
-        <td class="r">${celPct(variacaoSerie(c.historico, 30))}</td><td class="r">${celPct(variacaoSerie(c.historico, 90))}</td></tr>`;
-    }).join("");
-    return `<div class="terminal-scroll"><table class="terminal tab-mercado">
-      <thead><tr><th>Papel</th><th class="r">Preço</th><th class="r">Dia</th><th class="r">1 mês</th><th class="r">3 meses</th></tr></thead>
-      <tbody>${linhas}</tbody></table></div>`;
-  }
 
   // ---------------------------------------------------------------------
   // Relatório diário em PDF (fechamento do dia anterior): o usuário importa
@@ -8135,7 +7888,6 @@
   const corMov = (v) => v == null ? "" : v > 0 ? "t-up" : v < 0 ? "t-down" : "t-zero";
   const setaMov = (v) => v == null ? "" : v > 0 ? "▲" : v < 0 ? "▼" : "►";
   const tPct = (v, casas) => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + fmtBR(casas == null ? 2 : casas, casas == null ? 2 : casas).format(Math.abs(v)) + "%";
-  const tNum = (v, taxa) => v == null ? "—" : taxa ? tPct(v).replace("+", "") : fmtBR(2, 2).format(v);
   // célula de variação "acesa" (fundo colorido) quando o movimento é forte
   const celVar = (v, forte) => `<td class="r ${corMov(v)}${forte && v != null && Math.abs(v) >= forte ? " t-aceso" : ""}">${tPct(v)} <i>${setaMov(v)}</i></td>`;
   // símbolo do Yahoo/brapi para um ativo da tabela do relatório (para o minigráfico de 3 meses)
@@ -9357,7 +9109,6 @@
         : `<div class="empty">Sem registros de patrimônio em ${cfg.meses ? `${cfg.meses} ${cfg.meses === 1 ? "mês" : "meses"} de ${cfg.ano}` : cfg.idAno ? cfg.ano : "todo histórico"}.</div>`);
   }
 
-  function historicoEvo(d) { return histEvolucao(d, mesesEvo, anoEvo); }
   // PERÍODO da Evolução patrimonial: o patrimônio no começo e no fim do período
   // e quanto mudou em cada registro, do mais antigo ao mais novo
   function explicarPeriodoEvo(meses, ano, anoTodo) {
@@ -9424,9 +9175,6 @@
   // Preço Compra laranja, Resultado verde/vermelho, Notícias azul)
   const COR_IND = { mm9: "#FF4FD8", mm21: "#F5F5F5", bb: "#8B5CF6" };   // rosa, branco, violeta
   const IND_LEGENDA = [["mm9", "MME 9", COR_IND.mm9], ["mm21", "MMA 21", COR_IND.mm21], ["bb", "Bollinger", COR_IND.bb]];
-  function legendaIndicadores(estado, acao) {
-    return IND_LEGENDA.map(([k, rot, cor]) => `<button class="leg-ind${estado[k] ? " ativo" : ""}" data-acao="${acao}" data-id="${k}" style="--cor:${cor}" aria-pressed="${estado[k] ? "true" : "false"}" title="${estado[k] ? "Esconder" : "Mostrar"} ${rot} no gráfico"><i></i>${rot}</button>`).join("");
-  }
   // indicadores do gráfico de velas das telas de ação (MME 9, MMA 21, Bollinger)
   const indAcao = { mm9: false, mm21: false, bb: false };
   // agora ficam na legenda do próprio gráfico de velas (ver indicadoresVelas)
@@ -9620,14 +9368,6 @@
     }
     return out;
   }
-  function despesasPorCategoriaPeriodo(d, inicioISO, fimISO) {
-    const mapa = {};
-    d.despesas.filter((x) => x.data >= inicioISO && x.data <= fimISO).forEach((x) => {
-      const c = x.categoria || "Outros";
-      mapa[c] = (mapa[c] || 0) + Number(x.valor || 0);
-    });
-    return Object.keys(mapa).map((c) => ({ categoria: c, valor: mapa[c] })).sort((a, b) => b.valor - a.valor);
-  }
 
   // meses do quadro A (Receitas x despesas); "Tudo" começa no mês do lançamento mais antigo
   // ilustrações dos quadros do topo de Relatórios (canto direito): um desenho
@@ -9695,7 +9435,6 @@
     if (!anoRelA) anoRelA = String(new Date().getFullYear());
     if (!anoRelB) anoRelB = String(new Date().getFullYear());
     const fxA = intervaloRel(mesesRelA, anoRelA);   // quadro receitas x despesas
-    const fxB = intervaloRel(mesesRelB, anoRelB);   // quadro evolução patrimonial
     // receitas e despesas do período seguem o status: só o que está Pago
     // (inclui contas pagas e repetições marcadas como pagas), mês a mês
     // "Tudo" começa no mês do lançamento mais antigo
@@ -9704,8 +9443,6 @@
     const porMesRel = mesesDoPeriodo.map((m) => ({ mes: m, e: totalEntradasEfetivas(d, m), dsp: totalDespesasPagasMes(d, m), atual: m === mesAtualRel }));
     const entradasP = porMesRel.reduce((t, x) => t + x.e, 0);
     const despesasP = porMesRel.reduce((t, x) => t + x.dsp, 0);
-    const historicoP = histPatrimonio(d).filter((h) => h.data >= fxB.ini && h.data <= fxB.fim);
-    const picoB = historicoP.length ? Math.max(...historicoP.map((h) => h.valor)) : 0;
     // Relatórios: sem o "Tudo" (o período é sempre dentro do ano escolhido)
     const OPC = [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }];
     const rotulo = (m, ano) => (m ? `${m} ${m === 1 ? "mês" : "meses"} de ${ano}` : `Ano inteiro de ${ano}`);
@@ -9824,7 +9561,7 @@
   // GRÁFICOS — montados depois que o HTML da rota já está no DOM
   // =========================================================================
   function montarGraficosRelatorio(d) {
-    const fxA = intervaloRel(mesesRelA, anoRelA), fxB = intervaloRel(mesesRelB, anoRelB);
+    const fxA = intervaloRel(mesesRelA, anoRelA);
     const historicoP = histEvolucao(d, mesesRelB, anoRelB, true);
     if (historicoP.length >= 2) G.renderEvolucaoPatrimonio("graf-rel-evolucao", historicoP, { aoClicar: explicarPatrimonio });
     // "Tudo" é o ano escolhido inteiro (janeiro a dezembro)
@@ -10398,6 +10135,7 @@
           break;
 
         case "nova-despesa": abrirModalDespesa(null); break;
+        case "ir-cartoes": navegarPara("cartoes"); break;
         case "editar-despesa": abrirModalDespesa(id); break;
         case "excluir-despesa":
           confirmarExclusao("Excluir esta despesa?", () => { DADOS.despesas = DADOS.despesas.filter((x) => x.id !== id); salvarEAtualizar("Despesa excluída."); });
@@ -10482,7 +10220,6 @@
         case "periodo-rel-b": mesesRelB = Number(b.dataset.meses); renderRota(); break;
         case "periodo-rd": mesesRD = Number(b.dataset.meses); renderRota(); break;
         case "periodo-metas": periodoMetas = Number(b.dataset.meses); renderRota(); break;
-        case "periodo-evo": mesesEvo = Number(b.dataset.meses); renderRota(); break;
         case "periodo-grafico": periodoGrafico = b.dataset.periodo; renderRota(); break;
         case "prof-sel": selecionarAtivoBolsa(id); break;
         case "fav-bolsa":

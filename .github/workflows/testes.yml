@@ -1,0 +1,23 @@
+name: Testes
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sintaxe dos arquivos
+        run: for f in js/*.js sw.js; do node --check "$f"; done
+      - name: Instalar o navegador de teste
+        run: |
+          npm install --no-save playwright@1.47.2
+          npx playwright install --with-deps chromium
+      - name: Testar o app
+        run: node tests/testar.js
