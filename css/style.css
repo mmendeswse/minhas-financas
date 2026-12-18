@@ -3764,3 +3764,73 @@ button.la-mes.futuro { cursor: pointer; }
 .balao-aviso small { font-size: 11px; color: var(--dim); }
 .balao-aviso b { font-size: 14px; font-weight: 700; }
 .balao-aviso i { font-style: normal; font-size: 13px; line-height: 1.35; color: var(--texto); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ===== Doodle do mês (faixa animada no topo do Dashboard) ===== */
+.doodle { position: relative; height: 128px; margin-bottom: 16px; border-radius: var(--raio); overflow: hidden; border: 1px solid var(--linha-2); background: var(--painel); cursor: pointer; isolation: isolate; }
+.doodle-cena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.doodle::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(7,13,20,.92) 0%, rgba(7,13,20,.78) 22%, rgba(7,13,20,0) 44%); }
+.doodle-texto { position: absolute; z-index: 2; left: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; max-width: 42%; }
+.doodle-texto b { font-size: 22px; font-weight: 800; color: #FFFFFF; letter-spacing: .2px; line-height: 1.15; text-shadow: 0 2px 10px rgba(0,0,0,.5); animation: dd-entra .9s ease-out both; }
+.doodle-texto span { font-size: 12.5px; font-weight: 700; color: var(--cy); letter-spacing: .6px; text-transform: uppercase; animation: dd-entra .9s .15s ease-out both; }
+.doodle:hover { border-color: rgba(0,229,255,.45); }
+@media (max-width: 1100px) { .doodle { height: 118px; } .doodle-texto b { font-size: 19px; } }
+@media (max-width: 640px) {
+  .doodle { height: 104px; }
+  .doodle::before { background: linear-gradient(90deg, rgba(7,13,20,.9) 0%, rgba(7,13,20,.66) 34%, rgba(7,13,20,0) 54%); }
+  .doodle-texto { left: 14px; max-width: 50%; gap: 4px; }
+  .doodle-texto b { font-size: 16px; }
+  .doodle-texto span { font-size: 10.5px; }
+}
+.doodle-cena * { transform-box: fill-box; transform-origin: center; }
+.dd-cai { animation: dd-cai linear infinite; }
+.dd-neve { animation: dd-neve linear infinite; }
+.dd-pisca { animation: dd-pisca ease-in-out infinite; }
+.dd-fogo { animation: dd-fogo ease-out infinite; opacity: 0; }
+.dd-rastro { animation: dd-rastro ease-out infinite; opacity: 0; }
+.dd-sobe { animation: dd-sobe linear infinite; }
+.dd-balanca { animation: dd-balanca ease-in-out infinite alternate; }
+.dd-gira { animation: dd-gira linear infinite; }
+.dd-inverso { animation-direction: reverse; }
+.dd-pulsa { animation: dd-pulsa 3.2s ease-in-out infinite; }
+.dd-flutua { animation: dd-flutua ease-in-out infinite; }
+.dd-serpentina { animation: dd-serpentina ease-in-out infinite alternate; }
+.dd-pula { animation: dd-pula ease-in-out infinite; transform-origin: bottom center; }
+.dd-espia { animation: dd-espia 7s ease-in-out infinite; }
+.dd-nuvem { animation: dd-nuvem linear infinite; }
+.dd-tremula { animation: dd-tremula 3s ease-in-out infinite alternate; transform-origin: left center; }
+.dd-onda { animation: dd-onda 2.6s ease-in-out infinite alternate; }
+.dd-martela { animation: dd-martela .9s ease-in infinite; transform-origin: bottom center; }
+.dd-faisca { animation: dd-faisca .9s linear infinite; }
+.dd-desenha { animation: dd-desenha ease-out infinite; }
+.dd-pipa { animation: dd-pipa ease-in-out infinite alternate; transform-origin: top center; }
+.dd-bate { animation: dd-bate ease-in-out infinite; transform-origin: bottom center; }
+.dd-fumaca { animation: dd-fumaca 3s ease-out infinite; }
+.dd-treno { animation: dd-treno 16s linear infinite; }
+.dd-brinde-e { animation: dd-brinde 2.4s ease-in-out infinite; transform-origin: bottom center; }
+.dd-brinde-d { animation: dd-brinde 2.4s ease-in-out infinite reverse; transform-origin: bottom center; }
+@keyframes dd-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes dd-cai { from { transform: translateY(-20px) rotate(0deg); } to { transform: translateY(160px) rotate(540deg); } }
+@keyframes dd-neve { 0% { transform: translate(0, -10px); } 50% { transform: translate(14px, 70px); } 100% { transform: translate(-4px, 150px); } }
+@keyframes dd-pisca { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes dd-fogo { 0%, 24% { transform: scale(.05); opacity: 0; } 28% { opacity: 1; transform: scale(.45); } 70% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.15); opacity: 0; } }
+@keyframes dd-rastro { 0% { stroke-dashoffset: 0; opacity: .9; } 24% { stroke-dashoffset: -110; opacity: .9; } 26%, 100% { opacity: 0; } }
+@keyframes dd-sobe { 0% { transform: translate(0, 0); } 50% { transform: translate(12px, -110px); } 100% { transform: translate(-6px, -220px); } }
+@keyframes dd-balanca { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes dd-gira { to { transform: rotate(360deg); } }
+@keyframes dd-pulsa { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes dd-flutua { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
+@keyframes dd-serpentina { from { transform: skewX(-8deg); } to { transform: skewX(8deg); } }
+@keyframes dd-pula { 0%, 100% { transform: translateY(0) scale(1.06, .94); } 15% { transform: translateY(0) scale(1); } 45% { transform: translateY(-18px) scale(.97, 1.04); } 75% { transform: translateY(0) scale(1); } }
+@keyframes dd-espia { 0%, 20%, 100% { transform: translateY(34px); } 35%, 75% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes dd-nuvem { from { transform: translateX(-120px); } to { transform: translateX(520px); } }
+@keyframes dd-tremula { from { transform: skewY(-2deg) scaleX(.98); } to { transform: skewY(2deg) scaleX(1); } }
+@keyframes dd-onda { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@keyframes dd-martela { 0% { transform: rotate(-50deg); } 70% { transform: rotate(-50deg); } 85% { transform: rotate(4deg); } 100% { transform: rotate(-50deg); } }
+@keyframes dd-faisca { 0%, 82% { opacity: 0; transform: scale(.4); } 88% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes dd-desenha { 0% { transform: scale(.2); opacity: 0; } 10% { transform: scale(1); opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes dd-pipa { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-6px); } }
+@keyframes dd-bate { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.92); } }
+@keyframes dd-fumaca { from { transform: translateY(0); opacity: .8; } to { transform: translateY(-18px) scale(1.6); opacity: 0; } }
+@keyframes dd-treno { 0% { transform: translate(-220px, 4px); } 50% { transform: translate(600px, -6px); } 100% { transform: translate(1420px, 4px); } }
+@keyframes dd-brinde { 0%, 60%, 100% { transform: rotate(0deg); } 75% { transform: rotate(10deg); } }
+@media (prefers-reduced-motion: reduce) { .doodle *, .doodle-cena * { animation: none !important; } .dd-fogo, .dd-rastro { opacity: 1; } }

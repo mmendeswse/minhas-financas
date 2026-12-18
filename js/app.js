@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.733";
+  const VERSAO_APP = "3.6.734";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1706,6 +1706,9 @@
       if (mesLA) { e.preventDefault(); abrirFeriadosMes(+mesLA.dataset.mes.slice(0, 4), +mesLA.dataset.mes.slice(5, 7) - 1); return; }
       const ferLA = e.target.closest('#linhaAno [data-fer-mes]');
       if (ferLA) { e.preventDefault(); abrirFeriadosMes(new Date().getFullYear(), +ferLA.dataset.ferMes); }
+      // doodle do mês no Dashboard: abre o calendário com os feriados do mês
+      const dood = e.target.closest('#conteudo .doodle');
+      if (dood) { e.preventDefault(); abrirFeriadosMes(+dood.dataset.doodleAno, +dood.dataset.ferMes); }
     });
     ligarDelegacaoConteudo();
     ligarPuxarParaAtualizar();
@@ -4645,6 +4648,15 @@
   // =========================================================================
   // DASHBOARD
   // =========================================================================
+  // faixa animada com a data comemorativa do mês (js/doodles.js); ?doodle=natal mostra uma cena para testar
+  function doodleDoMes() {
+    if (!window.Doodles) return "";
+    try {
+      const forcar = new URLSearchParams(location.search).get("doodle");
+      return window.Doodles.html(isoLocal(new Date()), forcar);
+    } catch (e) { return ""; }
+  }
+
   function renderDashboard(d) {
     const p = I.patrimonio(d);
     const mesAtual = F.mesAtual(), mesAnt = F.mesAnterior();
@@ -4694,6 +4706,7 @@
     ].sort((a, b) => (b.data || "").localeCompare(a.data || "")).slice(0, 6);
 
     return `
+      ${doodleDoMes()}
       ${faixaDemo(d)}
       <div class="kpi-row">
         ${kpiCard("Patrimônio líquido", brlSinal(p.bancos + I.totalLiquidoOutros(d) + p.acoes + p.cripto - p.dividas), pctLivre, "var(--cy)", delta(F.variacaoPercentual(p.liquido, patrimonioAnt), "vs mês anterior"), `Dívidas: ${brl(p.dividas)}`, "patrimonio", "dividas")}
