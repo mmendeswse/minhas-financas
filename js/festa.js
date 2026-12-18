@@ -1,6 +1,6 @@
 // Clima das datas comemorativas: um visual por mês, pela data daquele mês (fogos no
 // Ano Novo, confete no Carnaval, folhas no outono, ovinhos na Páscoa, bandeirinhas
-// na Festa Junina, pipas em agosto, balões no Dia das Crianças, neve no Natal...).
+// na Festa Junina, pipas em agosto, Nossa Senhora Aparecida em outubro, neve no Natal...).
 // As partículas do mês de hoje caem bem suaves num <canvas> fixo que não recebe
 // toques, e um enfeite
 // pequeno fica em cima do quadradinho de cada mês, com o tema dele (enfeiteHtml).
@@ -36,7 +36,7 @@
     { tema: "novejulho", titulo: "9 de Julho", part: [["confete", C.sp, 0.5], ["brilho", ["#FFFFFF", "#E0283C"], 0.3]], enf: "sp", enfCores: C.sp },
     { tema: "agosto", titulo: "Ventos de agosto", part: [["pipa", C.pipa, 0.22]], enf: "pipas", enfCores: C.pipa },
     { tema: "independencia", titulo: "Independência do Brasil", part: [["confete", C.brasil, 0.6], ["brilho", ["#FFFFFF", "#FFDF00"], 0.3]], enf: "brasil", enfCores: C.brasil },
-    { tema: "criancas", titulo: "Dia das Crianças", part: [["balao", C.cores, 0.35], ["confete", C.cores, 0.25]], enf: "baloes", enfCores: C.cores },
+    { tema: "aparecida", titulo: "Nossa Senhora Aparecida", part: [["brilho", C.ouro, 0.6], ["petala", ["#FFFFFF", "#FFB3C7", "#9CC8FF"], 0.25]], enf: "aparecida", enfCores: C.ouro },
     { tema: "republica", titulo: "Proclamação da República", part: [["brilho", C.ceu, 0.8]], enf: "estrelas", enfCores: C.ceu },
     { tema: "natal", titulo: "Natal", part: [["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
   ];
@@ -161,7 +161,22 @@
         gira('<path d="M4.5 1.2 L6.3 3 L4.5 5.2 L2.7 3Z" fill="#2EE59D"/><path d="M4.5 5.2 q-.8 1 0 1.8 t0 1.6" stroke="#A66BFF" stroke-width=".4" fill="none"/>', 4.5, 3.2, 10, 1.8, 0.5);
     },
     independencia: function () { return fita(8, -1, "#00B347", "#FFDF00") + fita(18, 1, "#FFDF00", "#00B347") + bandeira(BANDEIRA_BR) + pisca(estrelaSvg(2.2, 7.4, 1, "#FFDF00"), 1.4, 0) + pisca(estrelaSvg(23.8, 1.4, 0.9, "#FFFFFF"), 1.4, 0.7); },
-    criancas: function () { return balao(10.2, 3.2, 1.9, "#FF5C6A", 13, 0) + balao(15.8, 3, 1.8, "#00C8E8", 13, 0.9) + balao(13, 2.2, 2.1, "#FFD45C", 13, 1.6) + balao(4, 3.6, 1.5, "#2EE59D", 5, 0.4) + balao(22.2, 3.2, 1.6, "#A66BFF", 21.4, 1.2); },
+    // Nossa Senhora Aparecida: manto azul com borda dourada, coroa e rosto escuro,
+    // com uma luz dourada atrás que acende e apaga devagar, rosas e estrelinhas dos lados
+    aparecida: function () {
+      var r = "";
+      for (var i = 0; i < 14; i++) { var a = i * Math.PI / 7; r += "M" + f(13 + Math.cos(a) * 2.6) + " " + f(4.6 + Math.sin(a) * 2.6) + "L" + f(13 + Math.cos(a) * 4.2) + " " + f(4.6 + Math.sin(a) * 4.2); }
+      return pisca('<circle cx="13" cy="4.6" r="3.6" fill="#FFD45C" opacity=".22"/><path d="' + r + '" stroke="#FFD45C" stroke-width=".35" stroke-linecap="round" opacity=".8"/>', 2.4, 0, 0.3) +
+        '<path d="M13 1.5 Q15.7 3.6 16.2 8.7 L9.8 8.7 Q10.3 3.6 13 1.5Z" fill="#1F4FA8" stroke="#E8C873" stroke-width=".4" stroke-linejoin="round"/>' +
+        '<path d="M13 3.6 V8.5" stroke="#E8C873" stroke-width=".25" opacity=".7"/>' +
+        '<ellipse cx="13" cy="2.75" rx=".62" ry=".72" fill="#5A3A26"/>' +
+        '<path d="M12.6 4.6 L13 3.9 L13.4 4.6 L13 5.4Z" fill="#5A3A26"/>' +
+        '<path d="M11.9 1.95 L12.05 .7 L12.5 1.3 L13 .3 L13.5 1.3 L13.95 .7 L14.1 1.95Z" fill="#FFD45C" stroke="#C9A227" stroke-width=".15"/>' +
+        pisca(estrelaSvg(5.4, 2.6, 0.9, "#FFD45C") + estrelaSvg(20.8, 6.6, 0.8, "#FFFFFF"), 2.4, 0.8, 0.3) +
+        pisca(estrelaSvg(20.6, 2.2, 0.8, "#FFF3C4") + estrelaSvg(5.6, 6.8, 0.7, "#FFFFFF"), 2.4, 1.6, 0.3) +
+        flutua('<circle cx="2.6" cy="5" r=".9" fill="#FF8AC0"/><circle cx="2.6" cy="5" r=".4" fill="#FF4D7A"/>', 0.4, 2.6, 0) +
+        flutua('<circle cx="23.4" cy="4.2" r=".9" fill="#FFFFFF"/><circle cx="23.4" cy="4.2" r=".4" fill="#FFB3C7"/>', 0.4, 2.6, 1.3);
+    },
     republica: function () {
       return '<path d="M13 1.6 V7.3 M10 4.4 H16.2" stroke="#9CC8FF" stroke-width=".3" opacity=".5"/>' +
         pisca(estrelaSvg(13, 1.5, 1.4, "#FFFFFF"), 1.6, 0) + pisca(estrelaSvg(13, 7.4, 1.6, "#FFDF00"), 1.6, 0.8) + pisca(estrelaSvg(9.8, 4.4, 1.2, "#9CC8FF"), 1.6, 0.4) + pisca(estrelaSvg(16.4, 3.9, 1.1, "#FFFFFF"), 1.6, 1.2) + estrelaSvg(14.7, 5.7, 0.6, "#FFFFFF") +
