@@ -38,7 +38,7 @@
     { tema: "independencia", titulo: "Independência do Brasil", part: [["bandeirabr", ["#FFFFFF"], 0.08], ["confete", C.brasil, 0.4], ["fogo", ["#00B347", "#FFDF00", "#2F6BFF"], 0.08], ["brilho", ["#FFFFFF", "#FFDF00"], 0.2]], enf: "brasil", enfCores: C.brasil },
     { tema: "aparecida", titulo: "Nossa Senhora Aparecida", part: [["aparecida", ["#1F3A93"], 0.04], ["rosa", ["#FF5C7A", "#FFB3C7", "#FFFFFF"], 0.1], ["catavento", C.carnaval, 0.06], ["balao", ["#FF4D5E", "#38B6FF", "#FFD45C", "#2EE59D", "#A66BFF"], 0.07], ["pirulito", C.carnaval, 0.05], ["brilho", C.ouro, 0.25]], enf: "aparecida", enfCores: C.ouro },
     { tema: "republica", titulo: "Proclamação da República", part: [["cavaleiro", ["#E8EEF5"], 0.05], ["vela", ["#F4F1EA"], 0.05], ["crisantemo", ["#D9C2FF", "#FFFFFF", "#FFB3C7"], 0.07], ["punho", ["#5A3A26"], 0.03], ["brilho", C.ceu, 0.4]], enf: "estrelas", enfCores: C.ceu },
-    { tema: "natal", titulo: "Natal", varal: "pisca", part: [["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
+    { tema: "natal", titulo: "Natal", part: [["arvore", ["#1E7A46"], 0.03], ["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
   ];
   // mês sem feriado: folhinhas de calendário em branco caindo (dias comuns, nada marcado)
   var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["folhinha", ["#243140"], 0.28]] };
@@ -527,6 +527,36 @@
   }
 
   var FIG = {
+    // Natal: árvore toda decorada, com pisca-pisca acendendo em sequência e a estrela brilhando
+    arvore: { r: [13, 16], a: [0.8, 0.9], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.5; }, d: function (p, t) {
+      var r = p.r, cs = C.natal;
+      ctx.fillStyle = "#7A4E2A"; ctx.fillRect(-r * 0.12, r * 0.85, r * 0.24, r * 0.3);
+      var camadas = [[-0.75, 0.15, 0.5], [-0.35, 0.55, 0.7], [0.05, 0.95, 0.9]];   // topo, base, meia largura
+      camadas.forEach(function (c) {
+        ctx.fillStyle = "#1E7A46"; ctx.beginPath(); ctx.moveTo(0, r * c[0]); ctx.lineTo(r * c[2], r * c[1]); ctx.quadraticCurveTo(0, r * (c[1] + 0.12), -r * c[2], r * c[1]); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#2EA35A"; ctx.beginPath(); ctx.moveTo(0, r * c[0]); ctx.lineTo(-r * c[2] * 0.85, r * (c[1] - 0.02)); ctx.quadraticCurveTo(-r * c[2] * 0.3, r * (c[1] + 0.04), 0, r * (c[1] + 0.03)); ctx.closePath(); ctx.fill();
+      });
+      // festão dourado e as luzinhas em cima dele
+      var fios = [[-0.38, -0.05, 0.36], [-0.62, 0.38, 0.55], [-0.8, 0.78, 0.75]], n = 0;
+      fios.forEach(function (f, j) {
+        ctx.strokeStyle = "#E8C873"; ctx.lineWidth = r * 0.04; ctx.beginPath(); ctx.moveTo(-r * f[2], r * (f[1] - 0.1)); ctx.quadraticCurveTo(0, r * (f[1] + 0.12), r * f[2], r * (f[1] - 0.2)); ctx.stroke();
+        for (var k = 0; k <= 4; k++) {
+          var u = k / 4, x = -r * f[2] + u * r * f[2] * 2, y = (1 - u) * (1 - u) * r * (f[1] - 0.1) + 2 * u * (1 - u) * r * (f[1] + 0.12) + u * u * r * (f[1] - 0.2);
+          var aceso = (Math.floor(t * 2.2) + n) % 3 !== 0, c = cs[n % cs.length]; n++;
+          if (aceso) { ctx.fillStyle = c; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(x, y, r * 0.13, 0, 6.29); ctx.fill(); }
+          ctx.globalAlpha = aceso ? 1 : 0.4; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r * 0.055, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
+        }
+      });
+      // bolas penduradas
+      [[-0.2, 0.15, "#FF4D5E"], [0.32, 0.5, "#FFD45C"], [-0.42, 0.62, "#38B6FF"], [0.15, 0.85, "#FF8AC0"]].forEach(function (b) {
+        ctx.fillStyle = b[2]; ctx.beginPath(); ctx.arc(r * b[0], r * b[1], r * 0.08, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.arc(r * b[0] - r * 0.025, r * b[1] - r * 0.025, r * 0.025, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
+      });
+      // estrela no topo, com brilho pulsando
+      var br = 0.5 + 0.5 * Math.sin(t * 3 + p.fase);
+      ctx.fillStyle = "#FFD45C"; ctx.globalAlpha = 0.2 + br * 0.25; ctx.beginPath(); ctx.arc(0, -r * 0.8, r * 0.3, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
+      estrela(0, -r * 0.8, r * 0.17);
+    } },
     // Páscoa: ovo de chocolate embrulhado em papel brilhante, com fita e laço
     ovochoc: { r: [5.5, 8], a: [0.65, 0.85], cai: [12, 20], tam: function (p) { return p.r * 1.6; }, d: function (p, t) {
       var r = p.r; ovoPath(r); cor(p.cor); ctx.fill();
@@ -1002,7 +1032,7 @@
         if (!el || !el.firstChild) return;
         var rg = document.createRange(); rg.selectNodeContents(el);
         var r = rg.getBoundingClientRect();
-        if (r.width) cx.push({ x1: r.left - base.left - 10, x2: r.right - base.left + 10, y1: r.top - base.top - 10, y2: r.bottom - base.top + 10 });
+        if (r.width) cx.push({ x1: r.left - base.left, x2: r.right - base.left, y1: r.top - base.top, y2: r.bottom - base.top });
       });
       m.bot = [cab.querySelector("#calfAnt"), cab.querySelector("#calfProx")].map(function (el) {
         if (!el) return null; var r = el.getBoundingClientRect(); return { x1: r.left - base.left, x2: r.right - base.left };
@@ -1018,22 +1048,30 @@
       var tit = m.fora[0], esq = tit ? Math.max(0, tit.x1) : m.W * 0.3, dir = tit ? Math.min(m.W, tit.x2) : m.W * 0.7;
       m.lado = 1 - m.lado;
       var bE = m.bot && m.bot[0], bD = m.bot && m.bot[1];
-      var a = m.lado ? (bE ? bE.x2 + 3 : 4) : dir + 3, b = m.lado ? esq - 3 : (bD ? bD.x1 - 3 : m.W - 4);
+      var a = m.lado ? (bE ? bE.x2 + 2 : 4) : dir + 6, b = m.lado ? esq - 6 : (bD ? bD.x1 - 2 : m.W - 4);
       if (b - a < 12) { a = m.lado ? 2 : m.W - 22; b = a + 20; }
       // figura grande num vão estreito (celular): diminui até caber entre o botão e o título
-      var meia = tamanho(p) * 0.75, vao = (b - a) / 2;
-      if (meia > vao && vao > 4) { p.r *= Math.max(0.55, vao / meia); meia = tamanho(p) * 0.75; }
+      var meia = tamanho(p) * 0.58, vao = (b - a) / 2;
+      if (meia > vao && vao > 4) { p.r *= Math.max(0.55, vao / meia); meia = tamanho(p) * 0.58; }
       p.x = b - a > meia * 2 ? rnd(a + meia, b - meia) : (a + b) / 2; p.vx = 0;
       // cada lado tem três faixas de altura: uma figura por faixa, para não se encostarem
       var fg = FIG[p.tipo], parada = (fg && fg.anda) || p.tipo === "coelho" || p.tipo === "cavaleiro";
       if (espalhar || parada) { var k = m.cont[m.lado]++ % 3; p.y = m.H * (0.12 + k * 0.3 + rnd(0, 0.16)); }
       if (parada) { p.vx = 0; p.vy = 0; }
     }
+    // o texto mudou de lugar (o quadro termina de abrir): as figuras paradas escolhem o lugar de novo
+    function remedir() {
+      var antes = JSON.stringify(m.fora); m.fora = caixasTexto();
+      if (JSON.stringify(m.fora) === antes) return;
+      m.lado = 0; m.cont = [0, 0];
+      com(function () { m.parts.forEach(function (p) { if (!MIUDAS[p.tipo] && p.vx === 0 && p.vy === 0) posicao(p, false); }); });
+    }
     function com(fn) { var s0 = ctx, s1 = W, s2 = H, s3 = posFig; ctx = m.ctx; W = m.W; H = m.H; posFig = posicao; try { fn(); } finally { ctx = s0; W = s1; H = s2; posFig = s3; } }
     function tamanho(p) { var fg = FIG[p.tipo]; return fg ? fg.tam(p) : p.r * (p.tipo === "cavaleiro" ? 2.2 : 1.6); }
     function emCima(p, ate) {
-      var t2 = tamanho(p) * 0.7;
-      for (var i = 0; i < m.fora.length; i++) { var c = m.fora[i]; if (p.x + t2 > c.x1 && p.x - t2 < c.x2 && p.y + t2 > c.y1 && p.y - t2 < c.y2) return true; }
+      // folga em volta do texto: maior para as partículas miúdas, que podem nascer em qualquer lugar
+      var t2 = tamanho(p) * (MIUDAS[p.tipo] ? 0.7 : 0.55), fx = MIUDAS[p.tipo] ? 10 : 5, fy = MIUDAS[p.tipo] ? 10 : 4;
+      for (var i = 0; i < m.fora.length; i++) { var c = m.fora[i]; if (p.x + t2 > c.x1 - fx && p.x - t2 < c.x2 + fx && p.y + t2 > c.y1 - fy && p.y - t2 < c.y2 + fy) return true; }
       // nem em cima de outra figura já desenhada (as paradas vêm primeiro e têm a vez)
       if (MIUDAS[p.tipo]) return false;
       for (var j = 0; j < ate; j++) {
@@ -1067,8 +1105,10 @@
       com(function () {
         ctx.clearRect(0, 0, W, H);
         if (t.varal) desenharVaral(t.varal, seg);
-        for (var i = 0; i < m.parts.length; i++) {
-          var p = m.parts[i];
+        // primeiro as miúdas, depois as figuras: a neve passa por trás da árvore, não por cima
+        for (var k = 0; k < m.parts.length * 2; k++) {
+          var i = k % m.parts.length, p = m.parts[i];
+          if (!MIUDAS[p.tipo] !== (k >= m.parts.length)) continue;
           // nada fica por trás do título nem do resumo: o que passa por eles some de leve e volta depois
           p.vis = Math.max(0, Math.min(1, (p.vis == null ? 1 : p.vis) + (emCima(p, i) ? -8 : 2.5) * (dt || 1)));
           var id = p.id, a0 = p.a, forma = p.forma; p.a = a0 * p.vis;
@@ -1087,7 +1127,7 @@
       var dt = m.ultimo ? Math.min(0.1, (ms - m.ultimo) / 1000) : 0;
       m.ultimo = ms;
       if (Math.abs(alvo.getBoundingClientRect().width - m.W) > 2) medir();
-      else if (++m.quadros % 15 === 0) m.fora = caixasTexto();   // o quadro abre com animação: confere o texto de novo
+      else if (++m.quadros % 15 === 0) remedir();   // o quadro abre com animação: confere o texto de novo
       pinta(ms / 1000, dt);
     }
     requestAnimationFrame(passo);
