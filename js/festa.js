@@ -374,8 +374,14 @@
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pega(arr) { return arr[(Math.random() * arr.length) | 0]; }
 
+  // figuras grandes (não as partículas miúdas como confete, neve e brilho): cada uma aparece
+  // uma vez só, para não repetir o mesmo desenho; a folhinha dos meses sem feriado vem em três
+  // desenhos diferentes
+  var MIUDAS = { neve: 1, confete: 1, serpentina: 1, petala: 1, brilho: 1, bandeira: 1, junina: 1, fogo: 1, faisca: 1, folha: 1 };
+  function quantas(tipo, n) { return MIUDAS[tipo] ? n : (tipo === "folhinha" ? 3 : 1); }
+  var posFig = null, seqPart = 0;   // posFig: onde nasce cada figura (no topo do calendário, fora do título)
   function nova(tipo, cores, espalhar) {
-    var p = { tipo: tipo, cor: pega(cores), x: rnd(0, W), y: espalhar ? rnd(-20, H) : rnd(-40, -10), fase: rnd(0, 6.28), rot: rnd(0, 6.28) };
+    var p = { id: ++seqPart, tipo: tipo, cor: pega(cores), x: rnd(0, W), y: espalhar ? rnd(-20, H) : rnd(-40, -10), fase: rnd(0, 6.28), rot: rnd(0, 6.28) };
     if (tipo === "neve") { p.r = Math.random() < 0.3 ? rnd(1.8, 2.8) : rnd(3, 6.2); p.vy = rnd(10, 16) + p.r * 1.6; p.vx = rnd(-4, 4); p.vr = rnd(-0.7, 0.7); p.a = rnd(0.45, 0.85); p.forma = (Math.random() * 3) | 0; }
     else if (tipo === "confete") { p.r = rnd(2.8, 4.8); p.vy = rnd(22, 42); p.vx = rnd(-8, 8); p.vr = rnd(-2, 2); p.a = rnd(0.5, 0.8); p.forma = (Math.random() * 3) | 0; }
     else if (tipo === "serpentina") { p.r = rnd(12, 20); p.vy = rnd(18, 28); p.vx = rnd(-5, 5); p.vr = rnd(-1, 1); p.a = 0.7; }
@@ -400,6 +406,7 @@
       if (fg.gira === false) { p.vr = 0; p.rot = rnd(-0.15, 0.15); }
     }
     else if (tipo === "balao") { p.r = rnd(6, 9); p.vy = -rnd(14, 24); p.vx = rnd(-3, 3); p.a = 0.5; p.y = espalhar ? rnd(0, H + 40) : H + rnd(10, 60); }
+    if (posFig && !MIUDAS[tipo]) posFig(p, espalhar);
     return p;
   }
 
@@ -408,8 +415,8 @@
     if (!tema || quieto) return;
     var base = Math.min(32, Math.max(8, (W * H) / 42000));   // poucas: o fundo não pode atrapalhar a leitura
     tema.part.forEach(function (def) {
-      var n = Math.round(base * def[2]);
-      for (var i = 0; i < n; i++) { var p = nova(def[0], def[1], true); p.cores = def[1]; parts.push(p); }
+      var n = quantas(def[0], Math.round(base * def[2]));
+      for (var i = 0; i < n; i++) { var p = nova(def[0], def[1], true); p.cores = def[1]; p.forma = MIUDAS[def[0]] ? p.forma : i; parts.push(p); }
     });
   }
 
@@ -768,7 +775,7 @@
   }
 
   // folhinha de calendário em branco (mês sem feriado)
-  function folhinha(r, cor, t, fase) {
+  function folhinha(r, cor, t, fase, forma) {
     var w = r * 1.55, h = r * 1.6, rx = r * 0.18;
     ctx.fillStyle = cor; ctx.strokeStyle = "#5F6E7A"; ctx.lineWidth = Math.max(0.6, r * 0.09);
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, rx); else ctx.rect(-w / 2, -h / 2, w, h);
@@ -777,10 +784,19 @@
     ctx.strokeStyle = "#9AA8B4"; ctx.lineCap = "round"; ctx.beginPath();
     ctx.moveTo(-w * 0.22, -h / 2 - r * 0.2); ctx.lineTo(-w * 0.22, -h / 2 + r * 0.12); ctx.moveTo(w * 0.22, -h / 2 - r * 0.2); ctx.lineTo(w * 0.22, -h / 2 + r * 0.12); ctx.stroke();
     // dias vazios, como no ícone de "Nenhum Feriado": um deles acende de leve, um por vez
-    var aceso = Math.floor(t / 1.2 + fase) % 6;
-    for (var k = 0; k < 6; k++) {
-      var x = (k % 3 - 1) * w * 0.27, y = -h / 2 + h * (k < 3 ? 0.48 : 0.76);
-      ctx.fillStyle = k === aceso ? "#9CC8FF" : "#5F6E7A"; ctx.beginPath(); ctx.arc(x, y, r * 0.11, 0, 6.29); ctx.fill();
+    if (forma === 1) {   // linhas da semana em branco, uma delas acende
+      var lin = Math.floor(t / 1.4 + fase) % 3;
+      ctx.lineWidth = r * 0.12;
+      for (var l = 0; l < 3; l++) { ctx.strokeStyle = l === lin ? "#9CC8FF" : "#5F6E7A"; ctx.beginPath(); ctx.moveTo(-w * 0.3, -h / 2 + h * (0.44 + l * 0.17)); ctx.lineTo(w * 0.3, -h / 2 + h * (0.44 + l * 0.17)); ctx.stroke(); }
+    } else if (forma === 2) {   // só um traço no meio: nenhum feriado
+      ctx.strokeStyle = "#9CC8FF"; ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 1.6 + fase); ctx.lineWidth = r * 0.16;
+      ctx.beginPath(); ctx.moveTo(-w * 0.18, -h / 2 + h * 0.62); ctx.lineTo(w * 0.18, -h / 2 + h * 0.62); ctx.stroke(); ctx.globalAlpha = 1;
+    } else {   // dias vazios, como no ícone de "Nenhum Feriado": um deles acende de leve, um por vez
+      var aceso = Math.floor(t / 1.2 + fase) % 6;
+      for (var k = 0; k < 6; k++) {
+        var x = (k % 3 - 1) * w * 0.27, y = -h / 2 + h * (k < 3 ? 0.48 : 0.76);
+        ctx.fillStyle = k === aceso ? "#9CC8FF" : "#5F6E7A"; ctx.beginPath(); ctx.arc(x, y, r * 0.11, 0, 6.29); ctx.fill();
+      }
     }
   }
 
@@ -841,7 +857,7 @@
     }
     else if (p.tipo === "folhinha") {
       isolado(p.x, p.y, p.r * 1.8, p.a, function () {
-        ctx.rotate(p.rot + Math.sin(t * 0.8 + p.fase) * 0.08); folhinha(p.r, p.cor, t, p.fase);
+        ctx.rotate(p.rot + Math.sin(t * 0.8 + p.fase) * 0.08); folhinha(p.r, p.cor, t, p.fase, p.forma);
       });
     }
     else if (p.tipo === "balao") {
@@ -949,25 +965,86 @@
   function fundoAnimado(alvo, mi, ano) {
     var t = (ano != null && !temFeriado(ano, mi)) ? SEM_FERIADO : MESES[mi];
     if (!alvo || !t || !alvo.getContext) return;
-    var m = { ctx: alvo.getContext("2d"), W: 0, H: 0, parts: [], ultimo: 0 };
+    var m = { ctx: alvo.getContext("2d"), W: 0, H: 0, parts: [], ultimo: 0, livres: [], fora: [], lado: 0 };
     var calmo = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    function com(fn) { var s0 = ctx, s1 = W, s2 = H; ctx = m.ctx; W = m.W; H = m.H; try { fn(); } finally { ctx = s0; W = s1; H = s2; } }
+    // texto do título e do resumo: as figuras não podem ficar em cima dele
+    function caixasTexto() {
+      var base = alvo.getBoundingClientRect(), cab = alvo.parentElement, cx = [];
+      if (!cab) return cx;
+      [cab.querySelector(".calf-topo h3"), cab.querySelector(".calf-resumo")].forEach(function (el) {
+        if (!el || !el.firstChild) return;
+        var rg = document.createRange(); rg.selectNodeContents(el);
+        var r = rg.getBoundingClientRect();
+        if (r.width) cx.push({ x1: r.left - base.left - 8, x2: r.right - base.left + 8, y1: r.top - base.top - 6, y2: r.bottom - base.top + 6 });
+      });
+      m.bot = [cab.querySelector("#calfAnt"), cab.querySelector("#calfProx")].map(function (el) {
+        if (!el) return null; var r = el.getBoundingClientRect(); return { x1: r.left - base.left, x2: r.right - base.left };
+      });
+      return cx;
+    }
+    // figuras nascem nas laterais do título, alternando os lados, e ficam na sua coluna
+    function posicao(p, espalhar) {
+      var tit = m.fora[0], esq = tit ? Math.max(0, tit.x1) : m.W * 0.3, dir = tit ? Math.min(m.W, tit.x2) : m.W * 0.7;
+      m.lado = 1 - m.lado;
+      var bE = m.bot && m.bot[0], bD = m.bot && m.bot[1];
+      var a = m.lado ? (bE ? bE.x2 + 3 : 4) : dir + 3, b = m.lado ? esq - 3 : (bD ? bD.x1 - 3 : m.W - 4);
+      if (b - a < 12) { a = m.lado ? 2 : m.W - 22; b = a + 20; }
+      // figura grande num vão estreito (celular): diminui até caber entre o botão e o título
+      var meia = tamanho(p) * 0.75, vao = (b - a) / 2;
+      if (meia > vao && vao > 4) { p.r *= Math.max(0.55, vao / meia); meia = tamanho(p) * 0.75; }
+      p.x = b - a > meia * 2 ? rnd(a + meia, b - meia) : (a + b) / 2; p.vx = 0;
+      // cada lado tem três faixas de altura: uma figura por faixa, para não se encostarem
+      var fg = FIG[p.tipo], parada = (fg && fg.anda) || p.tipo === "coelho" || p.tipo === "cavaleiro";
+      if (espalhar || parada) { var k = m.cont[m.lado]++ % 3; p.y = m.H * (0.12 + k * 0.3 + rnd(0, 0.16)); }
+      if (parada) { p.vx = 0; p.vy = 0; }
+    }
+    function com(fn) { var s0 = ctx, s1 = W, s2 = H, s3 = posFig; ctx = m.ctx; W = m.W; H = m.H; posFig = posicao; try { fn(); } finally { ctx = s0; W = s1; H = s2; posFig = s3; } }
+    function tamanho(p) { var fg = FIG[p.tipo]; return fg ? fg.tam(p) : p.r * (p.tipo === "cavaleiro" ? 2.2 : 1.6); }
+    function emCima(p, ate) {
+      var t2 = tamanho(p) * 0.7;
+      for (var i = 0; i < m.fora.length; i++) { var c = m.fora[i]; if (p.x + t2 > c.x1 && p.x - t2 < c.x2 && p.y + t2 > c.y1 && p.y - t2 < c.y2) return true; }
+      // nem em cima de outra figura já desenhada (as paradas vêm primeiro e têm a vez)
+      for (var j = 0; j < ate; j++) {
+        var o = m.parts[j];
+        if (MIUDAS[o.tipo] || !(o.vis > 0.3)) continue;
+        var lim = (t2 + tamanho(o) * 0.7) * 0.8;
+        if (Math.abs(o.x - p.x) < lim && Math.abs(o.y - p.y) < lim) return true;
+      }
+      return false;
+    }
     function medir() {
       var r = alvo.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
       m.W = Math.max(1, r.width); m.H = Math.max(1, r.height);
       alvo.width = Math.round(m.W * d); alvo.height = Math.round(m.H * d);
       m.ctx.setTransform(d, 0, 0, d, 0, 0);
       var base = Math.min(36, Math.max(10, (m.W * m.H) / 2600));
-      m.parts = [];
+      m.parts = []; m.fora = caixasTexto(); m.lado = 0; m.cont = [0, 0];
       com(function () {
         t.part.forEach(function (def) {
-          var n = Math.max(1, Math.round(base * def[2]));
-          for (var i = 0; i < n; i++) { var p = nova(def[0], def[1], true); p.cores = def[1]; if (p.tipo === "fogo") p.r *= 0.7; else p.r *= 1.2; m.parts.push(p); }
+          var n = quantas(def[0], Math.max(1, Math.round(base * def[2])));
+          for (var i = 0; i < n; i++) {
+            var p = nova(def[0], def[1], true); p.cores = def[1]; if (p.tipo === "fogo") p.r *= 0.7; else p.r *= 1.2;
+            if (!MIUDAS[def[0]]) { p.forma = i; p.vis = 1; }
+            m.parts.push(p);
+          }
+          m.parts.sort(function (x, y) { return (y.vy === 0 && !MIUDAS[y.tipo] ? 1 : 0) - (x.vy === 0 && !MIUDAS[x.tipo] ? 1 : 0); });
         });
       });
     }
     function pinta(seg, dt) {
-      com(function () { ctx.clearRect(0, 0, W, H); for (var i = 0; i < m.parts.length; i++) desenharPart(m.parts[i], dt, seg); ctx.globalAlpha = 1; });
+      com(function () {
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < m.parts.length; i++) {
+          var p = m.parts[i];
+          if (MIUDAS[p.tipo]) { desenharPart(p, dt, seg); continue; }
+          // figura passando pelo texto: some de leve e volta depois
+          p.vis = Math.max(0, Math.min(1, (p.vis == null ? 1 : p.vis) + (emCima(p, i) ? -5 : 2.5) * (dt || 1)));
+          var id = p.id, a0 = p.a, forma = p.forma; p.a = a0 * p.vis;
+          desenharPart(p, dt, seg);
+          if (p.id === id) p.a = a0; else { p.vis = 0; p.forma = forma; }
+        }
+        ctx.globalAlpha = 1;
+      });
     }
     medir();
     if (calmo) { pinta(0, 0); return; }
