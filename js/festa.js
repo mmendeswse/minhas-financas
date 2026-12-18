@@ -32,13 +32,13 @@
     { tema: "outono", titulo: "Outono", part: [["folha", C.outono, 0.6]], enf: "folhas", enfCores: C.outono },
     { tema: "pascoa", titulo: "Páscoa", part: [["ovo", C.pastel, 0.2], ["ovochoc", ["#E0283C", "#2F6BFF", "#A66BFF", "#00B347", "#FF8A3D"], 0.12], ["coelho", ["#F4EEE6", "#E6D3BC", "#CFC6BD"], 0.06], ["tulipa", ["#FF8AC0", "#FFD45C", "#B9A6FF", "#FF7A8A"], 0.1], ["borboleta", ["#FFB3C7", "#9CC8FF", "#FFE59A", "#B8F2D0"], 0.07]], enf: "ovos", enfCores: C.pastel },
     { tema: "trabalho", titulo: "Dia do Trabalho", part: [["capacete", ["#FFC233"], 0.1], ["martelo", ["#9AA8B4"], 0.1], ["chave", ["#B7C3CE"], 0.1], ["engrenagem", C.trabalho, 0.12]], enf: "engrenagens", enfCores: C.trabalho },
-    { tema: "junina", titulo: "Festa Junina", part: [["junina", C.junina, 0.35], ["faisca", C.fogueira, 0.3], ["balaojunino", C.junina, 0.05], ["milho", ["#FFD45C"], 0.08], ["chapeu", ["#E8C27A"], 0.06]], enf: "bandeirinhas", enfCores: C.junina },
+    { tema: "junina", titulo: "Festa Junina", varal: "bandeirinhas", part: [["junina", C.junina, 0.35], ["faisca", C.fogueira, 0.3], ["balaojunino", C.junina, 0.05], ["milho", ["#FFD45C"], 0.08], ["chapeu", ["#E8C27A"], 0.06]], enf: "bandeirinhas", enfCores: C.junina },
     { tema: "novejulho", titulo: "9 de Julho", part: [["bandeirasp", ["#FFFFFF"], 0.08], ["confete", C.sp, 0.35], ["brilho", ["#FFFFFF", "#E0283C"], 0.2]], enf: "sp", enfCores: C.sp },
     { tema: "agosto", titulo: "Ventos de agosto", part: [["pipa", C.pipa, 0.22]], enf: "pipas", enfCores: C.pipa },
     { tema: "independencia", titulo: "Independência do Brasil", part: [["bandeirabr", ["#FFFFFF"], 0.08], ["confete", C.brasil, 0.4], ["fogo", ["#00B347", "#FFDF00", "#2F6BFF"], 0.08], ["brilho", ["#FFFFFF", "#FFDF00"], 0.2]], enf: "brasil", enfCores: C.brasil },
     { tema: "aparecida", titulo: "Nossa Senhora Aparecida", part: [["aparecida", ["#1F3A93"], 0.04], ["rosa", ["#FF5C7A", "#FFB3C7", "#FFFFFF"], 0.1], ["catavento", C.carnaval, 0.06], ["balao", ["#FF4D5E", "#38B6FF", "#FFD45C", "#2EE59D", "#A66BFF"], 0.07], ["pirulito", C.carnaval, 0.05], ["brilho", C.ouro, 0.25]], enf: "aparecida", enfCores: C.ouro },
     { tema: "republica", titulo: "Proclamação da República", part: [["cavaleiro", ["#E8EEF5"], 0.05], ["vela", ["#F4F1EA"], 0.05], ["crisantemo", ["#D9C2FF", "#FFFFFF", "#FFB3C7"], 0.07], ["punho", ["#5A3A26"], 0.03], ["brilho", C.ceu, 0.4]], enf: "estrelas", enfCores: C.ceu },
-    { tema: "natal", titulo: "Natal", part: [["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
+    { tema: "natal", titulo: "Natal", varal: "pisca", part: [["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
   ];
   // mês sem feriado: folhinhas de calendário em branco caindo (dias comuns, nada marcado)
   var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["folhinha", ["#243140"], 0.28]] };
@@ -406,7 +406,7 @@
       if (fg.gira === false) { p.vr = 0; p.rot = rnd(-0.15, 0.15); }
     }
     else if (tipo === "balao") { p.r = rnd(6, 9); p.vy = -rnd(14, 24); p.vx = rnd(-3, 3); p.a = 0.5; p.y = espalhar ? rnd(0, H + 40) : H + rnd(10, 60); }
-    if (posFig && !MIUDAS[tipo]) posFig(p, espalhar);
+    if (posFig) posFig(p, espalhar);
     return p;
   }
 
@@ -962,10 +962,37 @@
   // fundo do topo do calendário do mês: os mesmos efeitos leves do tema do mês
   // (neve, confete, fogos, bandeirinhas...) numa faixa pequena atrás do título.
   // Para sozinho quando o quadro fecha ou troca de mês.
+  // varal de ponta a ponta no alto do topo do calendário: bandeirinhas (junho) ou pisca-pisca (dezembro)
+  function desenharVaral(tipo, t) {
+    var vaos = Math.max(2, Math.round(W / 150)), lw = W / vaos, y0 = 2, sag = 7, cs = tipo === "pisca" ? C.natal : C.junina;
+    ctx.globalAlpha = 0.9; ctx.lineWidth = 0.9; ctx.strokeStyle = tipo === "pisca" ? "#3D6B4A" : "#C9B79C";
+    ctx.beginPath();
+    for (var v = 0; v < vaos; v++) { ctx.moveTo(v * lw, y0); ctx.quadraticCurveTo(v * lw + lw / 2, y0 + sag * 2, (v + 1) * lw, y0); }
+    ctx.stroke();
+    var n = Math.max(5, Math.round(lw / 17));
+    for (var v2 = 0; v2 < vaos; v2++) for (var k = 1; k < n; k++) {
+      var u = k / n, x = v2 * lw + lw * u, y = y0 + 4 * sag * u * (1 - u), i = v2 * n + k, c = cs[i % cs.length];
+      ctx.save(); ctx.translate(x, y);
+      if (tipo === "pisca") {
+        var aceso = (Math.floor(t * 1.6) + i) % 3 !== 0;
+        ctx.globalAlpha = 0.9; ctx.fillStyle = "#3D6B4A"; ctx.fillRect(-1, 0, 2, 2);
+        if (aceso) { ctx.globalAlpha = 0.3; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 4.5, 5, 0, 6.29); ctx.fill(); }
+        ctx.globalAlpha = aceso ? 0.95 : 0.35; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 4.4, 1.9, 2.8, 0, 0, 6.29); ctx.fill();
+        if (aceso) { ctx.globalAlpha = 0.7; ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(-0.6, 3.6, 0.6, 0, 6.29); ctx.fill(); }
+      } else {
+        ctx.rotate(Math.sin(t * 1.5 + i * 0.7) * 0.12);
+        ctx.globalAlpha = 0.85; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-3.2, 0); ctx.lineTo(3.2, 0); ctx.lineTo(3.2, 8); ctx.lineTo(0, 5.6); ctx.lineTo(-3.2, 8); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 0.45; ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(-1.3, 2.2, 0.55, 0, 6.29); ctx.arc(1.3, 4, 0.55, 0, 6.29); ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function fundoAnimado(alvo, mi, ano) {
     var t = (ano != null && !temFeriado(ano, mi)) ? SEM_FERIADO : MESES[mi];
     if (!alvo || !t || !alvo.getContext) return;
-    var m = { ctx: alvo.getContext("2d"), W: 0, H: 0, parts: [], ultimo: 0, livres: [], fora: [], lado: 0 };
+    var m = { ctx: alvo.getContext("2d"), W: 0, H: 0, parts: [], ultimo: 0, livres: [], fora: [], lado: 0, quadros: 0 };
     var calmo = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     // texto do título e do resumo: as figuras não podem ficar em cima dele
     function caixasTexto() {
@@ -984,6 +1011,10 @@
     }
     // figuras nascem nas laterais do título, alternando os lados, e ficam na sua coluna
     function posicao(p, espalhar) {
+      if (MIUDAS[p.tipo]) {   // partícula miúda: sorteia de novo se nascer em cima do texto
+        for (var tent = 0; tent < 8 && emCima(p, 0); tent++) { p.x = rnd(0, m.W); if (espalhar || p.tipo === "brilho" || p.tipo === "fogo") p.y = rnd(0, m.H); }
+        return;
+      }
       var tit = m.fora[0], esq = tit ? Math.max(0, tit.x1) : m.W * 0.3, dir = tit ? Math.min(m.W, tit.x2) : m.W * 0.7;
       m.lado = 1 - m.lado;
       var bE = m.bot && m.bot[0], bD = m.bot && m.bot[1];
@@ -1035,6 +1066,7 @@
     function pinta(seg, dt) {
       com(function () {
         ctx.clearRect(0, 0, W, H);
+        if (t.varal) desenharVaral(t.varal, seg);
         for (var i = 0; i < m.parts.length; i++) {
           var p = m.parts[i];
           // nada fica por trás do título nem do resumo: o que passa por eles some de leve e volta depois
@@ -1055,6 +1087,7 @@
       var dt = m.ultimo ? Math.min(0.1, (ms - m.ultimo) / 1000) : 0;
       m.ultimo = ms;
       if (Math.abs(alvo.getBoundingClientRect().width - m.W) > 2) medir();
+      else if (++m.quadros % 15 === 0) m.fora = caixasTexto();   // o quadro abre com animação: confere o texto de novo
       pinta(ms / 1000, dt);
     }
     requestAnimationFrame(passo);
