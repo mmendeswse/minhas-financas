@@ -52,8 +52,25 @@
     return MESES[+f - 1] || null;
   }
 
-  // o visual de agora: o do mês de hoje
-  function temaAgora() { return forcado() || MESES[new Date().getMonth()]; }
+  // o mês tem feriado ou ponto facultativo na lista da linha dos meses (js/feriados.js)?
+  // (ponto facultativo dentro de um recesso não conta, como na linha dos meses)
+  function temFeriado(ano, mi) {
+    if (!window.Feriados) return true;
+    var ini = ano + "-" + String(mi + 1).padStart(2, "0") + "-01", fim = ini.slice(0, 8) + String(new Date(ano, mi + 1, 0).getDate()).padStart(2, "0");
+    var recs = [ano - 1, ano, ano + 1].reduce(function (l, a) { return l.concat(window.Feriados.doAno(a)); }, []).filter(function (f) { return f.tipo === "recesso"; });
+    var lista = window.Feriados.doAno(ano);
+    if (!lista.length) return true;   // ano sem lista de feriados: fica o tema do mês
+    return lista.some(function (f) {
+      if (f.tipo === "recesso" || f.inicio > fim || f.fim < ini) return false;
+      return !(f.tipo === "ponto" && recs.some(function (r) { return f.inicio >= r.inicio && f.fim <= r.fim; }));
+    });
+  }
+
+  // o visual de agora: o do mês de hoje (mês sem feriado: nada cai pela tela)
+  function temaAgora() {
+    var h = new Date();
+    return forcado() || (temFeriado(h.getFullYear(), h.getMonth()) ? MESES[h.getMonth()] : null);
+  }
 
   // ---------- enfeite do quadradinho do mês ----------
   // Natal (pisca-pisca) e junho (bandeirinhas) repetem um varal pela largura toda;
@@ -91,7 +108,7 @@
     var an = VIVO ? '<animateTransform attributeName="transform" type="scale" values=".2;1;1.08" keyTimes="0;.35;1"' + rep(1.8, ini) + '/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.3;1"' + rep(1.8, ini) + '/>' : "";
     return '<g transform="translate(' + x + ' ' + y + ')"><g>' + an + corpo + '</g></g>';
   }
-  function estrela(x, y, r, c) {
+  function estrelaSvg(x, y, r, c) {
     var d = "";
     for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? "L" : "M") + f(x + Math.cos(a) * rr) + " " + f(y + Math.sin(a) * rr); }
     return '<path d="' + d + 'Z" fill="' + c + '"/>';
@@ -138,18 +155,18 @@
         ovo(5, 6.1, 1, "#FFB3C7", 0) + ovo(8.2, 7, 0.7, "#B9D8FF", 0.4) + ovo(18, 7, 0.75, "#FFE59A", 0.8) + ovo(21.4, 6.1, 1, "#B8F2D0", 1.2) + ovo(24.6, 7.2, 0.6, "#D9C2FF", 0.2);
     },
     trabalho: function () { return roda(10.5, 4.6, 3.7, 6, "#FFA726", 1, 8) + roda(16.1, 3.2, 2.3, 5, "#9AA8B4", -1, 5) + roda(4.6, 6.2, 1.7, 4, "#FFD45C", -1, 4) + gira('<g transform="rotate(-35 22 4.5)"><rect x="21.6" y="3.4" width=".8" height="5" rx=".3" fill="#C9A227"/><rect x="20" y="2.2" width="4" height="1.6" rx=".4" fill="#9AA8B4"/></g>', 23.5, 8, 18, 0.9, 0); },
-    novejulho: function () { return fita(8, -1, "#FFFFFF", "#E0283C") + fita(18, 1, "#E0283C", "#FFFFFF") + bandeira(BANDEIRA_SP) + pisca(estrela(2.2, 7.4, 1, "#FFFFFF"), 1.4, 0) + pisca(estrela(23.8, 1.4, 0.9, "#E0283C"), 1.4, 0.7); },
+    novejulho: function () { return fita(8, -1, "#FFFFFF", "#E0283C") + fita(18, 1, "#E0283C", "#FFFFFF") + bandeira(BANDEIRA_SP) + pisca(estrelaSvg(2.2, 7.4, 1, "#FFFFFF"), 1.4, 0) + pisca(estrelaSvg(23.8, 1.4, 0.9, "#E0283C"), 1.4, 0.7); },
     agosto: function () {
       return pisca('<path d="M19 2.4 q2 -.9 4 0 t3 0" stroke="#fff" stroke-width=".35" fill="none" opacity=".5"/>', 1.6, 0, 0) + pisca('<path d="M17.5 6.6 q2 -.9 4 0 t4 0" stroke="#fff" stroke-width=".35" fill="none" opacity=".5"/>', 1.6, 0.8, 0) +
         gira(flutua('<path d="M12 .4 L15 3.4 L12 7 L9 3.4Z" fill="#FF4D5E"/><path d="M12 .4 V7 M9 3.4 H15" stroke="#fff" stroke-width=".35" opacity=".7"/><path d="M12 7 q1.6 .8 2.6 .2 t2.8 .4 2.4 -.6" stroke="#FFD45C" stroke-width=".45" fill="none"/><path d="M14.3 7.6 l.6 -.6 .1 .9Z M17 7.7 l.6 -.6 .1 .9Z" fill="#38B6FF"/>', 0.7, 2, 0), 12, 3.6, 8, 2.4, 0) +
         gira('<path d="M4.5 1.2 L6.3 3 L4.5 5.2 L2.7 3Z" fill="#2EE59D"/><path d="M4.5 5.2 q-.8 1 0 1.8 t0 1.6" stroke="#A66BFF" stroke-width=".4" fill="none"/>', 4.5, 3.2, 10, 1.8, 0.5);
     },
-    independencia: function () { return fita(8, -1, "#00B347", "#FFDF00") + fita(18, 1, "#FFDF00", "#00B347") + bandeira(BANDEIRA_BR) + pisca(estrela(2.2, 7.4, 1, "#FFDF00"), 1.4, 0) + pisca(estrela(23.8, 1.4, 0.9, "#FFFFFF"), 1.4, 0.7); },
+    independencia: function () { return fita(8, -1, "#00B347", "#FFDF00") + fita(18, 1, "#FFDF00", "#00B347") + bandeira(BANDEIRA_BR) + pisca(estrelaSvg(2.2, 7.4, 1, "#FFDF00"), 1.4, 0) + pisca(estrelaSvg(23.8, 1.4, 0.9, "#FFFFFF"), 1.4, 0.7); },
     criancas: function () { return balao(10.2, 3.2, 1.9, "#FF5C6A", 13, 0) + balao(15.8, 3, 1.8, "#00C8E8", 13, 0.9) + balao(13, 2.2, 2.1, "#FFD45C", 13, 1.6) + balao(4, 3.6, 1.5, "#2EE59D", 5, 0.4) + balao(22.2, 3.2, 1.6, "#A66BFF", 21.4, 1.2); },
     republica: function () {
       return '<path d="M13 1.6 V7.3 M10 4.4 H16.2" stroke="#9CC8FF" stroke-width=".3" opacity=".5"/>' +
-        pisca(estrela(13, 1.5, 1.4, "#FFFFFF"), 1.6, 0) + pisca(estrela(13, 7.4, 1.6, "#FFDF00"), 1.6, 0.8) + pisca(estrela(9.8, 4.4, 1.2, "#9CC8FF"), 1.6, 0.4) + pisca(estrela(16.4, 3.9, 1.1, "#FFFFFF"), 1.6, 1.2) + estrela(14.7, 5.7, 0.6, "#FFFFFF") +
-        pisca(estrela(3.8, 3, 0.8, "#9CC8FF") + estrela(20.8, 6.6, 0.7, "#FFDF00"), 1.2, 0.3, 0.1) + pisca(estrela(6.4, 6.8, 0.6, "#FFFFFF") + estrela(23.6, 2.4, 0.9, "#FFFFFF"), 1.2, 0.9, 0.1);
+        pisca(estrelaSvg(13, 1.5, 1.4, "#FFFFFF"), 1.6, 0) + pisca(estrelaSvg(13, 7.4, 1.6, "#FFDF00"), 1.6, 0.8) + pisca(estrelaSvg(9.8, 4.4, 1.2, "#9CC8FF"), 1.6, 0.4) + pisca(estrelaSvg(16.4, 3.9, 1.1, "#FFFFFF"), 1.6, 1.2) + estrelaSvg(14.7, 5.7, 0.6, "#FFFFFF") +
+        pisca(estrelaSvg(3.8, 3, 0.8, "#9CC8FF") + estrelaSvg(20.8, 6.6, 0.7, "#FFDF00"), 1.2, 0.3, 0.1) + pisca(estrelaSvg(6.4, 6.8, 0.6, "#FFFFFF") + estrelaSvg(23.6, 2.4, 0.9, "#FFFFFF"), 1.2, 0.9, 0.1);
     }
   };
 
@@ -158,6 +175,8 @@
   function enfeiteHtml(ano, mi) {
     var t = MESES[mi];
     if (!t) return "";
+    // mês sem feriado: o mesmo traço discreto em todos, para saber de cara que não tem feriado
+    if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="9" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet"><path d="M9 4.5 H17" stroke="#5F6E7A" stroke-width=".9" stroke-linecap="round"/></svg></span>';
     var hoje = new Date();
     VIVO = ano === hoje.getFullYear() && mi === hoje.getMonth() && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     var id = "enf" + ano + "_" + mi, cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (VIVO ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
@@ -318,6 +337,7 @@
 
   function aplicar() {
     var esc = temaAgora();
+    if (!esc) { parar(); return; }
     if (esc.tema === nomeTema && cv) return;
     parar();
     nomeTema = esc.tema; tema = esc;
