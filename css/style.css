@@ -3776,7 +3776,8 @@ button.la-mes.futuro { cursor: pointer; }
 .la-mes.sel:not(.atual) .la-rot { color: var(--cy); font-weight: 800; }
 /* enfeite do tema em cima do quadradinho de cada mês (js/festa.js), dentro dos limites dele */
 .la-enfeite { display: block; height: 9px; margin: 0 2px -1px; overflow: hidden; pointer-events: none; }
-.la-enfeite svg { display: block; }
+.la-enfeite svg { display: block; height: 100%; }
+@media (min-width: 761px) { .la-enfeite { height: 12px; } }
 .la-mes.atual .la-enfeite { animation: la-enfeite 2.6s ease-in-out infinite; }
 /* meses que já passaram: tudo apagado (inativo), menos o valor do saldo, que mantém a cor */
 .la-mes.passado .la-enfeite { opacity: .4; filter: grayscale(.7); }

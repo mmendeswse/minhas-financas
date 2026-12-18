@@ -55,37 +55,95 @@
   // o visual de agora: o do mês de hoje
   function temaAgora() { return forcado() || MESES[new Date().getMonth()]; }
 
+  // ---------- enfeite do quadradinho do mês ----------
+  // Natal (pisca-pisca) e junho (bandeirinhas) repetem um varal pela largura toda;
+  // os outros meses têm uma cena pequena e variada no centro (26 x 9), com pontinhos
+  // bem leves nas cores do tema enchendo o resto do quadradinho.
+  function f(n) { return Math.round(n * 100) / 100; }
+  function estrelaD(x, y, r) {
+    var d = "";
+    for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? "L" : "M") + f(x + Math.cos(a) * rr) + " " + f(y + Math.sin(a) * rr); }
+    return '<path d="' + d + 'Z" fill="';
+  }
+  function estrela(x, y, r, c) { return estrelaD(x, y, r) + c + '"/>'; }
+  function fogo(x, y, r, n, c) {
+    var d = "";
+    for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n; d += "M" + f(x + Math.cos(a) * r * 0.35) + " " + f(y + Math.sin(a) * r * 0.35) + "L" + f(x + Math.cos(a) * r) + " " + f(y + Math.sin(a) * r); }
+    return '<path d="' + d + '" stroke="' + c + '" stroke-width=".7" stroke-linecap="round"/><circle cx="' + x + '" cy="' + y + '" r=".6" fill="' + c + '"/>';
+  }
+  function folha(x, y, ang, c, e) { return '<path d="M0 -3 Q2.2 0 0 3 Q-2.2 0 0 -3Z" fill="' + c + '" transform="translate(' + x + ' ' + y + ') rotate(' + ang + ') scale(' + e + ')"/>'; }
+  function ovo(x, y, e, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + e + ')"><path d="M0 -2.6 C2 -2.6 2 2.2 0 2.2 C-2 2.2 -2 -2.6 0 -2.6Z" fill="' + c + '"/><path d="M-1.5 -.2 l.75 -.6 .75 .6 .75 -.6 .75 .6" stroke="#fff" stroke-width=".5" fill="none"/></g>'; }
+  function roda(x, y, r, n, c) {
+    var d = "";
+    for (var i = 0; i < n * 4; i++) { var a = i * Math.PI / (n * 2), rr = (i % 4 < 2) ? r : r * 0.74; d += (i ? "L" : "M") + f(x + Math.cos(a) * rr) + " " + f(y + Math.sin(a) * rr); }
+    var h = r * 0.32;
+    return '<path fill-rule="evenodd" fill="' + c + '" d="' + d + 'Z M' + f(x - h) + ' ' + y + ' a' + f(h) + ' ' + f(h) + ' 0 1 0 ' + f(2 * h) + ' 0 a' + f(h) + ' ' + f(h) + ' 0 1 0 ' + f(-2 * h) + ' 0Z"/>';
+  }
+  function balao(x, y, rx, c, ax) { return '<path d="M' + x + ' ' + f(y + rx * 1.2) + ' Q' + f((x + ax) / 2 + 0.6) + ' ' + f(y + rx * 1.2 + 2) + ' ' + ax + ' 8.8" stroke="#9AA8B4" stroke-width=".35" fill="none"/><ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + f(rx * 1.2) + '" fill="' + c + '"/><ellipse cx="' + f(x - rx * 0.35) + '" cy="' + f(y - rx * 0.4) + '" rx="' + f(rx * 0.25) + '" ry="' + f(rx * 0.35) + '" fill="#fff" opacity=".45"/>'; }
+  function fita(x, dir, c1, c2) {
+    var s = dir;
+    return '<path d="M' + x + ' 2.6 q' + (2 * s) + ' -1.6 ' + (4 * s) + ' 0 t' + (4 * s) + ' 0" stroke="' + c1 + '" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M' + x + ' 5.4 q' + (2 * s) + ' 1.6 ' + (4 * s) + ' 0 t' + (4 * s) + ' 0" stroke="' + c2 + '" stroke-width=".9" fill="none" stroke-linecap="round"/>';
+  }
+  var BANDEIRA_SP = '<g transform="translate(8 1)"><rect width="10" height="7" rx=".6" fill="#FFFFFF"/><rect y="1.4" width="10" height="1.4" fill="#1F2933"/><rect y="4.2" width="10" height="1.4" fill="#1F2933"/><rect width="4" height="3.4" fill="#E0283C"/><circle cx="2" cy="1.7" r="1" fill="#fff"/></g>';
+  var BANDEIRA_BR = '<g transform="translate(8 1)"><rect width="10" height="7" rx=".6" fill="#00B347"/><path d="M5 .8 L9.2 3.5 L5 6.2 L.8 3.5 Z" fill="#FFDF00"/><circle cx="5" cy="3.5" r="1.6" fill="#2F6BFF"/><path d="M3.5 3.3 Q5 2.7 6.5 3.5" stroke="#fff" stroke-width=".35" fill="none"/></g>';
+
+  var CENAS = {
+    anonovo: function () { return fogo(13, 4.4, 3.9, 12, "#FFD45C") + fogo(5, 3, 2.4, 8, "#FFFFFF") + fogo(21, 5.4, 2.7, 10, "#FFF3C4") + '<circle cx="9" cy="7.6" r=".5" fill="#FFD45C"/><circle cx="17.5" cy="1.3" r=".5" fill="#fff"/><circle cx="24.5" cy="1.5" r=".45" fill="#E8C873"/><circle cx="1.6" cy="7" r=".45" fill="#FFF3C4"/>'; },
+    carnaval: function () {
+      return '<path d="M1.5 1.5 q1.6 1.8 0 3.4 t0 3.4" stroke="#FFD45C" stroke-width=".7" fill="none"/><path d="M24.5 1.2 q-1.6 1.8 0 3.4 t0 3.4" stroke="#00E5FF" stroke-width=".7" fill="none"/>' +
+        '<path d="M8 3.2 Q13 1.6 18 3.2 Q18.4 6.6 15.2 7.2 Q13 6.1 10.8 7.2 Q7.6 6.6 8 3.2Z" fill="#A66BFF"/><ellipse cx="11" cy="4.5" rx="1.25" ry=".8" fill="#0E1722"/><ellipse cx="15" cy="4.5" rx="1.25" ry=".8" fill="#0E1722"/>' +
+        '<path d="M17.3 3 Q19.5 .2 21.2 .9 Q19.6 2 18 3.6Z" fill="#FF2E92"/><path d="M8.7 3 Q6.8 .6 5.2 1.4 Q6.7 2.2 8.1 3.6Z" fill="#FFD45C"/>' +
+        '<circle cx="4.3" cy="6.4" r=".8" fill="#2EE59D"/><rect x="5.6" y="3.6" width=".9" height="1.8" transform="rotate(30 6 4.5)" fill="#FF8A3D"/><circle cx="21.6" cy="7" r=".8" fill="#FF2E92"/><rect x="21.8" y="3.4" width=".9" height="1.8" transform="rotate(-25 22.2 4.3)" fill="#2EE59D"/>';
+    },
+    outono: function () { return '<path d="M.5 6.4 Q13 1.6 25.5 5.8" stroke="#8B5A2B" stroke-width=".6" fill="none"/>' + folha(3.6, 5, -50, "#FF8A3D", 0.9) + folha(7.6, 3.6, 25, "#FFC233", 0.8) + folha(11.8, 3.1, -15, "#E0603A", 1.1) + folha(15.8, 3.3, 40, "#C9A227", 0.85) + folha(19.8, 4.2, -30, "#FF8A3D", 1) + folha(23.4, 5.2, 55, "#E0603A", 0.75); },
+    pascoa: function () {
+      var g = "";
+      for (var x = 0; x <= 26; x += 1.3) g += (x ? "L" : "M") + f(x) + " " + (x % 2.6 < 1.3 ? 8.9 : 7.7);
+      return '<path d="' + g + '" stroke="#7BD88F" stroke-width=".5" fill="none" opacity=".75"/>' +
+        '<ellipse cx="11.6" cy="2.7" rx=".95" ry="2.3" fill="#F4F1EA"/><ellipse cx="14.4" cy="2.7" rx=".95" ry="2.3" fill="#F4F1EA"/><ellipse cx="11.6" cy="2.9" rx=".4" ry="1.5" fill="#FFB3C7"/><ellipse cx="14.4" cy="2.9" rx=".4" ry="1.5" fill="#FFB3C7"/>' +
+        '<circle cx="13" cy="6.3" r="2.4" fill="#F4F1EA"/><circle cx="12.1" cy="5.9" r=".3" fill="#1F2933"/><circle cx="13.9" cy="5.9" r=".3" fill="#1F2933"/><circle cx="13" cy="6.7" r=".35" fill="#FF8AC0"/>' +
+        ovo(5, 6.1, 1, "#FFB3C7") + ovo(8.2, 7, 0.7, "#B9D8FF") + ovo(18, 7, 0.75, "#FFE59A") + ovo(21.4, 6.1, 1, "#B8F2D0") + ovo(24.6, 7.2, 0.6, "#D9C2FF");
+    },
+    trabalho: function () { return roda(10.5, 4.6, 3.7, 6, "#FFA726") + roda(16.1, 3.2, 2.3, 5, "#9AA8B4") + roda(4.6, 6.2, 1.7, 4, "#FFD45C") + '<g transform="rotate(-35 22 4.5)"><rect x="21.6" y="3.4" width=".8" height="5" rx=".3" fill="#C9A227"/><rect x="20" y="2.2" width="4" height="1.6" rx=".4" fill="#9AA8B4"/></g>'; },
+    novejulho: function () { return fita(8, -1, "#FFFFFF", "#E0283C") + fita(18, 1, "#E0283C", "#FFFFFF") + BANDEIRA_SP + estrela(2.2, 7.4, 1, "#FFFFFF") + estrela(23.8, 1.4, 0.9, "#E0283C"); },
+    agosto: function () {
+      return '<path d="M19 2.4 q2 -.9 4 0 t3 0" stroke="#fff" stroke-width=".35" fill="none" opacity=".5"/><path d="M17.5 6.6 q2 -.9 4 0 t4 0" stroke="#fff" stroke-width=".35" fill="none" opacity=".5"/>' +
+        '<path d="M12 .4 L15 3.4 L12 7 L9 3.4Z" fill="#FF4D5E"/><path d="M12 .4 V7 M9 3.4 H15" stroke="#fff" stroke-width=".35" opacity=".7"/><path d="M12 7 q1.6 .8 2.6 .2 t2.8 .4 2.4 -.6" stroke="#FFD45C" stroke-width=".45" fill="none"/><path d="M14.3 7.6 l.6 -.6 .1 .9Z M17 7.7 l.6 -.6 .1 .9Z" fill="#38B6FF"/>' +
+        '<path d="M4.5 1.2 L6.3 3 L4.5 5.2 L2.7 3Z" fill="#2EE59D"/><path d="M4.5 5.2 q-.8 1 0 1.8 t0 1.6" stroke="#A66BFF" stroke-width=".4" fill="none"/>';
+    },
+    independencia: function () { return fita(8, -1, "#00B347", "#FFDF00") + fita(18, 1, "#FFDF00", "#00B347") + BANDEIRA_BR + estrela(2.2, 7.4, 1, "#FFDF00") + estrela(23.8, 1.4, 0.9, "#FFFFFF"); },
+    criancas: function () { return balao(10.2, 3.2, 1.9, "#FF5C6A", 13) + balao(15.8, 3, 1.8, "#00C8E8", 13) + balao(13, 2.2, 2.1, "#FFD45C", 13) + balao(4, 3.6, 1.5, "#2EE59D", 5) + balao(22.2, 3.2, 1.6, "#A66BFF", 21.4); },
+    republica: function () {
+      return '<path d="M13 1.6 V7.3 M10 4.4 H16.2" stroke="#9CC8FF" stroke-width=".3" opacity=".5"/>' +
+        estrela(13, 1.5, 1.4, "#FFFFFF") + estrela(13, 7.4, 1.6, "#FFDF00") + estrela(9.8, 4.4, 1.2, "#9CC8FF") + estrela(16.4, 3.9, 1.1, "#FFFFFF") + estrela(14.7, 5.7, 0.6, "#FFFFFF") +
+        estrela(3.8, 3, 0.8, "#9CC8FF") + estrela(6.4, 6.8, 0.6, "#FFFFFF") + estrela(20.8, 6.6, 0.7, "#FFDF00") + estrela(23.6, 2.4, 0.9, "#FFFFFF");
+    }
+  };
+
   // enfeite pequeno em cima do quadradinho do mês, com o tema daquele mês
   // (o mês atual pisca; os que passaram e os que virão ficam apagados pelo CSS)
   function enfeiteHtml(ano, mi) {
     var t = MESES[mi];
     if (!t) return "";
-    var cores = t.enfCores, n = cores.length, passo = 10, d = "", fio = "";
-    var unico = t.enf === "sp" || t.enf === "brasil";
-    if (unico) { n = 1; passo = 13; }
-    var larg = passo * n, id = "enf" + ano + "_" + mi;
+    var id = "enf" + ano + "_" + mi, cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + '" aria-hidden="true" title="' + t.titulo + '">';
+    var cena = CENAS[t.tema];
+    if (cena) {
+      // pontinhos leves espalhados (sem padrão regular) + a cena no centro
+      var pts = [[3, 6.5], [9, 2], [15.5, 7.2], [21, 3], [27, 6], [33, 1.8]], d = "";
+      pts.forEach(function (p, k) { d += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".7" fill="' + cores[k % cores.length] + '"/>'; });
+      return abre + '<svg width="100%" height="9"><defs><pattern id="' + id + '" width="37" height="9" patternUnits="userSpaceOnUse">' + d + '</pattern></defs><rect width="100%" height="9" fill="url(#' + id + ')" opacity=".55"/>' +
+        '<svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + cena() + '</svg></svg></span>';
+    }
+    // varal repetido: pisca-pisca (Natal) ou bandeirinhas (junho)
+    var n = cores.length, passo = 10, larg = passo * n, v = "";
     for (var k = 0; k < n; k++) {
       var x = k * passo + passo / 2, c = cores[k];
-      switch (t.enf) {
-        case "luzes": d += '<rect x="' + (x - 0.9) + '" y="1.6" width="1.8" height="1.4" fill="#7C8A96"/><ellipse cx="' + x + '" cy="5.2" rx="2" ry="2.6" fill="' + c + '"/>'; break;
-        case "bandeirinhas": d += '<path d="M' + (x - 3.2) + ' 1.4 H' + (x + 3.2) + ' V8 L' + x + ' 6 L' + (x - 3.2) + ' 8 Z" fill="' + c + '"/>'; break;
-        case "estrelas": d += '<path d="M' + x + ' 1 L' + (x + 1.1) + ' 3.6 L' + (x + 3.6) + ' 3.8 L' + (x + 1.7) + ' 5.4 L' + (x + 2.3) + ' 8 L' + x + ' 6.6 L' + (x - 2.3) + ' 8 L' + (x - 1.7) + ' 5.4 L' + (x - 3.6) + ' 3.8 L' + (x - 1.1) + ' 3.6 Z" fill="' + c + '"/>'; break;
-        case "folhas": d += '<path d="M' + x + ' 1 Q' + (x + 3.4) + ' 4.5 ' + x + ' 8 Q' + (x - 3.4) + ' 4.5 ' + x + ' 1 Z" transform="rotate(' + (k % 2 ? 30 : -30) + ' ' + x + ' 4.5)" fill="' + c + '"/>'; break;
-        case "fogos":
-          for (var r = 0; r < 8; r++) { var an = r * Math.PI / 4, cx = Math.cos(an), sy = Math.sin(an); d += '<line x1="' + (x + cx * 1.3).toFixed(2) + '" y1="' + (4.5 + sy * 1.3).toFixed(2) + '" x2="' + (x + cx * 3.8).toFixed(2) + '" y2="' + (4.5 + sy * 3.8).toFixed(2) + '" stroke="' + c + '" stroke-width=".9" stroke-linecap="round"/>'; }
-          break;
-        case "confete": d += k % 2 ? '<rect x="' + (x - 1) + '" y="2" width="2" height="4" transform="rotate(35 ' + x + ' 4)" fill="' + c + '"/>' : '<circle cx="' + x + '" cy="' + (k % 4 ? 6 : 3.4) + '" r="1.6" fill="' + c + '"/>'; break;
-        case "ovos": d += '<path d="M' + x + ' 1 C' + (x + 3) + ' 1 ' + (x + 3) + ' 8 ' + x + ' 8 C' + (x - 3) + ' 8 ' + (x - 3) + ' 1 ' + x + ' 1 Z" fill="' + c + '"/><path d="M' + (x - 2.4) + ' 5 l1.2 -1 1.2 1 1.2 -1 1.2 1" stroke="#fff" stroke-width=".7" fill="none" opacity=".9"/>'; break;
-        case "engrenagens": d += '<circle cx="' + x + '" cy="4.5" r="3.1" fill="none" stroke="' + c + '" stroke-width="1.4" stroke-dasharray="1.2 1.2"/><path fill-rule="evenodd" fill="' + c + '" d="M' + (x - 2.3) + ' 4.5 a2.3 2.3 0 1 0 4.6 0 a2.3 2.3 0 1 0 -4.6 0 Z M' + (x - 0.9) + ' 4.5 a.9 .9 0 1 0 1.8 0 a.9 .9 0 1 0 -1.8 0 Z"/>'; break;
-        case "pipas": d += '<path d="M' + x + ' 0.6 L' + (x + 2.6) + ' 3.4 L' + x + ' 6.6 L' + (x - 2.6) + ' 3.4 Z" fill="' + c + '"/><path d="M' + x + ' 6.6 q1 1 0 1.6 t0 1" stroke="' + c + '" stroke-width=".6" fill="none"/>'; break;
-        case "baloes": d += '<ellipse cx="' + x + '" cy="3.4" rx="2.3" ry="2.8" fill="' + c + '"/><path d="M' + x + ' 6.2 q.8 1.2 0 2.6" stroke="#9AA8B4" stroke-width=".5" fill="none"/>'; break;
-        case "sp": d += '<g transform="translate(' + (x - 5) + ' 1)"><rect width="10" height="7" rx=".6" fill="#FFFFFF"/><rect y="1.4" width="10" height="1.4" fill="#1F2933"/><rect y="4.2" width="10" height="1.4" fill="#1F2933"/><rect width="4" height="3.4" fill="#E0283C"/><circle cx="2" cy="1.7" r="1" fill="#fff"/></g>'; break;
-        case "brasil": d += '<g transform="translate(' + (x - 5) + ' 1)"><rect width="10" height="7" rx=".6" fill="#00B347"/><path d="M5 .8 L9.2 3.5 L5 6.2 L.8 3.5 Z" fill="#FFDF00"/><circle cx="5" cy="3.5" r="1.6" fill="#2F6BFF"/></g>'; break;
-      }
+      v += t.enf === "luzes"
+        ? '<rect x="' + (x - 0.9) + '" y="1.6" width="1.8" height="1.4" fill="#7C8A96"/><ellipse cx="' + x + '" cy="5.2" rx="2" ry="2.6" fill="' + c + '"/>'
+        : '<path d="M' + (x - 3.2) + ' 1.4 H' + (x + 3.2) + ' V8 L' + x + ' 6 L' + (x - 3.2) + ' 8 Z" fill="' + c + '"/>';
     }
-    if (t.enf === "luzes" || t.enf === "bandeirinhas") fio = '<path d="M0 1.4 Q' + (larg / 2) + ' 2.6 ' + larg + ' 1.4" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>';
-    if (unico) return '<span class="la-enfeite la-enf-' + t.enf + '" aria-hidden="true" title="' + t.titulo + '"><svg width="100%" height="9" viewBox="0 0 13 9" preserveAspectRatio="xMidYMid meet">' + d + '</svg></span>';
-    return '<span class="la-enfeite la-enf-' + t.enf + '" aria-hidden="true" title="' + t.titulo + '"><svg width="100%" height="9"><defs><pattern id="' + id + '" width="' + larg + '" height="9" patternUnits="userSpaceOnUse">' + fio + d + '</pattern></defs><rect width="100%" height="9" fill="url(#' + id + ')"/></svg></span>';
+    var fio = '<path d="M0 1.4 Q' + (larg / 2) + ' 2.6 ' + larg + ' 1.4" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>';
+    return abre + '<svg width="100%" height="9"><defs><pattern id="' + id + '" width="' + larg + '" height="9" patternUnits="userSpaceOnUse">' + fio + v + '</pattern></defs><rect width="100%" height="9" fill="url(#' + id + ')"/></svg></span>';
   }
 
   // ---------- desenho ----------
