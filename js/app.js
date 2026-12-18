@@ -3206,7 +3206,7 @@
     return [...lista.filter((f) => f.tipo !== "recesso"), ...out].sort((a, b) => a.d1 - b.d1 || (a.tipo === "recesso") - (b.tipo === "recesso"));
   }
   function listaFeriadosHtml(lista, mi) {
-    if (!lista.length) return '<div class="fer-lista"><h4>Feriados e recessos</h4><div class="kv"><span class="dim">' + nomeComIcone("Nenhum feriado", "") + '</span><b>—</b></div></div>';
+    if (!lista.length) return '<div class="fer-lista"><h4>Feriados e recessos</h4><div class="kv"><span class="dim">' + nomeComIcone("Nenhum Feriado", "") + '</span><b>—</b></div></div>';
     return `<div class="fer-lista"><h4>Feriados e recessos</h4>${juntarRecessos(lista).map((f) =>
       `<div class="kv"><span class="dim"><i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · ${nomeComIcone(f.nome)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
   }
