@@ -120,11 +120,15 @@ async function linhaDosMeses(nav, base) {
   if (!alvo) { await p.close(); return; }
   const sel = `#linhaAno .la-mes[data-mes="${alvo}"]`;
   await p.click(sel); await p.waitForTimeout(600);
+  // um toque: marca o mês e abre o calendário por cima
   const marcado = await p.$eval("#linhaAno .la-mes.sel", (e) => e.dataset.mes).catch(() => null);
   if (marcado !== alvo) falha(`[linha dos meses] um toque não marcou ${alvo} (marcado: ${marcado})`);
-  if (await p.evaluate(() => document.getElementById("modal").classList.contains("on"))) falha("[linha dos meses] um toque abriu o calendário");
-  await p.click(sel); await p.waitForTimeout(80); await p.click(sel); await p.waitForTimeout(500);
-  if (!(await p.evaluate(() => document.getElementById("modal").classList.contains("on")))) falha("[linha dos meses] dois toques não abriram o calendário");
+  if (!(await p.evaluate(() => document.getElementById("modal").classList.contains("on")))) falha("[linha dos meses] um toque não abriu o calendário");
+  // ao fechar, o Dashboard continua no mês tocado
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  if (await p.evaluate(() => document.getElementById("modal").classList.contains("on"))) falha("[linha dos meses] o calendário não fechou");
+  const ainda = await p.$eval("#linhaAno .la-mes.sel", (e) => e.dataset.mes).catch(() => null);
+  if (ainda !== alvo) falha(`[linha dos meses] depois de fechar o calendário, o mês marcado virou ${ainda}`);
   await p.close();
 }
 

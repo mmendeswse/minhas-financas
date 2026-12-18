@@ -55,37 +55,130 @@
   // o visual de agora: o do mês de hoje
   function temaAgora() { return forcado() || MESES[new Date().getMonth()]; }
 
-  // enfeite pequeno em cima do quadradinho do mês, com o tema daquele mês
-  // (o mês atual pisca; os que passaram e os que virão ficam apagados pelo CSS)
+  // ---------- enfeite do quadradinho do mês ----------
+  // Natal (pisca-pisca) e junho (bandeirinhas) repetem um varal pela largura toda;
+  // os outros meses têm uma cena pequena e variada no centro (26 x 9), com pontinhos
+  // bem leves nas cores do tema enchendo o resto do quadradinho.
+  function f(n) { return Math.round(n * 100) / 100; }
+  // movimento: só no enfeite do mês atual (VIVO); os outros meses ficam parados
+  var VIVO = false;
+  function rep(dur, ini) { return ' dur="' + dur + 's" begin="' + (ini || 0) + 's" repeatCount="indefinite"'; }
+  // balança em volta de um ponto (graus)
+  function gira(c, cx, cy, ang, dur, ini) {
+    if (!VIVO) return c;
+    return '<g transform="translate(' + cx + ' ' + cy + ')"><g><animateTransform attributeName="transform" type="rotate" values="' + (-ang) + ';' + ang + ';' + (-ang) + '"' + rep(dur, ini) + '/><g transform="translate(' + (-cx) + ' ' + (-cy) + ')">' + c + '</g></g></g>';
+  }
+  // gira sem parar (engrenagem); sentido 1 ou -1
+  function roda360(c, cx, cy, dur, sentido) {
+    if (!VIVO) return c;
+    return '<g><animateTransform attributeName="transform" type="rotate" from="0 ' + cx + ' ' + cy + '" to="' + (360 * sentido) + ' ' + cx + ' ' + cy + '"' + rep(dur) + '/>' + c + '</g>';
+  }
+  // sobe e desce de leve
+  function flutua(c, dy, dur, ini) {
+    if (!VIVO) return c;
+    return '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 ' + (-dy) + ';0 0"' + rep(dur, ini) + '/>' + c + '</g>';
+  }
+  // acende e apaga
+  function pisca(c, dur, ini, min) {
+    if (!VIVO) return c;
+    return '<g><animate attributeName="opacity" values="1;' + (min == null ? 0.25 : min) + ';1"' + rep(dur, ini) + '/>' + c + '</g>';
+  }
+  // fogo de artifício: estoura (cresce e some) e volta
+  function fogo(x, y, r, n, c, ini) {
+    var d = "";
+    for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n; d += "M" + f(Math.cos(a) * r * 0.35) + " " + f(Math.sin(a) * r * 0.35) + "L" + f(Math.cos(a) * r) + " " + f(Math.sin(a) * r); }
+    var corpo = '<path d="' + d + '" stroke="' + c + '" stroke-width=".7" stroke-linecap="round"/><circle r=".6" fill="' + c + '"/>';
+    var an = VIVO ? '<animateTransform attributeName="transform" type="scale" values=".2;1;1.08" keyTimes="0;.35;1"' + rep(1.8, ini) + '/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.3;1"' + rep(1.8, ini) + '/>' : "";
+    return '<g transform="translate(' + x + ' ' + y + ')"><g>' + an + corpo + '</g></g>';
+  }
+  function estrela(x, y, r, c) {
+    var d = "";
+    for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? "L" : "M") + f(x + Math.cos(a) * rr) + " " + f(y + Math.sin(a) * rr); }
+    return '<path d="' + d + 'Z" fill="' + c + '"/>';
+  }
+  function folha(x, y, ang, c, e, ini) { return gira('<path d="M0 -3 Q2.2 0 0 3 Q-2.2 0 0 -3Z" fill="' + c + '" transform="translate(' + x + ' ' + y + ') rotate(' + ang + ') scale(' + e + ')"/>', x, y - 2, 14, 2.4, ini); }
+  function ovo(x, y, e, c, ini) { return gira('<g transform="translate(' + x + ' ' + y + ') scale(' + e + ')"><path d="M0 -2.6 C2 -2.6 2 2.2 0 2.2 C-2 2.2 -2 -2.6 0 -2.6Z" fill="' + c + '"/><path d="M-1.5 -.2 l.75 -.6 .75 .6 .75 -.6 .75 .6" stroke="#fff" stroke-width=".5" fill="none"/></g>', x, y + 2, 10, 1.6, ini); }
+  function roda(x, y, r, n, c, sentido, dur) {
+    var d = "";
+    for (var i = 0; i < n * 4; i++) { var a = i * Math.PI / (n * 2), rr = (i % 4 < 2) ? r : r * 0.74; d += (i ? "L" : "M") + f(x + Math.cos(a) * rr) + " " + f(y + Math.sin(a) * rr); }
+    var h = r * 0.32;
+    return roda360('<path fill-rule="evenodd" fill="' + c + '" d="' + d + 'Z M' + f(x - h) + ' ' + y + ' a' + f(h) + ' ' + f(h) + ' 0 1 0 ' + f(2 * h) + ' 0 a' + f(h) + ' ' + f(h) + ' 0 1 0 ' + f(-2 * h) + ' 0Z"/>', x, y, dur, sentido);
+  }
+  function balao(x, y, rx, c, ax, ini) { return flutua('<path d="M' + x + ' ' + f(y + rx * 1.2) + ' Q' + f((x + ax) / 2 + 0.6) + ' ' + f(y + rx * 1.2 + 2) + ' ' + ax + ' 8.8" stroke="#9AA8B4" stroke-width=".35" fill="none"/><ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + f(rx * 1.2) + '" fill="' + c + '"/><ellipse cx="' + f(x - rx * 0.35) + '" cy="' + f(y - rx * 0.4) + '" rx="' + f(rx * 0.25) + '" ry="' + f(rx * 0.35) + '" fill="#fff" opacity=".45"/>', 0.8, 2.6, ini); }
+  // fitas onduladas dos lados da bandeira (balançam)
+  function fita(x, dir, c1, c2) {
+    var s = dir;
+    var f1 = '<path d="M' + x + ' 2.6 q' + (2 * s) + ' -1.6 ' + (4 * s) + ' 0 t' + (4 * s) + ' 0" stroke="' + c1 + '" stroke-width=".9" fill="none" stroke-linecap="round"/>';
+    var f2 = '<path d="M' + x + ' 5.4 q' + (2 * s) + ' 1.6 ' + (4 * s) + ' 0 t' + (4 * s) + ' 0" stroke="' + c2 + '" stroke-width=".9" fill="none" stroke-linecap="round"/>';
+    return gira(f1, x, 2.6, 7, 1.6, 0) + gira(f2, x, 5.4, 7, 1.6, 0.8);
+  }
+  // bandeira tremulando (inclina de leve para um lado e para o outro)
+  function bandeira(c) {
+    if (!VIVO) return c;
+    return '<g transform="translate(8 1)"><g><animateTransform attributeName="transform" type="skewY" values="0;5;0;-5;0"' + rep(2.2) + '/><g transform="translate(-8 -1)">' + c + '</g></g></g>';
+  }
+  var BANDEIRA_SP = '<g transform="translate(8 1)"><rect width="10" height="7" rx=".6" fill="#FFFFFF"/><rect y="1.4" width="10" height="1.4" fill="#1F2933"/><rect y="4.2" width="10" height="1.4" fill="#1F2933"/><rect width="4" height="3.4" fill="#E0283C"/><circle cx="2" cy="1.7" r="1" fill="#fff"/></g>';
+  var BANDEIRA_BR = '<g transform="translate(8 1)"><rect width="10" height="7" rx=".6" fill="#00B347"/><path d="M5 .8 L9.2 3.5 L5 6.2 L.8 3.5 Z" fill="#FFDF00"/><circle cx="5" cy="3.5" r="1.6" fill="#2F6BFF"/><path d="M3.5 3.3 Q5 2.7 6.5 3.5" stroke="#fff" stroke-width=".35" fill="none"/></g>';
+
+  var CENAS = {
+    anonovo: function () { return fogo(13, 4.4, 3.9, 12, "#FFD45C", 0) + fogo(5, 3, 2.4, 8, "#FFFFFF", 0.6) + fogo(21, 5.4, 2.7, 10, "#FFF3C4", 1.2) + pisca('<circle cx="9" cy="7.6" r=".5" fill="#FFD45C"/><circle cx="24.5" cy="1.5" r=".45" fill="#E8C873"/>', 1.1, 0) + pisca('<circle cx="17.5" cy="1.3" r=".5" fill="#fff"/><circle cx="1.6" cy="7" r=".45" fill="#FFF3C4"/>', 1.1, 0.55); },
+    carnaval: function () {
+      return gira('<path d="M1.5 1.5 q1.6 1.8 0 3.4 t0 3.4" stroke="#FFD45C" stroke-width=".7" fill="none"/>', 1.5, 1.5, 12, 1.4, 0) + gira('<path d="M24.5 1.2 q-1.6 1.8 0 3.4 t0 3.4" stroke="#00E5FF" stroke-width=".7" fill="none"/>', 24.5, 1.2, 12, 1.4, 0.7) +
+        flutua('<path d="M8 3.2 Q13 1.6 18 3.2 Q18.4 6.6 15.2 7.2 Q13 6.1 10.8 7.2 Q7.6 6.6 8 3.2Z" fill="#A66BFF"/><ellipse cx="11" cy="4.5" rx="1.25" ry=".8" fill="#0E1722"/><ellipse cx="15" cy="4.5" rx="1.25" ry=".8" fill="#0E1722"/>' +
+          gira('<path d="M17.3 3 Q19.5 .2 21.2 .9 Q19.6 2 18 3.6Z" fill="#FF2E92"/>', 17.6, 3.2, 10, 1.2, 0) + gira('<path d="M8.7 3 Q6.8 .6 5.2 1.4 Q6.7 2.2 8.1 3.6Z" fill="#FFD45C"/>', 8.4, 3.2, 10, 1.2, 0.6), 0.6, 1.2) +
+        pisca('<circle cx="4.3" cy="6.4" r=".8" fill="#2EE59D"/><circle cx="21.6" cy="7" r=".8" fill="#FF2E92"/>', 0.9, 0, 0.3) + pisca('<rect x="5.6" y="3.6" width=".9" height="1.8" transform="rotate(30 6 4.5)" fill="#FF8A3D"/><rect x="21.8" y="3.4" width=".9" height="1.8" transform="rotate(-25 22.2 4.3)" fill="#2EE59D"/>', 0.9, 0.45, 0.3);
+    },
+    outono: function () { return '<path d="M.5 6.4 Q13 1.6 25.5 5.8" stroke="#8B5A2B" stroke-width=".6" fill="none"/>' + folha(3.6, 5, -50, "#FF8A3D", 0.9, 0) + folha(7.6, 3.6, 25, "#FFC233", 0.8, 0.4) + folha(11.8, 3.1, -15, "#E0603A", 1.1, 0.8) + folha(15.8, 3.3, 40, "#C9A227", 0.85, 1.2) + folha(19.8, 4.2, -30, "#FF8A3D", 1, 1.6) + folha(23.4, 5.2, 55, "#E0603A", 0.75, 2); },
+    pascoa: function () {
+      var g = "";
+      for (var x = 0; x <= 26; x += 1.3) g += (x ? "L" : "M") + f(x) + " " + (x % 2.6 < 1.3 ? 8.9 : 7.7);
+      return '<path d="' + g + '" stroke="#7BD88F" stroke-width=".5" fill="none" opacity=".75"/>' +
+        flutua(gira('<ellipse cx="11.6" cy="2.7" rx=".95" ry="2.3" fill="#F4F1EA"/><ellipse cx="11.6" cy="2.9" rx=".4" ry="1.5" fill="#FFB3C7"/>', 11.6, 4.8, 9, 1.6, 0) + gira('<ellipse cx="14.4" cy="2.7" rx=".95" ry="2.3" fill="#F4F1EA"/><ellipse cx="14.4" cy="2.9" rx=".4" ry="1.5" fill="#FFB3C7"/>', 14.4, 4.8, 9, 1.6, 0.8) +
+        '<circle cx="13" cy="6.3" r="2.4" fill="#F4F1EA"/><circle cx="12.1" cy="5.9" r=".3" fill="#1F2933"/><circle cx="13.9" cy="5.9" r=".3" fill="#1F2933"/><circle cx="13" cy="6.7" r=".35" fill="#FF8AC0"/>', 0.7, 0.9) +
+        ovo(5, 6.1, 1, "#FFB3C7", 0) + ovo(8.2, 7, 0.7, "#B9D8FF", 0.4) + ovo(18, 7, 0.75, "#FFE59A", 0.8) + ovo(21.4, 6.1, 1, "#B8F2D0", 1.2) + ovo(24.6, 7.2, 0.6, "#D9C2FF", 0.2);
+    },
+    trabalho: function () { return roda(10.5, 4.6, 3.7, 6, "#FFA726", 1, 8) + roda(16.1, 3.2, 2.3, 5, "#9AA8B4", -1, 5) + roda(4.6, 6.2, 1.7, 4, "#FFD45C", -1, 4) + gira('<g transform="rotate(-35 22 4.5)"><rect x="21.6" y="3.4" width=".8" height="5" rx=".3" fill="#C9A227"/><rect x="20" y="2.2" width="4" height="1.6" rx=".4" fill="#9AA8B4"/></g>', 23.5, 8, 18, 0.9, 0); },
+    novejulho: function () { return fita(8, -1, "#FFFFFF", "#E0283C") + fita(18, 1, "#E0283C", "#FFFFFF") + bandeira(BANDEIRA_SP) + pisca(estrela(2.2, 7.4, 1, "#FFFFFF"), 1.4, 0) + pisca(estrela(23.8, 1.4, 0.9, "#E0283C"), 1.4, 0.7); },
+    agosto: function () {
+      return pisca('<path d="M19 2.4 q2 -.9 4 0 t3 0" stroke="#fff" stroke-width=".35" fill="none" opacity=".5"/>', 1.6, 0, 0) + pisca('<path d="M17.5 6.6 q2 -.9 4 0 t4 0" stroke="#fff" stroke-width=".35" fill="none" opacity=".5"/>', 1.6, 0.8, 0) +
+        gira(flutua('<path d="M12 .4 L15 3.4 L12 7 L9 3.4Z" fill="#FF4D5E"/><path d="M12 .4 V7 M9 3.4 H15" stroke="#fff" stroke-width=".35" opacity=".7"/><path d="M12 7 q1.6 .8 2.6 .2 t2.8 .4 2.4 -.6" stroke="#FFD45C" stroke-width=".45" fill="none"/><path d="M14.3 7.6 l.6 -.6 .1 .9Z M17 7.7 l.6 -.6 .1 .9Z" fill="#38B6FF"/>', 0.7, 2, 0), 12, 3.6, 8, 2.4, 0) +
+        gira('<path d="M4.5 1.2 L6.3 3 L4.5 5.2 L2.7 3Z" fill="#2EE59D"/><path d="M4.5 5.2 q-.8 1 0 1.8 t0 1.6" stroke="#A66BFF" stroke-width=".4" fill="none"/>', 4.5, 3.2, 10, 1.8, 0.5);
+    },
+    independencia: function () { return fita(8, -1, "#00B347", "#FFDF00") + fita(18, 1, "#FFDF00", "#00B347") + bandeira(BANDEIRA_BR) + pisca(estrela(2.2, 7.4, 1, "#FFDF00"), 1.4, 0) + pisca(estrela(23.8, 1.4, 0.9, "#FFFFFF"), 1.4, 0.7); },
+    criancas: function () { return balao(10.2, 3.2, 1.9, "#FF5C6A", 13, 0) + balao(15.8, 3, 1.8, "#00C8E8", 13, 0.9) + balao(13, 2.2, 2.1, "#FFD45C", 13, 1.6) + balao(4, 3.6, 1.5, "#2EE59D", 5, 0.4) + balao(22.2, 3.2, 1.6, "#A66BFF", 21.4, 1.2); },
+    republica: function () {
+      return '<path d="M13 1.6 V7.3 M10 4.4 H16.2" stroke="#9CC8FF" stroke-width=".3" opacity=".5"/>' +
+        pisca(estrela(13, 1.5, 1.4, "#FFFFFF"), 1.6, 0) + pisca(estrela(13, 7.4, 1.6, "#FFDF00"), 1.6, 0.8) + pisca(estrela(9.8, 4.4, 1.2, "#9CC8FF"), 1.6, 0.4) + pisca(estrela(16.4, 3.9, 1.1, "#FFFFFF"), 1.6, 1.2) + estrela(14.7, 5.7, 0.6, "#FFFFFF") +
+        pisca(estrela(3.8, 3, 0.8, "#9CC8FF") + estrela(20.8, 6.6, 0.7, "#FFDF00"), 1.2, 0.3, 0.1) + pisca(estrela(6.4, 6.8, 0.6, "#FFFFFF") + estrela(23.6, 2.4, 0.9, "#FFFFFF"), 1.2, 0.9, 0.1);
+    }
+  };
+
+  // enfeite pequeno em cima do quadradinho do mês, com o tema daquele mês;
+  // só o do mês atual se mexe (e nada se mexe com "reduzir movimento" ligado)
   function enfeiteHtml(ano, mi) {
     var t = MESES[mi];
     if (!t) return "";
-    var cores = t.enfCores, n = cores.length, passo = 10, d = "", fio = "";
-    var unico = t.enf === "sp" || t.enf === "brasil";
-    if (unico) { n = 1; passo = 13; }
-    var larg = passo * n, id = "enf" + ano + "_" + mi;
+    var hoje = new Date();
+    VIVO = ano === hoje.getFullYear() && mi === hoje.getMonth() && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var id = "enf" + ano + "_" + mi, cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (VIVO ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
+    var cena = CENAS[t.tema];
+    if (cena) {
+      // pontinhos leves espalhados (sem padrão regular) + a cena no centro
+      var pts = [[3, 6.5], [9, 2], [15.5, 7.2], [21, 3], [27, 6], [33, 1.8]], d = "";
+      pts.forEach(function (p, k) { d += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".7" fill="' + cores[k % cores.length] + '"/>'; });
+      return abre + '<svg width="100%" height="9"><defs><pattern id="' + id + '" width="37" height="9" patternUnits="userSpaceOnUse">' + d + '</pattern></defs><rect width="100%" height="9" fill="url(#' + id + ')" opacity=".55"/>' +
+        '<svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + cena() + '</svg></svg></span>';
+    }
+    // varal repetido: pisca-pisca (Natal) ou bandeirinhas (junho)
+    var n = cores.length, passo = 10, larg = passo * n, v = "";
     for (var k = 0; k < n; k++) {
       var x = k * passo + passo / 2, c = cores[k];
-      switch (t.enf) {
-        case "luzes": d += '<rect x="' + (x - 0.9) + '" y="1.6" width="1.8" height="1.4" fill="#7C8A96"/><ellipse cx="' + x + '" cy="5.2" rx="2" ry="2.6" fill="' + c + '"/>'; break;
-        case "bandeirinhas": d += '<path d="M' + (x - 3.2) + ' 1.4 H' + (x + 3.2) + ' V8 L' + x + ' 6 L' + (x - 3.2) + ' 8 Z" fill="' + c + '"/>'; break;
-        case "estrelas": d += '<path d="M' + x + ' 1 L' + (x + 1.1) + ' 3.6 L' + (x + 3.6) + ' 3.8 L' + (x + 1.7) + ' 5.4 L' + (x + 2.3) + ' 8 L' + x + ' 6.6 L' + (x - 2.3) + ' 8 L' + (x - 1.7) + ' 5.4 L' + (x - 3.6) + ' 3.8 L' + (x - 1.1) + ' 3.6 Z" fill="' + c + '"/>'; break;
-        case "folhas": d += '<path d="M' + x + ' 1 Q' + (x + 3.4) + ' 4.5 ' + x + ' 8 Q' + (x - 3.4) + ' 4.5 ' + x + ' 1 Z" transform="rotate(' + (k % 2 ? 30 : -30) + ' ' + x + ' 4.5)" fill="' + c + '"/>'; break;
-        case "fogos":
-          for (var r = 0; r < 8; r++) { var an = r * Math.PI / 4, cx = Math.cos(an), sy = Math.sin(an); d += '<line x1="' + (x + cx * 1.3).toFixed(2) + '" y1="' + (4.5 + sy * 1.3).toFixed(2) + '" x2="' + (x + cx * 3.8).toFixed(2) + '" y2="' + (4.5 + sy * 3.8).toFixed(2) + '" stroke="' + c + '" stroke-width=".9" stroke-linecap="round"/>'; }
-          break;
-        case "confete": d += k % 2 ? '<rect x="' + (x - 1) + '" y="2" width="2" height="4" transform="rotate(35 ' + x + ' 4)" fill="' + c + '"/>' : '<circle cx="' + x + '" cy="' + (k % 4 ? 6 : 3.4) + '" r="1.6" fill="' + c + '"/>'; break;
-        case "ovos": d += '<path d="M' + x + ' 1 C' + (x + 3) + ' 1 ' + (x + 3) + ' 8 ' + x + ' 8 C' + (x - 3) + ' 8 ' + (x - 3) + ' 1 ' + x + ' 1 Z" fill="' + c + '"/><path d="M' + (x - 2.4) + ' 5 l1.2 -1 1.2 1 1.2 -1 1.2 1" stroke="#fff" stroke-width=".7" fill="none" opacity=".9"/>'; break;
-        case "engrenagens": d += '<circle cx="' + x + '" cy="4.5" r="3.1" fill="none" stroke="' + c + '" stroke-width="1.4" stroke-dasharray="1.2 1.2"/><path fill-rule="evenodd" fill="' + c + '" d="M' + (x - 2.3) + ' 4.5 a2.3 2.3 0 1 0 4.6 0 a2.3 2.3 0 1 0 -4.6 0 Z M' + (x - 0.9) + ' 4.5 a.9 .9 0 1 0 1.8 0 a.9 .9 0 1 0 -1.8 0 Z"/>'; break;
-        case "pipas": d += '<path d="M' + x + ' 0.6 L' + (x + 2.6) + ' 3.4 L' + x + ' 6.6 L' + (x - 2.6) + ' 3.4 Z" fill="' + c + '"/><path d="M' + x + ' 6.6 q1 1 0 1.6 t0 1" stroke="' + c + '" stroke-width=".6" fill="none"/>'; break;
-        case "baloes": d += '<ellipse cx="' + x + '" cy="3.4" rx="2.3" ry="2.8" fill="' + c + '"/><path d="M' + x + ' 6.2 q.8 1.2 0 2.6" stroke="#9AA8B4" stroke-width=".5" fill="none"/>'; break;
-        case "sp": d += '<g transform="translate(' + (x - 5) + ' 1)"><rect width="10" height="7" rx=".6" fill="#FFFFFF"/><rect y="1.4" width="10" height="1.4" fill="#1F2933"/><rect y="4.2" width="10" height="1.4" fill="#1F2933"/><rect width="4" height="3.4" fill="#E0283C"/><circle cx="2" cy="1.7" r="1" fill="#fff"/></g>'; break;
-        case "brasil": d += '<g transform="translate(' + (x - 5) + ' 1)"><rect width="10" height="7" rx=".6" fill="#00B347"/><path d="M5 .8 L9.2 3.5 L5 6.2 L.8 3.5 Z" fill="#FFDF00"/><circle cx="5" cy="3.5" r="1.6" fill="#2F6BFF"/></g>'; break;
-      }
+      v += t.enf === "luzes"
+        ? '<rect x="' + (x - 0.9) + '" y="1.6" width="1.8" height="1.4" fill="#7C8A96"/>' + pisca('<ellipse cx="' + x + '" cy="5.2" rx="2" ry="2.6" fill="' + c + '"/>', 1.2, (k % 2) * 0.6 + (k % 3) * 0.2, 0.2)
+        : gira('<path d="M' + (x - 3.2) + ' 1.4 H' + (x + 3.2) + ' V8 L' + x + ' 6 L' + (x - 3.2) + ' 8 Z" fill="' + c + '"/>', x, 1.4, 9, 1.6 + (k % 3) * 0.2, k * 0.25);
     }
-    if (t.enf === "luzes" || t.enf === "bandeirinhas") fio = '<path d="M0 1.4 Q' + (larg / 2) + ' 2.6 ' + larg + ' 1.4" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>';
-    if (unico) return '<span class="la-enfeite la-enf-' + t.enf + '" aria-hidden="true" title="' + t.titulo + '"><svg width="100%" height="9" viewBox="0 0 13 9" preserveAspectRatio="xMidYMid meet">' + d + '</svg></span>';
-    return '<span class="la-enfeite la-enf-' + t.enf + '" aria-hidden="true" title="' + t.titulo + '"><svg width="100%" height="9"><defs><pattern id="' + id + '" width="' + larg + '" height="9" patternUnits="userSpaceOnUse">' + fio + d + '</pattern></defs><rect width="100%" height="9" fill="url(#' + id + ')"/></svg></span>';
+    var fio = '<path d="M0 1.4 Q' + (larg / 2) + ' 2.6 ' + larg + ' 1.4" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>';
+    return abre + '<svg width="100%" height="9"><defs><pattern id="' + id + '" width="' + larg + '" height="9" patternUnits="userSpaceOnUse">' + fio + v + '</pattern></defs><rect width="100%" height="9" fill="url(#' + id + ')"/></svg></span>';
   }
 
   // ---------- desenho ----------
