@@ -1649,23 +1649,15 @@
       if (alvo) { e.preventDefault(); navegarPara("detalhe-dolar"); return; }
       const acao = e.target.closest('#tickerTape [data-acao="ir-acao"]');
       if (acao) { e.preventDefault(); navegarPara("detalhe-acao", acao.dataset.id); return; }
-      // bolinha com o total de feriados: abre o calendário do mês
-      const qtdLA = e.target.closest('#linhaAno .la-qtd');
-      if (qtdLA) { e.preventDefault(); e.stopPropagation(); abrirFeriadosMes(new Date().getFullYear(), +qtdLA.dataset.mi); return; }
-      // um toque no mês: seleciona e o Dashboard mostra os dados dele;
-      // dois toques seguidos: abre o calendário do mês
+      // um toque no mês (ou na bolinha de feriados): o Dashboard passa a mostrar
+      // os dados dele e o calendário do mês abre por cima; ao fechar, o Dashboard
+      // já está no mês tocado
       const mesLA = e.target.closest('#linhaAno .la-mes');
       if (mesLA) {
-        e.preventDefault();
+        e.preventDefault(); e.stopPropagation();
         const chave = mesLA.dataset.mes || `${new Date().getFullYear()}-${String(+mesLA.dataset.ferMes + 1).padStart(2, "0")}`;
-        const agora = Date.now();
-        if (cliqueMesLA.chave === chave && agora - cliqueMesLA.t < 450) {
-          cliqueMesLA = {};
-          abrirFeriadosMes(+chave.slice(0, 4), +chave.slice(5, 7) - 1);
-          return;
-        }
-        cliqueMesLA = { chave, t: agora };
         selecionarMesDash(chave);
+        abrirFeriadosMes(+chave.slice(0, 4), +chave.slice(5, 7) - 1);
         return;
       }
     });
@@ -3273,7 +3265,6 @@
     document.getElementById("calfAnt").onclick = () => { fecharBalaoFeriado(); abrirFeriadosMes(ano, mi - 1); };
     document.getElementById("calfProx").onclick = () => { fecharBalaoFeriado(); abrirFeriadosMes(ano, mi + 1); };
   }
-  let cliqueMesLA = {};
   function selecionarMesDash(chave) {
     const novo = chave === F.mesAtual() ? null : chave;
     if (novo === mesDash) return;
