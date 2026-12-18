@@ -193,7 +193,7 @@
     for (var k = 0; k < n; k++) {
       var x = k * passo + passo / 2, c = cores[k];
       v += t.enf === "luzes"
-        ? '<rect x="' + (x - 0.9) + '" y="1.6" width="1.8" height="1.4" fill="#7C8A96"/>' + pisca('<ellipse cx="' + x + '" cy="5.2" rx="2" ry="2.6" fill="' + c + '"/>', 1.2, (k % 2) * 0.6 + (k % 3) * 0.2, 0.2)
+        ? '<rect x="' + (x - 0.9) + '" y="1.6" width="1.8" height="1.4" fill="#7C8A96"/>' + pisca('<ellipse cx="' + x + '" cy="5.2" rx="2" ry="2.6" fill="' + c + '"/>', 3.4, (k % 2) * 1.7 + (k % 3) * 0.5, 0.5)
         : gira('<path d="M' + (x - 3.2) + ' 1.4 H' + (x + 3.2) + ' V8 L' + x + ' 6 L' + (x - 3.2) + ' 8 Z" fill="' + c + '"/>', x, 1.4, 9, 1.6 + (k % 3) * 0.2, k * 0.25);
     }
     var fio = '<path d="M0 1.4 Q' + (larg / 2) + ' 2.6 ' + larg + ' 1.4" stroke="#9AA8B4" stroke-width=".6" fill="none" opacity=".7"/>';
