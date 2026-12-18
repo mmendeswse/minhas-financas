@@ -17,8 +17,14 @@
   const idCliente = () => global.MM_DRIVE_CLIENT_ID || CLIENT_ID_PADRAO;
   const ESCOPO = "https://www.googleapis.com/auth/drive.file";
   const CHAVE = "mullerMendes:drive";
-  // seletor de pasta do Google (Picker): chave de API e número do projeto
-  // chave restrita ao site do app (mmendeswse.github.io) e à Google Picker API
+  // seletor de pasta do Google (Picker): chave de API e número do projeto.
+  // Esta chave é PÚBLICA por natureza: o Picker roda no navegador e o Google
+  // exige a chave ali, então qualquer site estático a entrega a quem abre a
+  // página (não existe como escondê-la sem um servidor). O que a protege é a
+  // restrição no Google Cloud: só aceitar pedidos vindos de
+  // https://mmendeswse.github.io/* e só para a Google Picker API.
+  // Não use esta chave para mais nada e não coloque aqui chaves secretas
+  // (client secret, conta de serviço, tokens): essas nunca vão para o código.
   const API_KEY_PADRAO = "AIzaSyDWy8r34Mo2g0-Zp4qBDIGhPXY9EhpJm5g";
   const apiKey = () => global.MM_DRIVE_API_KEY || API_KEY_PADRAO;
   const APP_ID = "951379835330";

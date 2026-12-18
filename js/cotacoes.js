@@ -112,7 +112,8 @@
   function buscarUmComHistorico(ticker, token, faixa) {
     var params = [];
     if (faixa) params.push("range=" + faixa, "interval=1d");
-    if (token) params.push("token=" + encodeURIComponent(token));
+    // o token vai só no cabeçalho (Authorization), nunca no endereço: endereços
+    // ficam gravados em históricos e registros de servidores pelo caminho
     var url = URL_BRAPI + encodeURIComponent(ticker) + (params.length ? "?" + params.join("&") : "");
     var opts = { cache: "no-store", headers: token ? { Authorization: "Bearer " + token } : {} };
     return comTimeout(fetch(url, opts).then(function (r) {
@@ -428,8 +429,8 @@
   function listaBrapi(tipo, token) {
     var todos = [];
     var pagina = function (n) {
-      var url = "https://brapi.dev/api/quote/list?type=" + tipo + "&sortBy=volume&sortOrder=desc&limit=100&page=" + n + (token ? "&token=" + encodeURIComponent(token) : "");
-      return comTimeout(fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), 12000).then(function (j) {
+      var url = "https://brapi.dev/api/quote/list?type=" + tipo + "&sortBy=volume&sortOrder=desc&limit=100&page=" + n;
+      return comTimeout(fetch(url, { cache: "no-store", headers: token ? { Authorization: "Bearer " + token } : {} }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), 12000).then(function (j) {
         (j.stocks || []).forEach(function (x) {
           if (x && x.stock && Number(x.close) > 0) todos.push({ t: String(x.stock).toUpperCase(), n: x.name || "", preco: Number(x.close), variacaoPct: Number(x.change) || 0, volume: Number(x.volume) || 0 });
         });
