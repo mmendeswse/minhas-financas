@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.747";
+  const VERSAO_APP = "3.6.748";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3138,11 +3138,9 @@
       .map((f) => ({ ...f, d1: f.inicio < ini ? 1 : +f.inicio.slice(8), d2: f.fim > fimM ? ult : +f.fim.slice(8) }))
       .sort((a, b) => a.d1 - b.d1 || (a.tipo === "recesso") - (b.tipo === "recesso"));
   }
-  // emoji do feriado no final do nome (js/feriados.js)
-  const emojiFer = (nome) => {
-    const e = window.Feriados && window.Feriados.emoji ? window.Feriados.emoji(nome) : "";
-    return e ? ` <span class="fer-emoji" aria-hidden="true">${e}</span>` : "";
-  };
+  // enfeite animado do feriado no final do nome (o mesmo desenho do enfeite do
+  // mês; os feriados sem enfeite de mês têm um desenho próprio, em js/festa.js)
+  const emojiFer = (nome) => (window.Festa && window.Festa.iconeFeriado ? window.Festa.iconeFeriado(nome) : "");
   const dataCurtaFer = (f, mi) => {
     const dd = (n) => `${String(n).padStart(2, "0")}/${String(mi + 1).padStart(2, "0")}`;
     return f.d1 === f.d2 ? dd(f.d1) : `${dd(f.d1)} a ${dd(f.d2)}`;
