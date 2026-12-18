@@ -200,7 +200,7 @@
     return g;
   }
   function semFeriadoHtml(viewBox) {
-    return '<svg class="fer-icone" width="22" height="20" viewBox="' + (viewBox || "8 0 10 9") + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + semFeriadoSvg() + '</svg>';
+    return '<svg class="fer-icone" width="18" height="16" viewBox="' + (viewBox || "8 0 10 9") + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + semFeriadoSvg() + '</svg>';
   }
 
   // ---------- desenho pequeno de cada feriado (lista do calendário do mês) ----------
@@ -299,7 +299,7 @@
     else if (MINI[t]) g = MINI[t](13);
     else g = CENAS[t]();
     // desenho próprio: quadradinho (só o meio da faixa); cena do mês: a faixa inteira
-    return '<svg class="fer-icone" ' + (larga ? 'width="58" height="20" viewBox="0 0 26 9"' : 'width="22" height="20" viewBox="8 0 10 9"') +
+    return '<svg class="fer-icone" ' + (larga ? 'width="46" height="16" viewBox="0 0 26 9"' : 'width="18" height="16" viewBox="8 0 10 9"') +
       ' preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + g + '</svg>';
   }
 

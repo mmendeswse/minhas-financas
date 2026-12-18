@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.750";
+  const VERSAO_APP = "3.6.751";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3141,6 +3141,13 @@
   // enfeite animado do feriado no final do nome (o mesmo desenho do enfeite do
   // mês; os feriados sem enfeite de mês têm um desenho próprio, em js/festa.js)
   const emojiFer = (nome) => (window.Festa && window.Festa.iconeFeriado ? window.Festa.iconeFeriado(nome) : "");
+  // nome + enfeite: a última palavra vai grudada no enfeite, para ele nunca cair
+  // sozinho na linha de baixo (fica sempre logo depois do texto, na mesma linha)
+  const nomeComIcone = (nome, chave) => {
+    const ic = emojiFer(chave === undefined ? nome : chave);
+    const t = String(nome || ""), i = t.lastIndexOf(" ");
+    return ic ? `${esc(t.slice(0, i + 1))}<span class="fer-fim">${esc(t.slice(i + 1))}${ic}</span>` : esc(t);
+  };
   const dataCurtaFer = (f, mi) => {
     const dd = (n) => `${String(n).padStart(2, "0")}/${String(mi + 1).padStart(2, "0")}`;
     return f.d1 === f.d2 ? dd(f.d1) : `${dd(f.d1)} a ${dd(f.d2)}`;
@@ -3164,7 +3171,7 @@
     b.id = "ferBalao"; b.className = "fer-balao"; b.setAttribute("role", "dialog");
     b.innerHTML = itens.map((f) => `<div class="fb-item">
         <div class="fb-topo"><i class="fer-ponto ${f.tipo}"></i><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b><span class="dim">${dataCurtaFer(f, mi)}</span></div>
-        <div class="fb-nome">${esc(f.nome)}${emojiFer(f.nome)}</div>
+        <div class="fb-nome">${nomeComIcone(f.nome)}</div>
         ${f.desc ? `<div class="fb-desc dim">${esc(f.desc)}</div>` : ""}
       </div>`).join("") + (lancs.length ? `<div class="fb-item fb-lancs">${lancs.map((it) =>
         `<div class="fb-lanc"><span><span class="lm-emoji">${emojiDe(it)}</span>${esc(it.descricao || "")}</span><b>${it.sinal}${brl(it.valor)}</b></div>`).join("")}</div>` : "");
@@ -3199,9 +3206,9 @@
     return [...lista.filter((f) => f.tipo !== "recesso"), ...out].sort((a, b) => a.d1 - b.d1 || (a.tipo === "recesso") - (b.tipo === "recesso"));
   }
   function listaFeriadosHtml(lista, mi) {
-    if (!lista.length) return '<div class="fer-lista"><h4>Feriados e recessos</h4><div class="kv"><span class="dim">Nenhum feriado' + emojiFer("") + '</span><b>—</b></div></div>';
+    if (!lista.length) return '<div class="fer-lista"><h4>Feriados e recessos</h4><div class="kv"><span class="dim">' + nomeComIcone("Nenhum Feriado", "") + '</span><b>—</b></div></div>';
     return `<div class="fer-lista"><h4>Feriados e recessos</h4>${juntarRecessos(lista).map((f) =>
-      `<div class="kv"><span class="dim"><i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · ${esc(f.nome)}${emojiFer(f.nome)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
+      `<div class="kv"><span class="dim"><i class="fer-ponto ${f.tipo}"></i>${dataCurtaFer(f, mi)} · ${nomeComIcone(f.nome)}</span><b class="fer-tipo ${f.tipo}">${esc(f.rotulo)}</b></div>`).join("")}</div>`;
   }
   // calendário do mês com os feriados, pontos facultativos e recessos marcados;
   // as setas passam para o mês anterior/seguinte
@@ -3241,8 +3248,10 @@
     for (let n = 1; n <= diasM; n++) {
       const doDia = lista.filter((f) => n >= f.d1 && n <= f.d2);
       const ld = lancsDia(n), temE = ld.some((x) => x.cor === "up"), temD = ld.some((x) => x.cor === "down");
-      const mov = ld.length ? `<i class="calf-mov">${temE ? '<b class="e"></b>' : ""}${temD ? '<b class="d"></b>' : ""}</i>` : "";
       const dia1 = doDia.find((f) => f.tipo === "feriado") || doDia.find((f) => f.tipo === "ponto");
+      // enfeite pequenininho do feriado em cima do número (as bolinhas continuam embaixo)
+      const orn = dia1 ? emojiFer(dia1.nome).replace(/width="\d+" height="\d+" viewBox="([^"]+)"/, (m, vb) => vb === "0 0 26 9" ? `width="22" height="8" viewBox="${vb}"` : `width="11" height="10" viewBox="${vb}"`) : "";
+      const mov = (orn ? `<em class="calf-orn">${orn}</em>` : "") + (ld.length ? `<i class="calf-mov">${temE ? '<b class="e"></b>' : ""}${temD ? '<b class="d"></b>' : ""}</i>` : "");
       const rec = doDia.some((f) => f.tipo === "recesso");
       const sem = new Date(ano, mi, n).getDay();
       const cls = ["calf-dia", dia1 ? dia1.tipo : "", rec ? "rec" : "", sem === 0 || sem === 6 ? "fds" : "", ehHoje(n) ? "hoje" : ""].filter(Boolean).join(" ");

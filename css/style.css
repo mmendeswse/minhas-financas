@@ -3705,13 +3705,21 @@ button.la-mes.futuro { cursor: pointer; }
 .fer-balao .fb-topo .dim { margin-left: auto; font-variant-numeric: tabular-nums; }
 .fer-balao .fb-nome { margin-top: 4px; font-weight: 700; font-size: 14px; }
 /* enfeite animado do feriado no final do nome (lista do mês e balão do dia) */
-.fer-icone { display: inline-block; margin-left: 6px; vertical-align: -5px; overflow: visible; }
+/* a última palavra do nome e o enfeite andam juntos (o enfeite nunca desce sozinho) */
+.fer-fim { white-space: nowrap; }
+.fer-icone { display: inline-block; margin-left: 5px; vertical-align: -3px; overflow: visible; }
 .fer-balao .fb-desc { margin-top: 4px; font-size: 12px; }
 .lm-emoji { display: inline-block; width: 1.4em; margin-right: 6px; text-align: center; }
 .fer-lista .kv.lm-saldo { border-top: 1px solid var(--linha-2); font-weight: 800; } .fer-lista .kv.lm-saldo > span { font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; color: var(--dim); }
 /* calendário: bolinhas de entradas (verde) e despesas (vermelho) embaixo do número */
 .calf-mov { position: absolute; left: 0; right: 0; bottom: 12%; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
 .calf-mov b { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--painel); }
+/* enfeite pequenininho do feriado em cima do número: sempre por dentro do círculo */
+.calf-dia.feriado, .calf-dia.ponto { overflow: hidden; }
+.calf-dia:has(.calf-orn) { padding-top: 16%; }
+.calf-orn { position: absolute; left: 0; right: 0; top: 11%; display: flex; justify-content: center; pointer-events: none; }
+.calf-orn .fer-icone { margin: 0; vertical-align: 0; padding: 1px 2px; border-radius: 5px; background: rgba(10,16,24,.45); box-sizing: content-box; }
+.calf-dia:has(.calf-orn) .calf-mov { bottom: 9%; }
 .calf-mov b.e { background: var(--up); }
 .calf-mov b.d { background: #FF8A95; }
 .calf-dia.feriado .calf-mov b, .calf-dia.ponto .calf-mov b { box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); }
