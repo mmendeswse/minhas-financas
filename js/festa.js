@@ -286,9 +286,27 @@
     [/constitucionalista|9 de julho/i, "novejulho"], [/independ/i, "independencia"], [/aparecida/i, "aparecida"],
     [/servidor/i, "servidor"], [/finados/i, "finados"], [/rep[úu]blica/i, "republica"], [/zumbi|consci[êe]ncia negra/i, "consciencia"]
   ];
+  // ponto facultativo: o mesmo desenho para todos — uma xícara de café amarela
+  // (a cor do ponto facultativo) com a fumacinha subindo: dia de folga opcional.
+  // Com "reduzir movimento" a fumaça só aparece e some, sem subir.
+  function pontoSvg() {
+    var g = '<path d="M9.9 8.4 H16.1" stroke="#C9A21E" stroke-width=".55" stroke-linecap="round"/>' +
+      '<path d="M15.1 4.9 Q16.8 4.9 16.8 5.95 Q16.8 7 15.1 7" fill="none" stroke="#FFD23F" stroke-width=".55"/>' +
+      '<path d="M10.5 4.3 H15.3 V6.4 Q15.3 7.9 12.9 7.9 Q10.5 7.9 10.5 6.4 Z" fill="#FFD23F"/>' +
+      '<path d="M10.5 4.3 H15.3" stroke="#FFE680" stroke-width=".35"/>';
+    [11.7, 12.9, 14.1].forEach(function (x, k) {
+      var fio = '<path d="M' + x + ' 3.7 q-.5 -.55 0 -1.1 q.5 -.55 0 -1.1" fill="none" stroke="#E8EEF3" stroke-width=".35" stroke-linecap="round"';
+      if (!PISCA) { g += fio + ' opacity=".7"/>'; return; }
+      var sobe = VIVO ? '<animateTransform attributeName="transform" type="translate" values="0 .4;0 -.5"' + rep(2.4, k * 0.8) + '/>' : "";
+      g += fio + ' opacity="0"><animate attributeName="opacity" values="0;.9;0" keyTimes="0;.4;1"' + rep(2.4, k * 0.8) + '/>' + sobe + '</path>';
+    });
+    return g;
+  }
+
   // svg pequeno e animado do feriado (vazio se o nome não for conhecido);
   // com "reduzir movimento" ligado só pisca, sem se mexer
-  function iconeFeriado(nome) {
+  function iconeFeriado(nome, tipo) {
+    if (tipo === "ponto") { PISCA = true; VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); return '<svg class="fer-icone" width="18" height="16" viewBox="8 0 10 9" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + pontoSvg() + '</svg>'; }
     if (nome === "") { PISCA = true; VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); return semFeriadoHtml(); }
     var achou = DESENHO_FERIADO.find(function (d) { return d[0].test(String(nome || "")); });
     if (!achou) return "";
