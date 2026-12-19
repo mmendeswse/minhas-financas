@@ -761,11 +761,12 @@ input, select, textarea,
 .sidebar[data-compacta="5"] .nav button { padding-left: 4px; padding-right: 4px; font-size: 9.5px; letter-spacing: 0; }
 .sidebar[data-compacta="5"] .nav button svg { display: none; }
 .sidebar[data-compacta="5"] .data-topbar { display: none; }
-.sidebar[data-compacta="5"] .logo-txt { display: none; }
+/* o nome do app ao lado do ícone fica até o último nível (7): antes de escondê-lo,
+   os nomes das guias são abreviados (INVESTIMENTOS → INVEST.) */
 
 .sidebar[data-compacta="6"] .nav button { padding-left: 3px; padding-right: 3px; font-size: 9px; letter-spacing: 0; }
 .sidebar[data-compacta="6"] .nav button svg { display: none; }
-.sidebar[data-compacta="6"] .data-topbar, .sidebar[data-compacta="6"] .logo-txt { display: none; }
+.sidebar[data-compacta="6"] .data-topbar { display: none; }
 .sidebar[data-compacta="6"] .status-vivo { padding-left: 8px; padding-right: 8px; }
 
 /* nunca rolar a barra para o lado — o recorte fica só nas guias, para
