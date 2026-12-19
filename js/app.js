@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.796";
+  const VERSAO_APP = "3.6.798";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3353,7 +3353,8 @@
         <span class="la-val">${brlSinal(sobra).replace(/R\$\s?/, () => '<span class="la-rs">R$\u00a0</span>')}</span>
       </button>`;
     }).join("");
-    el.innerHTML = `<div class="la-meses${mesDash ? " com-sel" : ""}">${meses}</div>`;
+    // embaixo, entre 06 e 07: "1º" de um lado e "2º" do outro (primeiro e segundo semestre)
+    el.innerHTML = `<div class="la-meses${mesDash ? " com-sel" : ""}">${meses}</div><div class="la-sem" aria-hidden="true"><span>1º</span><span>2º</span></div>`;
     // efeitos do tema de cada mês caindo de leve dentro da sua caixinha (js/festa.js)
     if (window.Festa && window.Festa.caixasMeses) window.Festa.caixasMeses(el.querySelector(".la-meses"), ano);
   }
