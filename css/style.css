@@ -3841,3 +3841,6 @@ button.la-mes.futuro { cursor: pointer; }
   .gauge-cometa { animation: cometa 3.6s ease-in-out infinite; }
   @keyframes cometa { 0%, 8% { stroke-dashoffset: 0; opacity: 0; } 14% { opacity: .85; } 68% { stroke-dashoffset: var(--fim); opacity: .85; } 80%, 100% { stroke-dashoffset: var(--fim); opacity: 0; } }
 }
+
+/* quantidade do ativo (Ações, Cripto) alinhada à direita da descrição, em todas as linhas */
+.extrato-linha .desc .qtd-dir { float: right; margin-left: 12px; font-variant-numeric: tabular-nums; }
