@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.800";
+  const VERSAO_APP = "3.6.801";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -4193,15 +4193,17 @@
     abrirModal(`
       <h3 class="extrato-cab-banco"><span>${h.titulo}</span><b class="${corSinal(h.total)}${classe === "dividas" ? " cab-divida" : ""}">${brlSinal(h.total)}</b></h3>
       ${h.html}
-      <div class="modal-acoes">
+      ${classe === "dividas" ? "" : `<div class="modal-acoes">
         <button class="btn primario salvar" id="btnIrPainel">Abrir</button>
         <button class="btn" id="btnVoltarPainel">Voltar</button>
         <button class="btn" id="btnFecharPainel">Fechar</button>
-      </div>`);
+      </div>`}`);   // Dívidas: sem os botões de baixo (fecha tocando fora do quadro ou com Esc)
     document.getElementById("modal").classList.add("modal-extrato", classe === "bancos" ? "modal-bancos" : classe === "dividas" ? "modal-dividas" : "modal-classe");
-    document.getElementById("btnIrPainel").onclick = () => { fecharModal(); navegarPara(secao); };
-    document.getElementById("btnVoltarPainel").onclick = () => explicarKPI(origemHistorico || "patrimonio");
-    document.getElementById("btnFecharPainel").onclick = fecharModal;
+    if (classe !== "dividas") {
+      document.getElementById("btnIrPainel").onclick = () => { fecharModal(); navegarPara(secao); };
+      document.getElementById("btnVoltarPainel").onclick = () => explicarKPI(origemHistorico || "patrimonio");
+      document.getElementById("btnFecharPainel").onclick = fecharModal;
+    }
     const ext = document.querySelector("#modal .extrato-banco");
     if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
     ajustarLarguraHistorico();
@@ -6508,7 +6510,7 @@
     return `
       <div class="grid g-top">
         <div class="c12">${card("c12", `Despesas ${resumoPills([["pago", "Pagas", "+" + brl(totalMes), totalMes], ["prevista", "Previstas", "−" + brl(emAberto), emAberto], ["atrasado", "Atrasadas", "−" + brl(atrasadas), atrasadas]], "filtrar-despesas", filtroDespesas)}`, "",
-          `${abasMeses12("mes-despesas", mesDespesas, "anoDespesas", anosDisponiveis(d))}<button class="btn so-icone" data-acao="ir-cartoes" title="Cartões de crédito" aria-label="Cartões de crédito"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M2.5 8h15M5.5 12.5h3"/></svg><span class="rot">CARTÕES</span></button><button class="btn primario so-icone" data-acao="nova-despesa" title="Nova despesa" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`,
+          `${abasMeses12("mes-despesas", mesDespesas, "anoDespesas", anosDisponiveis(d))}<button class="btn primario so-icone" data-acao="nova-despesa" title="Nova despesa" aria-label="Novo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ICONES.mais}</svg><span class="rot">NOVO</span></button>`,
           corpo)}</div>
       </div>
     `;
@@ -7615,7 +7617,7 @@
       ${voltar}
       <div class="grid g-top">
         <div class="c12">${card("", `${m}/BRL <span class="selo-tag selo-acao">cripto</span>`,
-          `${CRIPTOS[m].toLowerCase()} · AwesomeAPI`,
+          `${CRIPTOS[m]}`,
           `${botoesIndicadores()}${abasPeriodo()}<button class="btn so-icone" data-acao="buscar-cotacoes" title="Buscar cotações agora" aria-label="Buscar">↻ <span class="rot">Buscar</span></button>${btnQtd}`,
           filtrada.length >= 2
             ? `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-cripto"></canvas></div>`
@@ -10083,7 +10085,10 @@
         }
         const alternar = () => { velasDolar = !velasDolar; renderRota(); };
         const vc = velasCriptoPeriodo(m);
-        if (velasDolar && vc.velas.length >= 2) G.renderVelas("graf-cripto", vc.velas, { visiveis: vc.visiveis, casas: 2, linhaAtual: atual, corAtual: "#FFD633", rotuloAtual: "Valor Atual", sobreposicoes: sobreposicoesAcao(vc.velas), ...indicadoresVelas(), aoClicar: alternar, aoMudarJanela: marcarPeriodoDoZoom });
+        // valor máximo do período (a maior máxima das velas do período escolhido): linha
+        // tracejada igual à do valor atual, com o pontilhado da diferença entre os dois
+        const maxCripto = Math.max(0, ...vc.velas.slice(-vc.visiveis).map((p) => Number(p.maxima) || 0));
+        if (velasDolar && vc.velas.length >= 2) G.renderVelas("graf-cripto", vc.velas, { visiveis: vc.visiveis, casas: 2, linhaAtual: atual, corAtual: "#FFD633", rotuloAtual: "Valor Atual", linhaCompra: maxCripto, corCompra: "#FF8A3D", tracoCompra: [3, 4], rotuloCompra: "Máx.", curtoCompra: "Máx.", rotuloResultado: "Diferença", curtoResultado: "Dif.", quantidade: 0, sobreposicoes: sobreposicoesAcao(vc.velas), ...indicadoresVelas(), aoClicar: alternar, aoMudarJanela: marcarPeriodoDoZoom });
         else if (serie.length >= 2) G.renderPrecoAcao("graf-cripto", serie, 0, 0, { linhaAtual: atual, aoClicar: alternar });
         noticiasDaCripto(m, true);
         break;
@@ -10187,7 +10192,6 @@
           break;
 
         case "nova-despesa": abrirModalDespesa(null); break;
-        case "ir-cartoes": navegarPara("cartoes"); break;
         case "editar-despesa": abrirModalDespesa(id); break;
         case "excluir-despesa":
           confirmarExclusao("Excluir esta despesa?", () => { DADOS.despesas = DADOS.despesas.filter((x) => x.id !== id); salvarEAtualizar("Despesa excluída."); });
