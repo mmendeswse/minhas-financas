@@ -132,21 +132,57 @@
     },
     outono: function () { return '<path d="M.5 6.4 Q13 1.6 25.5 5.8" stroke="#8B5A2B" stroke-width=".6" fill="none"/>' + folha(3.6, 5, -50, "#FF8A3D", 0.9, 0) + folha(7.6, 3.6, 25, "#FFC233", 0.8, 0.4) + folha(11.8, 3.1, -15, "#E0603A", 1.1, 0.8) + folha(15.8, 3.3, 40, "#C9A227", 0.85, 1.2) + folha(19.8, 4.2, -30, "#FF8A3D", 1, 1.6) + folha(23.4, 5.2, 55, "#E0603A", 0.75, 2); },
     pascoa: function () {
-      var g = "";
-      for (var x = 0; x <= 26; x += 1.3) g += (x ? "L" : "M") + f(x) + " " + (x % 2.6 < 1.3 ? 8.9 : 7.7);
-      return '<path d="' + g + '" stroke="#7BD88F" stroke-width=".5" fill="none" opacity=".75"/>' +
-        // coelhinho fofo sentado: orelhas balançando juntas de leve, olhos com brilho, bochechas
-        // rosadas e boquinha sorrindo; dá pulinhos suaves
-        flutua(
-          gira('<ellipse cx="12.1" cy="2.4" rx=".75" ry="1.8" fill="#F4F1EA" transform="rotate(-10 12.1 4)"/><ellipse cx="12.1" cy="2.6" rx=".35" ry="1.2" fill="#FFB3C7" transform="rotate(-10 12.1 4)"/>', 12.2, 4, 6, 2.4, 0) +
-          gira('<ellipse cx="13.9" cy="2.4" rx=".75" ry="1.8" fill="#F4F1EA" transform="rotate(10 13.9 4)"/><ellipse cx="13.9" cy="2.6" rx=".35" ry="1.2" fill="#FFB3C7" transform="rotate(10 13.9 4)"/>', 13.8, 4, 6, 2.4, 0) +
-          '<ellipse cx="13" cy="7.7" rx="2.3" ry="1.25" fill="#F4F1EA"/><circle cx="13" cy="5.4" r="2.1" fill="#F4F1EA"/>' +
-          '<circle cx="11.7" cy="6.05" r=".42" fill="#FFB3C7" opacity=".75"/><circle cx="14.3" cy="6.05" r=".42" fill="#FFB3C7" opacity=".75"/>' +
-          '<ellipse cx="12.25" cy="5.2" rx=".3" ry=".38" fill="#3A2A33"/><ellipse cx="13.75" cy="5.2" rx=".3" ry=".38" fill="#3A2A33"/>' +
-          '<circle cx="12.35" cy="5.06" r=".11" fill="#fff"/><circle cx="13.85" cy="5.06" r=".11" fill="#fff"/>' +
-          '<ellipse cx="13" cy="5.85" rx=".28" ry=".2" fill="#FF8AC0"/><path d="M12.6 6.2 q.2 .32 .4 0 q.2 .32 .4 0" stroke="#B07A86" stroke-width=".16" fill="none" stroke-linecap="round"/>',
-          0.6, 1.6, 0) +
-        ovo(5, 6.1, 1, "#FFB3C7", 0) + ovo(8.2, 7, 0.7, "#B9D8FF", 0.4) + ovo(18, 7, 0.75, "#FFE59A", 0.8) + ovo(21.4, 6.1, 1, "#B8F2D0", 1.2) + ovo(24.6, 7.2, 0.6, "#D9C2FF", 0.2);
+      // ovo de Páscoa pintado: cor de base, faixa em zigue-zague, bolinhas e reflexo; balança de leve
+      function ovoPintado(x, y, e, c1, c2, ini) {
+        var z = "";
+        for (var k = 0; k <= 6; k++) z += (k ? "L" : "M") + f(-1.45 + k * 0.483) + " " + (k % 2 ? -0.8 : -0.1);
+        return gira('<g transform="translate(' + x + ' ' + y + ') scale(' + e + ')">' +
+          '<path d="M0 -2.7 C2.05 -2.7 2.1 2.3 0 2.3 C-2.1 2.3 -2.05 -2.7 0 -2.7Z" fill="' + c1 + '"/>' +
+          '<path d="' + z + '" stroke="' + c2 + '" stroke-width=".55" fill="none" stroke-linejoin="round"/>' +
+          '<rect x="-1.5" y=".45" width="3" height=".5" rx=".2" fill="' + c2 + '" opacity=".85"/>' +
+          '<circle cx="-.75" cy="1.55" r=".26" fill="#fff"/><circle cx=".2" cy="1.65" r=".26" fill="#fff"/><circle cx="1.05" cy="1.5" r=".22" fill="#fff"/>' +
+          '<ellipse cx="-.75" cy="-1.55" rx=".32" ry=".6" fill="#fff" opacity=".55" transform="rotate(-20 -.75 -1.55)"/></g>', x, y + 2.2 * e, 8, 1.8, ini);
+      }
+      // gramado em duas camadas, com florzinhas
+      var g1 = "", g2 = "";
+      for (var x = 0; x <= 26; x += 0.9) { g1 += (x ? "L" : "M") + f(x) + " " + ((x / 0.9) % 2 < 1 ? 9 : 7.9); g2 += (x ? "L" : "M") + f(x + 0.45) + " " + ((x / 0.9) % 2 < 1 ? 9 : 8.3); }
+      var flor = function (x, y, c) { return '<g>' + [0, 1, 2, 3, 4].map(function (i) { var an = i * 1.2566; return '<circle cx="' + f(x + Math.cos(an) * 0.42) + '" cy="' + f(y + Math.sin(an) * 0.42) + '" r=".3" fill="' + c + '"/>'; }).join("") + '<circle cx="' + x + '" cy="' + y + '" r=".22" fill="#FFB020"/></g>'; };
+      // borboleta batendo as asas (asas encolhem e abrem)
+      var asa = function (cx, cy, rx, ry, c, lado) {
+        return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + c + '">' +
+          (VIVO ? '<animate attributeName="rx" values="' + rx + ';' + f(rx * 0.25) + ';' + rx + '" dur=".5s" repeatCount="indefinite"/><animate attributeName="cx" values="' + cx + ';' + f(cx - lado * rx * 0.75) + ';' + cx + '" dur=".5s" repeatCount="indefinite"/>' : "") + '</ellipse>';
+      };
+      var borboleta = flutua('<g>' + asa(20.1, 1.6, 0.85, 0.7, "#FFB3C7", -1) + asa(21.9, 1.6, 0.85, 0.7, "#FFB3C7", 1) + asa(20.3, 2.5, 0.6, 0.5, "#FFD6E2", -1) + asa(21.7, 2.5, 0.6, 0.5, "#FFD6E2", 1) +
+        '<rect x="20.85" y="1" width=".3" height="2.1" rx=".15" fill="#5A3A4A"/></g>', 0.8, 2.2, 0);
+      // o coelhinho sentado segurando um ovinho; pisca, mexe as orelhas (uma de cada vez) e dá pulinhos
+      var pelo = "#FBF8F3", rosa = "#FFB3C7";
+      var orelha = function (cx, ang, ini) {
+        return gira('<g transform="rotate(' + ang + ' ' + cx + ' 4)"><ellipse cx="' + cx + '" cy="2.3" rx=".78" ry="1.85" fill="' + pelo + '"/><ellipse cx="' + cx + '" cy="2.5" rx=".36" ry="1.25" fill="' + rosa + '"/></g>', cx, 4, 7, 2.6, ini);
+      };
+      var olho = function (x) {
+        return '<ellipse cx="' + x + '" cy="5.2" rx=".33" ry=".42" fill="#3A2A33">' + (VIVO ? '<animate attributeName="ry" values=".42;.42;.06;.42" keyTimes="0;.9;.95;1" dur="3.4s" repeatCount="indefinite"/>' : "") + '</ellipse>' +
+          '<circle cx="' + f(x + 0.11) + '" cy="5.05" r=".12" fill="#fff"/>';
+      };
+      var coelho = flutua(
+        orelha(12.1, -12, 0) + orelha(13.9, 12, 1.3) +
+        '<ellipse cx="13" cy="7.75" rx="2.35" ry="1.3" fill="' + pelo + '"/>' +
+        '<ellipse cx="11.85" cy="8.75" rx=".8" ry=".36" fill="' + pelo + '"/><ellipse cx="14.15" cy="8.75" rx=".8" ry=".36" fill="' + pelo + '"/>' +
+        '<circle cx="13" cy="5.4" r="2.1" fill="' + pelo + '"/>' +
+        '<circle cx="11.7" cy="6.05" r=".42" fill="' + rosa + '" opacity=".75"/><circle cx="14.3" cy="6.05" r=".42" fill="' + rosa + '" opacity=".75"/>' +
+        olho(12.25) + olho(13.75) +
+        '<ellipse cx="13" cy="5.85" rx=".28" ry=".2" fill="#FF8AC0"/><path d="M12.6 6.2 q.2 .32 .4 0 q.2 .32 .4 0" stroke="#B07A86" stroke-width=".16" fill="none" stroke-linecap="round"/>' +
+        // o ovinho amarelo nas patinhas
+        '<g transform="translate(13 7.55) scale(.42)"><path d="M0 -2.7 C2.05 -2.7 2.1 2.3 0 2.3 C-2.1 2.3 -2.05 -2.7 0 -2.7Z" fill="#FFD45C"/><rect x="-1.55" y="-.45" width="3.1" height=".7" rx=".3" fill="#FF8AC0"/></g>' +
+        '<circle cx="12.15" cy="7.5" r=".42" fill="' + pelo + '"/><circle cx="13.85" cy="7.5" r=".42" fill="' + pelo + '"/>',
+        0.55, 1.6, 0);
+      return '<path d="' + g1 + '" stroke="#4FAF63" stroke-width=".55" fill="none" opacity=".85"/>' +
+        '<path d="' + g2 + '" stroke="#7BD88F" stroke-width=".45" fill="none" opacity=".7"/>' +
+        flor(1.4, 8, "#FFFFFF") + flor(10, 8.4, "#FFE59A") + flor(16.6, 8.3, "#FFFFFF") + flor(25, 8.1, "#D9C2FF") +
+        borboleta +
+        pisca(estrelaSvg(2.6, 2.2, 0.7, "#FFE59A"), 1.6, 0, 0.1) + pisca(estrelaSvg(24.4, 3.2, 0.6, "#FFFFFF"), 1.6, 0.8, 0.1) +
+        ovoPintado(4.9, 6.2, 0.95, "#FF8AC0", "#FFFFFF", 0) + ovoPintado(8.1, 7.1, 0.68, "#9CC8FF", "#FFE59A", 0.5) +
+        ovoPintado(17.9, 7.1, 0.7, "#FFD45C", "#FF8AC0", 0.9) + ovoPintado(21.2, 6.3, 0.92, "#8FE3B5", "#A66BFF", 1.3) + ovoPintado(24.2, 7.3, 0.6, "#D9C2FF", "#FFFFFF", 0.3) +
+        coelho;
     },
     trabalho: function () { return roda(10.5, 4.6, 3.7, 6, "#FFA726", 1, 8) + roda(16.1, 3.2, 2.3, 5, "#9AA8B4", -1, 5) + roda(4.6, 6.2, 1.7, 4, "#FFD45C", -1, 4) + flutua('<path d="M19.6 7.4 Q19.6 3 22.6 3 Q25.6 3 25.6 7.4Z" fill="#FFC233"/><rect x="18.8" y="7.1" width="7.6" height="1.1" rx=".4" fill="#FFC233"/><rect x="22.2" y="2.6" width=".8" height="4.6" rx=".3" fill="#FFE08A"/>', 0.5, 2, 0); },
     novejulho: function () { return fita(8, -1, "#FFFFFF", "#E0283C") + fita(18, 1, "#E0283C", "#FFFFFF") + bandeira(BANDEIRA_SP) + pisca(estrelaSvg(2.2, 7.4, 1, "#FFFFFF"), 1.4, 0) + pisca(estrelaSvg(23.8, 1.4, 0.9, "#E0283C"), 1.4, 0.7); },
