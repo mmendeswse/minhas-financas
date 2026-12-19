@@ -3795,12 +3795,6 @@ button.la-mes.futuro { cursor: pointer; }
 .la-meses { position: relative; }
 .la-meses > .la-mes { position: relative; z-index: 1; }
 .festa-caixas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-/* semestres: linha vertical fininha entre 06 e 07 (no meio da grade, no vão entre as duas colunas),
-   no mesmo cinza escurinho dos meses que já passaram, e "1º" / "2º" embaixo, um de cada lado */
-.la-meses::after { content: ""; position: absolute; left: 50%; top: 4px; bottom: 0; width: 1px; margin-left: -0.5px; background: #5F6E7A; opacity: .55; pointer-events: none; z-index: 2; }
-.la-sem { position: relative; display: flex; justify-content: center; gap: 12px; height: 11px; font-size: 9px; font-weight: 600; line-height: 11px; color: #5F6E7A; font-variant-numeric: tabular-nums; pointer-events: none; user-select: none; }
-.la-sem::before { content: ""; position: absolute; left: 50%; top: 0; height: 6px; width: 1px; margin-left: -0.5px; background: #5F6E7A; opacity: .55; }
-@media (max-width: 760px) { .la-sem { font-size: 8px; gap: 10px; height: 10px; line-height: 10px; } }
 
 /* mês escolhido na linha dos meses: a caixinha vai para ele */
 .la-mes { touch-action: manipulation; }
