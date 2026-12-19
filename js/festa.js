@@ -25,7 +25,7 @@
   // um visual por mês, pela data comemorativa daquele mês: o que cai pela tela
   // (tipo, cores, densidade) e o enfeite do quadradinho do mês na linha dos meses
   var MESES = [
-    { tema: "anonovo", titulo: "Ano Novo", part: [["relogio", ["#FFD45C"], 0.05], ["tacas", ["#F2C14E"], 0.05], ["fogo", C.ouro, 0.25], ["brilho", C.ouro, 0.5]], enf: "fogos", enfCores: C.ouro },
+    { tema: "anonovo", titulo: "Ano Novo", part: [["fogosano", ["#FFD45C"], 0.05], ["tacas", ["#F2C14E"], 0.05], ["fogo", C.ouro, 0.25], ["brilho", C.ouro, 0.5]], enf: "fogos", enfCores: C.ouro },
     { tema: "carnaval", titulo: "Carnaval", part: [["mascara", ["#FFD45C"], 0.05], ["confete", C.carnaval, 1], ["serpentina", C.carnaval, 0.2]], enf: "confete", enfCores: C.carnaval },
     { tema: "outono", titulo: "Outono", part: [["folha", C.outono, 0.6]], enf: "folhas", enfCores: C.outono },
     { tema: "pascoa", titulo: "Páscoa", part: [["ovopascoa", ["#A66BFF"], 0.05], ["coelhoovos", ["#F4EEE6"], 0.05], ["borboleta", ["#FFB3C7", "#9CC8FF", "#FFE59A", "#B8F2D0"], 0.2], ["petala", C.pastel, 0.4], ["brilho", ["#FFFFFF", "#FFE59A", "#FFB3C7"], 0.3]], enf: "ovos", enfCores: C.pastel },
@@ -1189,49 +1189,42 @@
       }
     } },
 
-    // ano novo: o despertador chegando à meia-noite — o ponteiro dos minutos anda até o 12 e,
-    // na virada, as campainhas tocam e o relógio treme
-    relogio: { r: [17, 18], a: [0.9, 1], anda: [0, 0], gira: false, u: [-30, -36, 30, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
+    // ano novo: os fogos de artifício — dois foguetes sobem do tubo deixando um rastro e estouram
+    // em bolas de faíscas coloridas que caem e se apagam, um depois do outro
+    fogosano: { r: [21, 22], a: [0.9, 1], anda: [0, 0], gira: false, u: [-26, -36, 26, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
       var s = p.r * 2 / 50; ctx.scale(s, s);
-      var c = (t * 0.2 + p.fase) % 1, m = c < 0.6 ? 55 + 5 * (c / 0.6) : 60;
-      var toca = c >= 0.6 ? 1 - (c - 0.6) / 0.4 : 0, treme = toca > 0 ? Math.sin(t * 60) * toca : 0;
-      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 22, 2.5, 0, 0, 6.29); ctx.fill();
-      ctx.save(); ctx.translate(treme * 1.2, 0); ctx.rotate(treme * 0.05);
-      // pezinhos
-      ctx.strokeStyle = "#B07A1A"; ctx.lineWidth = 3; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(-12, 20); ctx.lineTo(-17, 29); ctx.moveTo(12, 20); ctx.lineTo(17, 29); ctx.stroke();
-      // as duas campainhas e o martelinho
-      var bate = treme * 4;
-      ctx.strokeStyle = "#B07A1A"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(bate, -27); ctx.stroke();
-      ctx.fillStyle = "#B07A1A"; ctx.beginPath(); ctx.arc(bate, -27.5, 1.8, 0, 6.29); ctx.fill();
-      [-1, 1].forEach(function (lado) {
-        ctx.save(); ctx.translate(lado * 13, -22); ctx.rotate(lado * 0.55);
-        var gs = ctx.createLinearGradient(-7, 0, 7, 0); gs.addColorStop(0, "#E8B43A"); gs.addColorStop(0.45, "#FFE7A3"); gs.addColorStop(1, "#C9962B");
-        ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(0, 0, 7, Math.PI, 0); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#B07A1A"; ctx.fillRect(-7.5, -0.6, 15, 1.6); ctx.beginPath(); ctx.arc(0, -7.4, 1.4, 0, 6.29); ctx.fill();
-        ctx.restore();
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 16, 2.5, 0, 0, 6.29); ctx.fill();
+      // os dois estouros, desencontrados
+      [[-9, -14, ["#FFD45C", "#FFE7A3", "#FF8A3D"], 0], [10, -20, ["#FF5C9A", "#9CC8FF", "#FFFFFF"], 0.5]].forEach(function (f) {
+        var c = (t * 0.32 + p.fase + f[3]) % 1, bx = f[0], by = f[1];
+        if (c < 0.3) {
+          // o foguete subindo, com o rastro de faíscas
+          var u = c / 0.3, e = 1 - (1 - u) * (1 - u), x = bx * e, y = 22 + (by - 22) * e;
+          var gr = ctx.createLinearGradient(x, y, 0, 22); gr.addColorStop(0, "rgba(255,231,163,0.9)"); gr.addColorStop(1, "rgba(255,231,163,0)");
+          ctx.strokeStyle = gr; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x * 0.6, y + (22 - y) * 0.45); ctx.stroke();
+          ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 6.29); ctx.fill();
+        } else {
+          // o estouro: as faíscas abrem em círculo, caem um pouco e se apagam
+          var v = (c - 0.3) / 0.7, ab = 1 - Math.pow(1 - Math.min(1, v * 1.6), 3), al = v < 0.55 ? 1 : 1 - (v - 0.55) / 0.45, R = 20 * ab, cai = v * v * 6;
+          if (v < 0.12) { ctx.fillStyle = "rgba(255,255,255," + (1 - v / 0.12) + ")"; ctx.beginPath(); ctx.arc(bx, by, 5 * (1 - v / 0.12) + 2, 0, 6.29); ctx.fill(); }
+          for (var k = 0; k < 20; k++) {
+            var an = k / 20 * 6.283, cx = bx + Math.cos(an) * R, cy = by + Math.sin(an) * R + cai, cor = f[2][k % 3];
+            ctx.globalAlpha = al;
+            ctx.strokeStyle = cor; ctx.lineWidth = 1.2; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(bx + Math.cos(an) * R * 0.62, by + Math.sin(an) * R * 0.62 + cai * 0.6); ctx.lineTo(cx, cy); ctx.stroke();
+            ctx.fillStyle = cor; ctx.beginPath(); ctx.arc(cx, cy, 1.3, 0, 6.29); ctx.fill();
+            if (k % 2 === 0) { var r2 = R * 0.5; ctx.beginPath(); ctx.arc(bx + Math.cos(an + 0.2) * r2, by + Math.sin(an + 0.2) * r2 + cai, 0.8, 0, 6.29); ctx.fill(); }
+          }
+          ctx.globalAlpha = 1;
+        }
       });
-      // a caixa dourada e o mostrador
-      var g = ctx.createLinearGradient(-21, -18, 21, 24); g.addColorStop(0, "#FFE7A3"); g.addColorStop(0.5, "#E8B43A"); g.addColorStop(1, "#B07A1A");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 3, 21, 0, 6.29); ctx.fill();
-      ctx.fillStyle = "#FFFDF6"; ctx.beginPath(); ctx.arc(0, 3, 17, 0, 6.29); ctx.fill();
-      ctx.strokeStyle = "#2B3A4C";
-      for (var k = 0; k < 12; k++) { var an = k / 12 * 6.283, gr = k % 3 === 0; ctx.lineWidth = gr ? 1.6 : 0.8; ctx.beginPath(); ctx.moveTo(Math.sin(an) * (gr ? 12.5 : 14), 3 - Math.cos(an) * (gr ? 12.5 : 14)); ctx.lineTo(Math.sin(an) * 15.5, 3 - Math.cos(an) * 15.5); ctx.stroke(); }
-      ctx.fillStyle = "#C0392B"; ctx.font = "800 5px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("12", 0, -6.4);
-      // ponteiros: horas perto do 12, minutos andando de 55 até 60
-      var ah = (11 + m / 60) / 12 * 6.283, am = m / 60 * 6.283;
-      ctx.lineCap = "round"; ctx.strokeStyle = "#2B3A4C";
-      ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(Math.sin(ah) * 8, 3 - Math.cos(ah) * 8); ctx.stroke();
-      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(Math.sin(am) * 13, 3 - Math.cos(am) * 13); ctx.stroke();
-      ctx.fillStyle = "#C0392B"; ctx.beginPath(); ctx.arc(0, 3, 1.8, 0, 6.29); ctx.fill();
-      // brilho no vidro
-      ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 3, 14.5, 3.7, 4.5); ctx.stroke();
-      ctx.restore();
-      // na virada: ondas do toque saindo das campainhas
-      if (toca > 0) {
-        ctx.strokeStyle = "rgba(255,212,92," + toca + ")"; ctx.lineWidth = 1.1; ctx.lineCap = "round";
-        for (var o = 0; o < 2; o++) { var r = 5 + ((1 - toca) * 10 + o * 5) % 10; [-1, 1].forEach(function (lado) { ctx.beginPath(); ctx.arc(lado * 15, -24, r, lado < 0 ? 3.4 : -0.9, lado < 0 ? 4.4 : 0.1); ctx.stroke(); }); }
-      }
+      // o tubo de lançamento, com listras e a boca fumegando
+      ctx.fillStyle = "#C0392B"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-5, 20, 10, 11, 1.5); else ctx.rect(-5, 20, 10, 11); ctx.fill();
+      ctx.fillStyle = "#FFD45C"; ctx.fillRect(-5, 23, 10, 1.6); ctx.fillRect(-5, 27, 10, 1.6);
+      ctx.fillStyle = "#7A1F18"; ctx.beginPath(); ctx.ellipse(0, 20, 5, 1.4, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(200,210,220,0.35)";
+      for (var m = 0; m < 3; m++) { var fv = (t * 0.6 + m / 3 + p.fase) % 1; ctx.globalAlpha = 0.5 * (1 - fv); ctx.beginPath(); ctx.arc(Math.sin(m * 2 + t) * 2, 18 - fv * 8, 1.6 + fv * 2.4, 0, 6.29); ctx.fill(); }
+      ctx.globalAlpha = 1;
     } },
 
     // ano novo: duas taças de espumante se aproximam, brindam com um tilintar dourado e se afastam,
