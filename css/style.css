@@ -3822,6 +3822,13 @@ button.la-mes.futuro { cursor: pointer; }
 .la-mes.passado:hover .la-rot { color: #A9BCC8; }
 
 /* número do mês (1 a 12) bem apagado no canto superior esquerdo de cada quadradinho, atrás do nome e dos enfeites */
-.la-num { position: absolute; left: 4px; top: 2px; z-index: -1; font: 900 24px/1 var(--mono, monospace); letter-spacing: -.06em; color: #FFFFFF; opacity: .14; pointer-events: none; user-select: none; }
+.la-num { position: absolute; left: 4px; top: 2px; z-index: -1; font: 900 16px/1 var(--mono, monospace); letter-spacing: -.06em; color: #FFFFFF; opacity: .14; pointer-events: none; user-select: none; }
 .la-mes.atual .la-num, .la-mes.sel .la-num { color: var(--cy); opacity: .22; }
-@media (max-width: 760px) { .la-num { left: 2px; top: 1px; font-size: 17px; } }
+@media (max-width: 760px) { .la-num { left: 2px; top: 1px; font-size: 11px; } }
+/* junho e dezembro: o varal ocupa a largura toda, menos o canto do número */
+.la-enfeite.la-enf-bandeirinhas, .la-enfeite.la-enf-luzes { margin-left: 20px; }
+@media (max-width: 760px) {
+  .la-enfeite.la-enf-bandeirinhas, .la-enfeite.la-enf-luzes { margin-left: 13px; }
+  /* quadradinho estreito: peças menores (70%) para caber mais de uma no varal */
+  .la-enf-bandeirinhas svg, .la-enf-luzes svg { width: 143% !important; transform: scale(.7); transform-origin: 0 0; }
+}
