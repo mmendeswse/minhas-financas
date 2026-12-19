@@ -3832,9 +3832,9 @@ button.la-mes.futuro { cursor: pointer; }
 }
 @media (max-width: 760px) { .la-num { left: 2px; top: 1px; font-size: 9px; } }
 /* junho e dezembro: o varal ocupa a largura toda, menos o canto do número */
-.la-enfeite.la-enf-bandeirinhas, .la-enfeite.la-enf-luzes { margin-left: 20px; }
+.la-enfeite.la-enf-bandeirinhas, .la-enfeite.la-enf-luzes { margin-left: 27px; }
 @media (max-width: 760px) {
-  .la-enfeite.la-enf-bandeirinhas, .la-enfeite.la-enf-luzes { margin-left: 13px; }
+  .la-enfeite.la-enf-bandeirinhas, .la-enfeite.la-enf-luzes { margin-left: 16px; }
   /* quadradinho estreito: peças menores (70%) para caber mais de uma no varal */
   .la-enf-bandeirinhas svg, .la-enf-luzes svg { width: 143% !important; transform: scale(.7); transform-origin: 0 0; }
 }
