@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.803";
+  const VERSAO_APP = "3.6.804";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -7617,7 +7617,7 @@
       ${voltar}
       <div class="grid g-top">
         <div class="c12">${card("", `${m}/BRL <span class="selo-tag selo-acao">cripto</span>`,
-          `${CRIPTOS[m]}`,
+          "",   // sem subtítulo: o nome da moeda já está no título (ETH/BRL)
           `${botoesIndicadores()}${abasPeriodo()}<button class="btn so-icone" data-acao="buscar-cotacoes" title="Buscar cotações agora" aria-label="Buscar">↻ <span class="rot">Buscar</span></button>${btnQtd}`,
           filtrada.length >= 2
             ? `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-cripto"></canvas></div>`
