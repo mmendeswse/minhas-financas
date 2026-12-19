@@ -25,7 +25,7 @@
   // um visual por mês, pela data comemorativa daquele mês: o que cai pela tela
   // (tipo, cores, densidade) e o enfeite do quadradinho do mês na linha dos meses
   var MESES = [
-    { tema: "anonovo", titulo: "Ano Novo", part: [["fogo", C.ouro, 0.25], ["brilho", C.ouro, 0.5]], enf: "fogos", enfCores: C.ouro },
+    { tema: "anonovo", titulo: "Ano Novo", part: [["relogio", ["#FFD45C"], 0.05], ["tacas", ["#F2C14E"], 0.05], ["fogo", C.ouro, 0.25], ["brilho", C.ouro, 0.5]], enf: "fogos", enfCores: C.ouro },
     { tema: "carnaval", titulo: "Carnaval", part: [["mascara", ["#FFD45C"], 0.05], ["confete", C.carnaval, 1], ["serpentina", C.carnaval, 0.2]], enf: "confete", enfCores: C.carnaval },
     { tema: "outono", titulo: "Outono", part: [["folha", C.outono, 0.6]], enf: "folhas", enfCores: C.outono },
     { tema: "pascoa", titulo: "Páscoa", part: [["ovopascoa", ["#A66BFF"], 0.05], ["coelhoovos", ["#F4EEE6"], 0.05], ["borboleta", ["#FFB3C7", "#9CC8FF", "#FFE59A", "#B8F2D0"], 0.2], ["petala", C.pastel, 0.4], ["brilho", ["#FFFFFF", "#FFE59A", "#FFB3C7"], 0.3]], enf: "ovos", enfCores: C.pastel },
@@ -1169,6 +1169,86 @@
       if (c > 0.4 && c < 0.52) {
         ctx.strokeStyle = "rgba(255,212,92," + (1 - (c - 0.4) / 0.12) + ")"; ctx.lineWidth = 0.9; ctx.lineCap = "round";
         [[-1, -0.6], [-1, 0.2], [1, -0.6], [1, 0.2]].forEach(function (q) { ctx.beginPath(); ctx.moveTo(13 + q[0] * 10, 0 + q[1] * 6); ctx.lineTo(13 + q[0] * 14, -2 + q[1] * 9); ctx.stroke(); });
+      }
+    } },
+
+    // ano novo: o despertador chegando à meia-noite — o ponteiro dos minutos anda até o 12 e,
+    // na virada, as campainhas tocam e o relógio treme
+    relogio: { r: [17, 18], a: [0.9, 1], anda: [0, 0], gira: false, u: [-30, -36, 30, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
+      var s = p.r * 2 / 50; ctx.scale(s, s);
+      var c = (t * 0.2 + p.fase) % 1, m = c < 0.6 ? 55 + 5 * (c / 0.6) : 60;
+      var toca = c >= 0.6 ? 1 - (c - 0.6) / 0.4 : 0, treme = toca > 0 ? Math.sin(t * 60) * toca : 0;
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 22, 2.5, 0, 0, 6.29); ctx.fill();
+      ctx.save(); ctx.translate(treme * 1.2, 0); ctx.rotate(treme * 0.05);
+      // pezinhos
+      ctx.strokeStyle = "#B07A1A"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-12, 20); ctx.lineTo(-17, 29); ctx.moveTo(12, 20); ctx.lineTo(17, 29); ctx.stroke();
+      // as duas campainhas e o martelinho
+      var bate = treme * 4;
+      ctx.strokeStyle = "#B07A1A"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(bate, -27); ctx.stroke();
+      ctx.fillStyle = "#B07A1A"; ctx.beginPath(); ctx.arc(bate, -27.5, 1.8, 0, 6.29); ctx.fill();
+      [-1, 1].forEach(function (lado) {
+        ctx.save(); ctx.translate(lado * 13, -22); ctx.rotate(lado * 0.55);
+        var gs = ctx.createLinearGradient(-7, 0, 7, 0); gs.addColorStop(0, "#E8B43A"); gs.addColorStop(0.45, "#FFE7A3"); gs.addColorStop(1, "#C9962B");
+        ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(0, 0, 7, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#B07A1A"; ctx.fillRect(-7.5, -0.6, 15, 1.6); ctx.beginPath(); ctx.arc(0, -7.4, 1.4, 0, 6.29); ctx.fill();
+        ctx.restore();
+      });
+      // a caixa dourada e o mostrador
+      var g = ctx.createLinearGradient(-21, -18, 21, 24); g.addColorStop(0, "#FFE7A3"); g.addColorStop(0.5, "#E8B43A"); g.addColorStop(1, "#B07A1A");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 3, 21, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#FFFDF6"; ctx.beginPath(); ctx.arc(0, 3, 17, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = "#2B3A4C";
+      for (var k = 0; k < 12; k++) { var an = k / 12 * 6.283, gr = k % 3 === 0; ctx.lineWidth = gr ? 1.6 : 0.8; ctx.beginPath(); ctx.moveTo(Math.sin(an) * (gr ? 12.5 : 14), 3 - Math.cos(an) * (gr ? 12.5 : 14)); ctx.lineTo(Math.sin(an) * 15.5, 3 - Math.cos(an) * 15.5); ctx.stroke(); }
+      ctx.fillStyle = "#C0392B"; ctx.font = "800 5px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("12", 0, -6.4);
+      // ponteiros: horas perto do 12, minutos andando de 55 até 60
+      var ah = (11 + m / 60) / 12 * 6.283, am = m / 60 * 6.283;
+      ctx.lineCap = "round"; ctx.strokeStyle = "#2B3A4C";
+      ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(Math.sin(ah) * 8, 3 - Math.cos(ah) * 8); ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(Math.sin(am) * 13, 3 - Math.cos(am) * 13); ctx.stroke();
+      ctx.fillStyle = "#C0392B"; ctx.beginPath(); ctx.arc(0, 3, 1.8, 0, 6.29); ctx.fill();
+      // brilho no vidro
+      ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 3, 14.5, 3.7, 4.5); ctx.stroke();
+      ctx.restore();
+      // na virada: ondas do toque saindo das campainhas
+      if (toca > 0) {
+        ctx.strokeStyle = "rgba(255,212,92," + toca + ")"; ctx.lineWidth = 1.1; ctx.lineCap = "round";
+        for (var o = 0; o < 2; o++) { var r = 5 + ((1 - toca) * 10 + o * 5) % 10; [-1, 1].forEach(function (lado) { ctx.beginPath(); ctx.arc(lado * 15, -24, r, lado < 0 ? 3.4 : -0.9, lado < 0 ? 4.4 : 0.1); ctx.stroke(); }); }
+      }
+    } },
+
+    // ano novo: duas taças de espumante se aproximam, brindam com um tilintar dourado e se afastam,
+    // com as bolhinhas subindo
+    tacas: { r: [18, 19], a: [0.9, 1], anda: [0, 0], gira: false, u: [-30, -36, 30, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
+      var s = p.r * 2 / 50; ctx.scale(s, s);
+      var c = (t * 0.3 + p.fase) % 1;
+      var j = c < 0.35 ? c / 0.35 : c < 0.5 ? 1 : c < 0.8 ? 1 - (c - 0.5) / 0.3 : 0; j = j * j * (3 - 2 * j);
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 26, 2.5, 0, 0, 6.29); ctx.fill();
+      [-1, 1].forEach(function (lado) {
+        ctx.save(); ctx.translate(lado * (15 + (1 - j) * 5), 29); ctx.rotate(-lado * (0.08 + j * 0.13));
+        // pé e haste
+        ctx.fillStyle = "rgba(225,238,255,0.85)"; ctx.beginPath(); ctx.ellipse(0, 0, 7, 1.6, 0, 0, 6.29); ctx.fill();
+        ctx.fillRect(-0.8, -22, 1.6, 22);
+        // o bojo da taça
+        ctx.beginPath(); ctx.moveTo(-1.5, -22); ctx.quadraticCurveTo(-6.5, -30, -6.5, -52); ctx.lineTo(6.5, -52); ctx.quadraticCurveTo(6.5, -30, 1.5, -22); ctx.closePath();
+        ctx.fillStyle = "rgba(210,230,255,0.22)"; ctx.fill();
+        ctx.save(); ctx.clip();
+        var ge = ctx.createLinearGradient(0, -44, 0, -22); ge.addColorStop(0, "#FFE7A3"); ge.addColorStop(1, "#E8B43A");
+        ctx.fillStyle = ge; ctx.fillRect(-8, -44, 16, 22);
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        for (var b = 0; b < 6; b++) { var v = (t * 0.7 + b / 6 + p.fase + (lado > 0 ? 0.37 : 0)) % 1; ctx.beginPath(); ctx.arc(Math.sin(b * 2.3 + t * 3) * 2.4, -24 - v * 19, 0.55 + v * 0.35, 0, 6.29); ctx.fill(); }
+        ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(-4.6, -50, 1.3, 24);
+        ctx.restore();
+        ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 0.9; ctx.stroke();
+        ctx.restore();
+      });
+      // o tilintar do brinde
+      if (c > 0.33 && c < 0.55) {
+        var v = (c - 0.33) / 0.22, al = 1 - v;
+        ctx.strokeStyle = "rgba(255,212,92," + al + ")"; ctx.lineWidth = 1.2; ctx.lineCap = "round";
+        for (var k = 0; k < 7; k++) { var an = -Math.PI / 2 + (k - 3) * 0.42, r1 = 4 + v * 4, r2 = 8 + v * 8; ctx.beginPath(); ctx.moveTo(Math.cos(an) * r1, -24 + Math.sin(an) * r1); ctx.lineTo(Math.cos(an) * r2, -24 + Math.sin(an) * r2); ctx.stroke(); }
+        ctx.fillStyle = "rgba(255,231,163," + al + ")";
+        for (var g2 = 0; g2 < 5; g2++) { var dx = (g2 - 2) * 3.2, dy = -26 - v * 9 + Math.abs(g2 - 2) * v * 3; ctx.beginPath(); ctx.arc(dx * (0.6 + v), dy + v * v * 8, 0.9, 0, 6.29); ctx.fill(); }
       }
     } },
 
