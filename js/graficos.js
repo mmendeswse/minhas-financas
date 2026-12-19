@@ -1058,8 +1058,11 @@
     // MME 9, MMA 21, Bollinger: ficam na legenda (à esquerda) e ligam/desligam a linha
     (opcoes.indicadores || []).forEach(function (ind) { legenda.push({ chave: "sel:" + ind.chave, rotulo: ind.rotulo, curto: ind.curto || ind.rotulo, cor: ind.cor, desligado: !ind.ativo }); });
     if (opcoes.linhaAtual > 0) legenda.push({ chave: "atual", rotulo: opcoes.rotuloAtual || "Preço Atual", curto: "Atual", cor: corAtual });
-    if (opcoes.linhaCompra > 0) legenda.push({ chave: "compra", rotulo: "Preço Compra", curto: "Compra", cor: CORES.laranja });
-    if (opcoes.linhaAtual > 0 && opcoes.linhaCompra > 0) legenda.push({ chave: "resultado", rotulo: "Resultado", curto: "Result.", cor: opcoes.linhaAtual >= opcoes.linhaCompra ? CORES.up : CORES.down });
+    // a segunda linha é o Preço Compra (ações) ou, na criptomoeda, o valor máximo
+    // do período ("Máx."), com o mesmo pontilhado de diferença até o valor atual
+    var corCompra = opcoes.corCompra || CORES.laranja;
+    if (opcoes.linhaCompra > 0) legenda.push({ chave: "compra", rotulo: opcoes.rotuloCompra || "Preço Compra", curto: opcoes.curtoCompra || "Compra", cor: corCompra });
+    if (opcoes.linhaAtual > 0 && opcoes.linhaCompra > 0) legenda.push({ chave: "resultado", rotulo: opcoes.rotuloResultado || "Resultado", curto: opcoes.curtoResultado || "Result.", cor: opcoes.linhaAtual >= opcoes.linhaCompra ? CORES.up : CORES.down });
     var fimOHLC = 0;   // onde termina o texto Abr/Máx/Mín/Fch (a legenda não pode passar dele)
     // em telas estreitas (iPad em pé) o cabeçalho vira duas linhas:
     // Abr/Máx/Mín/Fch em cima e a legenda + Notícias embaixo
@@ -1249,7 +1252,7 @@
       // mesmas cores do gráfico de linha: ação = Preço Atual em ciano e
       // Preço Compra em laranja; dólar = Valor Atual em amarelo
       linhaComEtiqueta("linhaValorAtual", opcoes.linhaAtual, corAtual, opcoes.corAtual ? [3, 4] : [6, 4], "atual"),
-      linhaComEtiqueta("linhaCompra", opcoes.linhaCompra, CORES.laranja, [6, 4], "compra"),
+      linhaComEtiqueta("linhaCompra", opcoes.linhaCompra, corCompra, opcoes.tracoCompra || [6, 4], "compra"),
       etiquetasNoEixo,
       opcoes.linhaAtual > 0 && opcoes.linhaCompra > 0 ? {
         // Resultado: pontilhado entre o preço atual e o de compra, com a caixa do valor

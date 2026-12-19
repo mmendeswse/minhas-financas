@@ -7615,7 +7615,7 @@
       ${voltar}
       <div class="grid g-top">
         <div class="c12">${card("", `${m}/BRL <span class="selo-tag selo-acao">cripto</span>`,
-          `${CRIPTOS[m].toLowerCase()} · AwesomeAPI`,
+          `${CRIPTOS[m]}`,
           `${botoesIndicadores()}${abasPeriodo()}<button class="btn so-icone" data-acao="buscar-cotacoes" title="Buscar cotações agora" aria-label="Buscar">↻ <span class="rot">Buscar</span></button>${btnQtd}`,
           filtrada.length >= 2
             ? `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-cripto"></canvas></div>`
@@ -10083,7 +10083,10 @@
         }
         const alternar = () => { velasDolar = !velasDolar; renderRota(); };
         const vc = velasCriptoPeriodo(m);
-        if (velasDolar && vc.velas.length >= 2) G.renderVelas("graf-cripto", vc.velas, { visiveis: vc.visiveis, casas: 2, linhaAtual: atual, corAtual: "#FFD633", rotuloAtual: "Valor Atual", sobreposicoes: sobreposicoesAcao(vc.velas), ...indicadoresVelas(), aoClicar: alternar, aoMudarJanela: marcarPeriodoDoZoom });
+        // valor máximo do período (a maior máxima das velas do período escolhido): linha
+        // tracejada igual à do valor atual, com o pontilhado da diferença entre os dois
+        const maxCripto = Math.max(0, ...vc.velas.slice(-vc.visiveis).map((p) => Number(p.maxima) || 0));
+        if (velasDolar && vc.velas.length >= 2) G.renderVelas("graf-cripto", vc.velas, { visiveis: vc.visiveis, casas: 2, linhaAtual: atual, corAtual: "#FFD633", rotuloAtual: "Valor Atual", linhaCompra: maxCripto, corCompra: "#FF8A3D", tracoCompra: [3, 4], rotuloCompra: "Máx.", curtoCompra: "Máx.", rotuloResultado: "Diferença", curtoResultado: "Dif.", quantidade: 0, sobreposicoes: sobreposicoesAcao(vc.velas), ...indicadoresVelas(), aoClicar: alternar, aoMudarJanela: marcarPeriodoDoZoom });
         else if (serie.length >= 2) G.renderPrecoAcao("graf-cripto", serie, 0, 0, { linhaAtual: atual, aoClicar: alternar });
         noticiasDaCripto(m, true);
         break;
