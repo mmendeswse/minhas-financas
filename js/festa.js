@@ -26,21 +26,21 @@
   // (tipo, cores, densidade) e o enfeite do quadradinho do mês na linha dos meses
   var MESES = [
     { tema: "anonovo", titulo: "Ano Novo", part: [["brinde", ["#FFE7A3"], 0.05], ["seteondas", ["#FFFFFF"], 0.05], ["fogo", C.ouro, 0.25]], enf: "fogos", enfCores: C.ouro },
-    { tema: "carnaval", titulo: "Carnaval", part: [["mascara", ["#FFD45C"], 0.05], ["frevo", ["#FF2E92"], 0.05], ["confete", C.carnaval, 1], ["serpentina", C.carnaval, 0.2]], enf: "confete", enfCores: C.carnaval },
-    { tema: "outono", titulo: "Outono", part: [["folha", C.outono, 0.6]], enf: "folhas", enfCores: C.outono },
-    { tema: "pascoa", titulo: "Páscoa", part: [["tumulo", ["#FFFFFF"], 0.05], ["coelhoovos", ["#F4EEE6"], 0.05], ["borboleta", ["#FFB3C7", "#9CC8FF", "#FFE59A", "#B8F2D0"], 0.25]], enf: "ovos", enfCores: C.pastel },
-    { tema: "trabalho", titulo: "Dia do Trabalho", part: [["trabalhadores", ["#FFC233"], 0.05], ["carteira", ["#1F4FA8"], 0.05]], enf: "engrenagens", enfCores: C.trabalho },
-    { tema: "junina", titulo: "Festa Junina", varal: "bandeirinhas", part: [["fogueira", ["#FF8A3D"], 0.05], ["barraca", ["#E0283C"], 0.05], ["paudesebo", ["#C9965F"], 0.05], ["faisca", C.fogueira, 0.4]], enf: "bandeirinhas", enfCores: C.junina },
-    { tema: "novejulho", titulo: "9 de Julho", part: [["bandeirasp", ["#FFFFFF"], 0.05], ["ourosp", ["#FFD45C"], 0.05], ["anel", ["#FFD45C", "#F2C14E", "#FFE7A3"], 0.3]], enf: "sp", enfCores: C.sp },
-    { tema: "agosto", titulo: "Ventos de agosto", part: [["pipa", C.pipa, 0.22]], enf: "pipas", enfCores: C.pipa },
-    { tema: "independencia", titulo: "Independência do Brasil", part: [["dompedro", ["#C9C2B8"], 0.05], ["guarda", ["#24406E"], 0.05], ["bandeira", C.brasil, 0.3]], enf: "brasil", enfCores: C.brasil },
-    { tema: "aparecida", titulo: "Nossa Senhora Aparecida", part: [["aparecida", ["#1F3A93"], 0.05], ["canoa", ["#7A4E2A"], 0.05], ["catavento", C.carnaval, 0.05], ["petala", ["#FF5C7A", "#FFB3C7", "#FFFFFF"], 0.35]], enf: "aparecida", enfCores: C.ouro },
-    { tema: "republica", titulo: "Proclamação da República", part: [["deodoro", ["#8B5A2B"], 0.05], ["bandeirabr", ["#FFFFFF"], 0.05], ["cadente", ["#FFFFFF"], 0.25]], enf: "estrelas", enfCores: C.ceu },
-    { tema: "natal", titulo: "Natal", part: [["arvore", ["#1E7A46"], 0.03], ["papainoel", ["#E0283C"], 0.03], ["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
+    { tema: "carnaval", titulo: "Carnaval", part: [["fogo", C.carnaval, 0.15], ["mascara", ["#FFD45C"], 0.05], ["frevo", ["#FF2E92"], 0.05], ["confete", C.carnaval, 1], ["serpentina", C.carnaval, 0.2]], enf: "confete", enfCores: C.carnaval },
+    { tema: "outono", titulo: "Outono", part: [["fogo", C.outono, 0.12], ["folha", C.outono, 0.6]], enf: "folhas", enfCores: C.outono },
+    { tema: "pascoa", titulo: "Páscoa", part: [["fogo", C.pastel, 0.12], ["tumulo", ["#FFFFFF"], 0.05], ["coelhoovos", ["#F4EEE6"], 0.05], ["borboleta", ["#FFB3C7", "#9CC8FF", "#FFE59A", "#B8F2D0"], 0.25]], enf: "ovos", enfCores: C.pastel },
+    { tema: "trabalho", titulo: "Dia do Trabalho", part: [["fogo", ["#FFD45C", "#FFFFFF", "#E0283C"], 0.15], ["trabalhadores", ["#FFC233"], 0.05], ["carteira", ["#1F4FA8"], 0.05]], enf: "engrenagens", enfCores: C.trabalho },
+    { tema: "junina", titulo: "Festa Junina", varal: "bandeirinhas", part: [["fogo", C.junina, 0.15], ["fogueira", ["#FF8A3D"], 0.05], ["barraca", ["#E0283C"], 0.05], ["paudesebo", ["#C9965F"], 0.05], ["faisca", C.fogueira, 0.4]], enf: "bandeirinhas", enfCores: C.junina },
+    { tema: "novejulho", titulo: "9 de Julho", part: [["fogo", ["#FFFFFF", "#E0283C", "#C9CED3"], 0.15], ["bandeirasp", ["#FFFFFF"], 0.05], ["ourosp", ["#FFD45C"], 0.05], ["anel", ["#FFD45C", "#F2C14E", "#FFE7A3"], 0.3]], enf: "sp", enfCores: C.sp },
+    { tema: "agosto", titulo: "Ventos de agosto", part: [["fogo", C.pipa, 0.12], ["pipa", C.pipa, 0.22]], enf: "pipas", enfCores: C.pipa },
+    { tema: "independencia", titulo: "Independência do Brasil", part: [["fogo", C.brasil, 0.18], ["dompedro", ["#C9C2B8"], 0.05], ["guarda", ["#24406E"], 0.05], ["bandeira", C.brasil, 0.3]], enf: "brasil", enfCores: C.brasil },
+    { tema: "aparecida", titulo: "Nossa Senhora Aparecida", part: [["fogo", C.ouro, 0.12], ["aparecida", ["#1F3A93"], 0.05], ["canoa", ["#7A4E2A"], 0.05], ["catavento", C.carnaval, 0.05], ["petala", ["#FF5C7A", "#FFB3C7", "#FFFFFF"], 0.35]], enf: "aparecida", enfCores: C.ouro },
+    { tema: "republica", titulo: "Proclamação da República", part: [["fogo", ["#00B347", "#FFDF00", "#FFFFFF"], 0.15], ["deodoro", ["#8B5A2B"], 0.05], ["bandeirabr", ["#FFFFFF"], 0.05], ["cadente", ["#FFFFFF"], 0.25]], enf: "estrelas", enfCores: C.ceu },
+    { tema: "natal", titulo: "Natal", part: [["fogo", C.natal, 0.12], ["arvore", ["#1E7A46"], 0.03], ["papainoel", ["#E0283C"], 0.03], ["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
   ];
   // mês sem feriado: mês de trabalho do começo ao fim — a folhinha com os dias úteis passando um a um
   // (nenhum em vermelho, e a lupa não acha feriado) e a mesa de trabalho do dia a dia
-  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["folhinha", ["#F4F6F8"], 0.05], ["escritorio", ["#2B3A4C"], 0.05]] };
+  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["fogo", ["#9CC8FF", "#FFFFFF", "#FFD45C"], 0.1], ["folhinha", ["#F4F6F8"], 0.05], ["escritorio", ["#2B3A4C"], 0.05]] };
   var TEMAS = {};
   MESES.forEach(function (m, i) { m.mes = i; TEMAS[m.tema] = m; });
 
@@ -1702,6 +1702,172 @@
     ctx.globalAlpha = 1;
   }
 
+  // ---------- cenário de ponta a ponta no topo do calendário ----------
+  // cada mês tem uma paisagem que preenche a faixa inteira (mar, cidade, campo, rio...), desenhada
+  // atrás das figuras e das partículas. Em volta do título e do resumo ela some de leve, para o
+  // texto ficar limpo.
+  function sorte(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  // morros de ponta a ponta: soma de ondas, com a base em y
+  function morros(y, alt, cor, sem) {
+    ctx.fillStyle = cor; ctx.beginPath(); ctx.moveTo(0, H);
+    for (var x = 0; x <= W + 8; x += 8) ctx.lineTo(x, y - alt * (0.55 + 0.25 * Math.sin(x * 0.011 + sem) + 0.2 * Math.sin(x * 0.027 + sem * 2.3)));
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  }
+  // prédios de ponta a ponta, com janelas acendendo e apagando devagar
+  function cidade(base, altMax, cor, luz, sem, t, larg) {
+    var x = 0, i = 0; larg = larg || 1;
+    while (x < W) {
+      var w = (14 + sorte(i + sem) * 22) * larg, h = altMax * (0.35 + sorte(i * 3.1 + sem) * 0.65);
+      ctx.fillStyle = cor; ctx.fillRect(x, base - h, w - 2, h);
+      if (sorte(i * 7.7 + sem) > 0.7) ctx.fillRect(x + w * 0.4, base - h - 6, 1.4, 6);   // antena
+      for (var jy = base - h + 4; jy < base - 4; jy += 6) for (var jx = x + 3; jx < x + w - 5; jx += 5) {
+        var k = Math.floor(jx * 0.7 + jy * 1.3), acesa = sorte(k + Math.floor(t * 0.25 + sorte(k) * 4)) > 0.55;
+        if (acesa) { ctx.fillStyle = luz; ctx.fillRect(jx, jy, 2, 2.6); ctx.fillStyle = cor; }
+      }
+      x += w; i++;
+    }
+  }
+  // água de ponta a ponta, com as linhas de reflexo correndo
+  function agua(y0, y1, c1, c2, t, vel) {
+    var g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, c1); g.addColorStop(1, c2);
+    ctx.fillStyle = g; ctx.fillRect(0, y0, W, y1 - y0);
+    ctx.strokeStyle = "rgba(230,244,255,0.35)"; ctx.lineWidth = 1; ctx.setLineDash([10, 14]); ctx.lineDashOffset = -t * (vel || 12);
+    for (var y = y0 + 4; y < y1; y += 5) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.setLineDash([]);
+  }
+  // capim de ponta a ponta balançando
+  function capim(y, cor, t, passo) {
+    ctx.fillStyle = cor;
+    for (var x = 0; x < W; x += passo || 6) { var b = Math.sin(t * 1.6 + x * 0.05) * 1.6; ctx.beginPath(); ctx.moveTo(x - 1.4, y + 2); ctx.lineTo(x + b, y - 4 - sorte(x) * 4); ctx.lineTo(x + 1.4, y + 2); ctx.fill(); }
+  }
+  function arvorePinho(x, y, h, cor, neve) {
+    ctx.fillStyle = "#4A3020"; ctx.fillRect(x - 1, y - h * 0.18, 2, h * 0.18);
+    for (var k = 0; k < 3; k++) { var yy = y - h * 0.15 - k * h * 0.26, w = h * (0.32 - k * 0.07); ctx.fillStyle = cor; ctx.beginPath(); ctx.moveTo(x - w, yy); ctx.lineTo(x, yy - h * 0.38); ctx.lineTo(x + w, yy); ctx.fill(); if (neve) { ctx.fillStyle = "#EEF4FA"; ctx.beginPath(); ctx.moveTo(x - w * 0.35, yy - h * 0.25); ctx.lineTo(x, yy - h * 0.38); ctx.lineTo(x + w * 0.35, yy - h * 0.25); ctx.fill(); } }
+  }
+  function palmeira(x, y, h, t) {
+    ctx.strokeStyle = "#5A4030"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 3, y - h * 0.5, x + 1, y - h); ctx.stroke();
+    ctx.strokeStyle = "#2F6B3A"; ctx.lineWidth = 1.6;
+    for (var k = 0; k < 6; k++) { var a = -Math.PI / 2 + (k - 2.5) * 0.55 + Math.sin(t * 1.4 + k) * 0.05; ctx.beginPath(); ctx.moveTo(x + 1, y - h); ctx.quadraticCurveTo(x + 1 + Math.cos(a) * 8, y - h + Math.sin(a) * 8 - 2, x + 1 + Math.cos(a) * 13, y - h + Math.sin(a) * 13 + 5); ctx.stroke(); }
+  }
+  function casinha(x, y, w, h, parede, telhado, t, k) {
+    ctx.fillStyle = parede; ctx.fillRect(x, y - h, w, h);
+    ctx.fillStyle = telhado; ctx.beginPath(); ctx.moveTo(x - 2, y - h); ctx.lineTo(x + w / 2, y - h - h * 0.55); ctx.lineTo(x + w + 2, y - h); ctx.fill();
+    var luz = 0.75 + 0.25 * Math.sin(t * 2 + k);
+    ctx.fillStyle = "rgba(255,214,120," + luz + ")"; ctx.fillRect(x + w * 0.2, y - h * 0.7, w * 0.22, h * 0.28); ctx.fillRect(x + w * 0.58, y - h * 0.7, w * 0.22, h * 0.28);
+    ctx.fillStyle = "#3A2A20"; ctx.fillRect(x + w * 0.42, y - h * 0.45, w * 0.16, h * 0.45);
+  }
+
+  var PANORAMA = {
+    // Réveillon: a orla de noite — a cidade iluminada no horizonte, o mar e a areia
+    anonovo: function (t) {
+      var hz = H * 0.6;
+      cidade(hz, H * 0.3, "#1C2A3C", "#FFE7A3", 1, t, 0.8);
+      agua(hz, H * 0.84, "#17324F", "#1F5C8A", t, 6);
+      ctx.fillStyle = "#C9B38A"; ctx.beginPath(); ctx.moveTo(0, H); for (var x = 0; x <= W; x += 10) ctx.lineTo(x, H * 0.86 + Math.sin(x * 0.03 + t) * 1.2); ctx.lineTo(W, H); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 1.2; ctx.beginPath(); for (var x2 = 0; x2 <= W; x2 += 10) ctx.lineTo(x2, H * 0.86 + Math.sin(x2 * 0.03 + t) * 1.2); ctx.stroke();
+    },
+    // Carnaval: o casario colorido de ladeira e a multidão pulando na rua
+    carnaval: function (t) {
+      var base = H * 0.86, cs = ["#E0603A", "#FFD45C", "#38B6FF", "#2EE59D", "#FF8AC0", "#A66BFF"], x = 0, i = 0;
+      while (x < W) { var w = 22 + sorte(i) * 14, h = H * (0.22 + sorte(i * 2.3) * 0.14); ctx.fillStyle = cs[i % cs.length]; ctx.globalAlpha = 0.45; ctx.fillRect(x, base - h, w - 1, h); ctx.globalAlpha = 1; ctx.fillStyle = "#8A3B22"; ctx.fillRect(x - 1, base - h - 3, w + 1, 3); ctx.fillStyle = "#2A1E17"; ctx.fillRect(x + w * 0.3, base - h * 0.55, w * 0.3, h * 0.55); x += w; i++; }
+      for (var p = 0; p < W / 9; p++) { var px = p * 9 + sorte(p) * 4, pula = Math.abs(Math.sin(t * 4 + p * 1.7)) * 3; ctx.fillStyle = "#14110F"; ctx.beginPath(); ctx.arc(px, base - 9 - pula, 3, 0, 6.29); ctx.fill(); ctx.fillRect(px - 3, base - 7 - pula, 6, 9); if (p % 4 === 0) { ctx.strokeStyle = "#14110F"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(px + 2, base - 8 - pula); ctx.lineTo(px + 5, base - 15 - pula); ctx.stroke(); } }
+      ctx.fillStyle = "#3A3A44"; ctx.fillRect(0, base, W, H - base);
+    },
+    outono: function (t) { morros(H * 0.8, H * 0.35, "#5A3A20", 2); morros(H * 0.92, H * 0.25, "#7A4E2A", 5); capim(H * 0.94, "#C9822A", t, 7); },
+    // Páscoa: o campo verde ao amanhecer, com flores
+    pascoa: function (t) {
+      morros(H * 0.74, H * 0.3, "#4A6E4A", 3); morros(H * 0.88, H * 0.22, "#5C9450", 7);
+      capim(H * 0.92, "#6DB35F", t, 6);
+      var cs = ["#FFFFFF", "#FFB3C7", "#FFE59A", "#D9C2FF"];
+      for (var x = 6; x < W; x += 17) { ctx.fillStyle = cs[Math.floor(sorte(x) * 4)]; ctx.beginPath(); ctx.arc(x + sorte(x * 2) * 8, H * 0.9 + sorte(x * 3) * 6, 1.8, 0, 6.29); ctx.fill(); }
+    },
+    // 1º de Maio: a cidade de quem trabalha — fábricas com fumaça, prédios e o guindaste da obra
+    trabalho: function (t) {
+      var base = H * 0.9;
+      cidade(base, H * 0.38, "#25303C", "#FFD45C", 7, t, 1);
+      for (var k = 0; k < 3; k++) {
+        var fx = W * (0.12 + k * 0.36);
+        ctx.fillStyle = "#3A4652"; ctx.fillRect(fx, base - H * 0.3, 26, H * 0.3); ctx.fillRect(fx + 18, base - H * 0.5, 5, H * 0.2);
+        for (var f = 0; f < 4; f++) { var u = (t * 0.25 + f / 4 + k * 0.3) % 1; ctx.fillStyle = "rgba(200,210,220," + (0.35 * (1 - u)) + ")"; ctx.beginPath(); ctx.arc(fx + 20 + u * 14, base - H * 0.5 - u * 22, 3 + u * 6, 0, 6.29); ctx.fill(); }
+      }
+      var gx = W * 0.86, ga = Math.sin(t * 0.4) * 0.3;
+      ctx.strokeStyle = "#FFC233"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx, base); ctx.lineTo(gx, base - H * 0.62); ctx.stroke();
+      ctx.save(); ctx.translate(gx, base - H * 0.62); ctx.rotate(ga); ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(40, 0); ctx.stroke();
+      ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(30, 14 + Math.sin(t) * 3); ctx.stroke(); ctx.fillStyle = "#9AA8B4"; ctx.fillRect(26, 14 + Math.sin(t) * 3, 8, 4); ctx.restore();
+      ctx.fillStyle = "#2E3946"; ctx.fillRect(0, base, W, H - base);
+    },
+    // Festa junina: o arraial — chão de terra, casinhas da roça e o morro atrás
+    junina: function (t) {
+      morros(H * 0.78, H * 0.3, "#2F4A30", 4);
+      for (var k = 0; k * 90 < W; k++) casinha(k * 90 + 20 + sorte(k) * 30, H * 0.88, 22, 14, "#C9A27A", "#7A4E2A", t, k);
+      ctx.fillStyle = "#6B4E30"; ctx.fillRect(0, H * 0.88, W, H * 0.12);
+      for (var x = 4; x < W; x += 13) { ctx.fillStyle = "rgba(255,200,100,0.35)"; ctx.beginPath(); ctx.arc(x, H * 0.94 + sorte(x) * 3, 1.2, 0, 6.29); ctx.fill(); }
+    },
+    // 9 de Julho: a cidade de São Paulo, com os prédios do centro
+    novejulho: function (t) {
+      morros(H * 0.92, H * 0.2, "#2A3340", 6);
+      cidade(H * 0.92, H * 0.5, "#1E2632", "#FFE7A3", 9, t, 1.1);
+      ctx.fillStyle = "#1E2632"; var mx = W * 0.5 - 7; ctx.fillRect(mx, H * 0.92 - H * 0.62, 14, H * 0.62); ctx.fillRect(mx + 3, H * 0.92 - H * 0.7, 8, H * 0.08);
+      ctx.fillStyle = "#E0283C"; ctx.fillRect(0, H * 0.92, W, 2); ctx.fillStyle = "#14181E"; ctx.fillRect(0, H * 0.92 + 2, W, H);
+    },
+    agosto: function (t) { morros(H * 0.82, H * 0.3, "#3E6E3A", 8); capim(H * 0.95, "#5C9450", t * 2, 5); },
+    // Independência: as serras, as colinas e o riacho do Ipiranga de ponta a ponta
+    independencia: function (t) {
+      morros(H * 0.66, H * 0.36, "#3D5A78", 11); morros(H * 0.76, H * 0.24, "#53728F", 13);
+      morros(H * 0.84, H * 0.16, "#4A7A43", 15);
+      agua(H * 0.84, H * 0.92, "#3F8FC8", "#2A6A9E", t, 10);
+      ctx.fillStyle = "#3E7A3C"; ctx.fillRect(0, H * 0.92, W, H * 0.08); capim(H * 0.93, "#4F8A45", t, 6);
+    },
+    // Aparecida: o rio Paraíba do Sul com a mata e a basílica no alto do morro
+    aparecida: function (t) {
+      morros(H * 0.7, H * 0.3, "#24472E", 17);
+      var bx = W * 0.5, by = H * 0.6;
+      ctx.fillStyle = "#3A4652"; ctx.fillRect(bx - 22, by - 10, 44, 10); ctx.beginPath(); ctx.arc(bx, by - 10, 9, Math.PI, 0); ctx.fill(); ctx.fillRect(bx + 20, by - 26, 5, 26); ctx.beginPath(); ctx.moveTo(bx + 19, by - 26); ctx.lineTo(bx + 22.5, by - 33); ctx.lineTo(bx + 26, by - 26); ctx.fill();
+      ctx.fillStyle = "rgba(255,212,92," + (0.5 + 0.3 * Math.sin(t * 2)) + ")"; ctx.fillRect(bx - 1, by - 22, 2, 4);
+      agua(H * 0.72, H, "#2F7FB8", "#1C4F7A", t, 8);
+    },
+    // República: o Rio de 1889 à noite — casario, palmeiras e o gramado do Campo de Santana
+    republica: function (t) {
+      cidade(H * 0.86, H * 0.28, "#22304A", "#FFE7A3", 19, t, 1.3);
+      for (var k = 0; k * 70 < W; k++) palmeira(k * 70 + 30, H * 0.9, H * 0.42, t + k);
+      ctx.fillStyle = "#2F5E34"; ctx.fillRect(0, H * 0.88, W, H * 0.12); capim(H * 0.9, "#3E7A3C", t, 7);
+    },
+    // Natal: a vila na neve, com as janelas acesas, a fumaça das chaminés e os pinheiros
+    natal: function (t) {
+      morros(H * 0.8, H * 0.25, "#C9D6E2", 21);
+      for (var k = 0; k * 60 < W; k++) {
+        var x = k * 60 + sorte(k) * 20;
+        if (k % 2) arvorePinho(x + 30, H * 0.9, H * 0.36, "#1E5A3A", true);
+        else { casinha(x, H * 0.9, 24, 15, "#8A5A30", "#EEF4FA", t, k); for (var f = 0; f < 3; f++) { var u = (t * 0.3 + f / 3 + k * 0.2) % 1; ctx.fillStyle = "rgba(220,230,240," + (0.4 * (1 - u)) + ")"; ctx.beginPath(); ctx.arc(x + 18 + u * 6, H * 0.9 - 26 - u * 14, 2 + u * 3, 0, 6.29); ctx.fill(); } }
+      }
+      ctx.fillStyle = "#EEF4FA"; ctx.fillRect(0, H * 0.9, W, H * 0.1);
+    },
+    // mês sem feriado: a cidade num dia útil — escritórios acendendo e os carros passando na avenida
+    semferiado: function (t) {
+      cidade(H * 0.86, H * 0.46, "#26313D", "#7FD3FF", 23, t * 2, 1);
+      ctx.fillStyle = "#2E3946"; ctx.fillRect(0, H * 0.86, W, H * 0.14);
+      ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1; ctx.setLineDash([8, 10]); ctx.lineDashOffset = 0; ctx.beginPath(); ctx.moveTo(0, H * 0.93); ctx.lineTo(W, H * 0.93); ctx.stroke(); ctx.setLineDash([]);
+      for (var c = 0; c < 4; c++) {
+        var dir = c % 2 ? -1 : 1, vx = ((t * (40 + c * 9) + c * 230) % (W + 60)) - 30, x = dir > 0 ? vx : W - vx, y = H * (dir > 0 ? 0.9 : 0.96);
+        ctx.fillStyle = ["#E0283C", "#38B6FF", "#FFD45C", "#E8EEF2"][c]; ctx.fillRect(x - 8, y - 4, 16, 4); ctx.fillRect(x - 4, y - 7, 8, 3);
+        ctx.fillStyle = dir > 0 ? "#FFF3C4" : "#FF5C6A"; ctx.fillRect(x + (dir > 0 ? 7 : -9), y - 3.4, 2, 1.6);
+      }
+    }
+  };
+  // a paisagem do mês, com o texto (título e resumo) limpo: em volta dele ela some de leve
+  function desenharPanorama(tema, t, textos) {
+    var pn = PANORAMA[tema]; if (!pn) return;
+    ctx.save(); ctx.globalAlpha = 1; pn(t); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = "destination-out";
+    textos.forEach(function (c) {
+      var cx = (c.x1 + c.x2) / 2, cy = (c.y1 + c.y2) / 2, rx = (c.x2 - c.x1) / 2 + 26, ry = (c.y2 - c.y1) / 2 + 12;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(rx, ry);
+      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, "rgba(0,0,0,0.92)"); g.addColorStop(0.75, "rgba(0,0,0,0.8)"); g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 6.29); ctx.fill(); ctx.restore();
+    });
+    ctx.restore();
+  }
+
   function fundoAnimado(alvo, mi, ano) {
     var t = (ano != null && !temFeriado(ano, mi)) ? SEM_FERIADO : MESES[mi];
     if (!alvo || !t || !alvo.getContext) return;
@@ -1810,6 +1976,7 @@
     function pinta(seg, dt) {
       com(function () {
         ctx.clearRect(0, 0, W, H);
+        desenharPanorama(t.tema, seg, m.fora);   // a paisagem do mês de ponta a ponta
         if (t.varal) desenharVaral(t.varal, seg);
         // primeiro as miúdas, depois as figuras: a neve passa por trás da árvore, não por cima
         for (var k = 0; k < m.parts.length * 2; k++) {
