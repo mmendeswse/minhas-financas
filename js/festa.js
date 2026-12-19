@@ -39,8 +39,8 @@
     { tema: "natal", titulo: "Natal", part: [["arvore", ["#1E7A46"], 0.03], ["papainoel", ["#E0283C"], 0.03], ["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
   ];
   // mês sem feriado: mês de trabalho do começo ao fim — a folhinha com os dias úteis passando um a um
-  // (nenhum em vermelho, e a lupa não acha feriado) e o cofrinho enchendo de moedas
-  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["folhinha", ["#F4F6F8"], 0.05], ["cofrinho", ["#EE9AB2"], 0.05]] };
+  // (nenhum em vermelho, e a lupa não acha feriado) e a ampulheta contando o tempo até o próximo feriado
+  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["folhinha", ["#F4F6F8"], 0.05], ["ampulheta", ["#E0A848"], 0.05]] };
   var TEMAS = {};
   MESES.forEach(function (m, i) { m.mes = i; TEMAS[m.tema] = m; });
 
@@ -751,97 +751,105 @@
     // ---------- figuras desenhadas em unidades: a figura inteira vai de -50 a 50 (u: a parte
     // que conta para alinhar com o título e caber no topo: x0, y0, x1, y1) ----------
 
-    // Páscoa: o ovo de chocolate embrulhado em papel brilhante, com laço de fita, no ninho de palha
-    // junto com dois ovinhos; balança de leve e um brilho passa pelo papel
-    ovopascoa: { r: [20, 22], a: [0.9, 1], anda: [0, 0], gira: false, u: [-30, -34, 30, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
+    // Páscoa: o ovo de Páscoa pintado (faixas em zigue-zague, bolinhas e florzinhas) num tufo de
+    // grama; de tempos em tempos dá uma balançadinha e os brilhos piscam em volta
+    ovopascoa: { r: [19, 20], a: [0.9, 1], anda: [0, 0], gira: false, u: [-26, -30, 26, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
       var s = p.r * 2 / 50; ctx.scale(s, s);
-      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 27, 2.6, 0, 0, 6.29); ctx.fill();
-      // ninho de palha (atrás)
-      ctx.fillStyle = "#9A6B36"; ctx.beginPath(); ctx.ellipse(0, 22, 27, 8, 0, 0, 6.29); ctx.fill();
-      // ovinho vermelho e ovinho azul nos lados
-      function ovinho(x, y, e, c1, c2, ang) {
-        ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ovoPath(e); ctx.fillStyle = c1; ctx.fill();
-        ctx.save(); ovoPath(e); ctx.clip(); ctx.fillStyle = c2; for (var k = -3; k <= 3; k++) ctx.fillRect(-e, k * e * 0.5 - e * 0.1, e * 2, e * 0.18); ctx.restore();
-        ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.ellipse(-e * 0.35, -e * 0.45, e * 0.15, e * 0.3, -0.4, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
-        ctx.restore();
-      }
-      ovinho(-17, 16, 7, "#E0283C", "#FFD45C", -0.35);
-      ovinho(17, 16, 7, "#2F6BFF", "#FFFFFF", 0.35);
-      // o ovo grande balançando sobre a base
-      var bal = Math.sin(t * 1.3 + p.fase) * 0.05;
-      ctx.save(); ctx.translate(0, 22); ctx.rotate(bal); ctx.translate(0, -22);
-      var g = ctx.createRadialGradient(-6, -8, 2, 0, 0, 26); g.addColorStop(0, "#C9A0FF"); g.addColorStop(0.55, "#8E4FE0"); g.addColorStop(1, "#5A2A9E");
-      ctx.beginPath(); ctx.moveTo(0, -25); ctx.bezierCurveTo(15, -25, 17, 20, 0, 21); ctx.bezierCurveTo(-17, 20, -15, -25, 0, -25); ctx.closePath();
-      ctx.fillStyle = g; ctx.fill();
-      ctx.save(); ctx.clip();
-      // estampa do papel: estrelinhas douradas
-      ctx.fillStyle = "rgba(255,212,92,0.55)";
-      [[-8, -14], [7, -10], [-10, 2], [9, 6], [-3, 12], [2, -20], [-6, -4]].forEach(function (q) { estrela(q[0], q[1], 1.6); });
-      // fitas em cruz
-      ctx.fillStyle = "#FFD45C"; ctx.fillRect(-2, -26, 4, 48); ctx.fillRect(-18, -4, 36, 4);
-      ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(-1.2, -26, 1, 48); ctx.fillRect(-18, -3.4, 36, 0.8);
-      // brilho passando pelo papel
-      var gl = ((t * 0.35 + p.fase) % 1) * 70 - 35;
-      var gg = ctx.createLinearGradient(gl - 8, -20, gl + 8, 0); gg.addColorStop(0, "rgba(255,255,255,0)"); gg.addColorStop(0.5, "rgba(255,255,255,0.45)"); gg.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = gg; ctx.fillRect(-20, -26, 40, 48);
+      var c = (t * 0.3 + p.fase) % 1, bal = c < 0.3 ? Math.sin(c / 0.3 * Math.PI * 3) * (1 - c / 0.3) * 0.16 : 0;
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 24, 2.5, 0, 0, 6.29); ctx.fill();
+      // o tufo de grama atrás
+      ctx.fillStyle = "#3E7B45"; ctx.beginPath(); ctx.ellipse(0, 27, 24, 5, 0, 0, 6.29); ctx.fill();
+      // o ovo, balançando sobre a base
+      ctx.save(); ctx.translate(0, 25); ctx.rotate(bal); ctx.translate(0, -25);
+      function forma() { ctx.beginPath(); ctx.ellipse(0, 4, 18, 26, 0, Math.PI, 2 * Math.PI); ctx.ellipse(0, 4, 18, 21, 0, 0, Math.PI); ctx.closePath(); }
+      var g = ctx.createRadialGradient(-6, -8, 3, 0, 4, 28); g.addColorStop(0, "#FFC7DD"); g.addColorStop(1, "#F07AAE");
+      forma(); ctx.fillStyle = g; ctx.fill();
+      ctx.save(); forma(); ctx.clip();
+      // faixa amarela em zigue-zague
+      ctx.fillStyle = "#FFD45C"; ctx.beginPath(); ctx.moveTo(-20, -9);
+      for (var z = 0; z <= 10; z++) ctx.lineTo(-20 + z * 4, z % 2 ? -12 : -6);
+      ctx.lineTo(20, -1); for (z = 10; z >= 0; z--) ctx.lineTo(-20 + z * 4, z % 2 ? -4 : 2); ctx.closePath(); ctx.fill();
+      // faixa azul com bolinhas brancas
+      ctx.fillStyle = "#7FB3FF"; ctx.fillRect(-20, 6, 40, 7);
+      ctx.fillStyle = "#FFFFFF"; for (var d = -15; d <= 15; d += 5) { ctx.beginPath(); ctx.arc(d, 9.5, 1.3, 0, 6.29); ctx.fill(); }
+      // listra verde-menta embaixo
+      ctx.fillStyle = "#8FE3B5"; ctx.fillRect(-20, 16, 40, 3);
+      // florzinhas no alto
+      [[-6, -17], [6, -17], [0, -24]].forEach(function (f, i) {
+        ctx.fillStyle = i === 2 ? "#A66BFF" : "#FFFFFF";
+        for (var pt = 0; pt < 5; pt++) { var an = pt / 5 * 6.283; ctx.beginPath(); ctx.arc(f[0] + Math.cos(an) * 1.7, f[1] + Math.sin(an) * 1.7, 1.2, 0, 6.29); ctx.fill(); }
+        ctx.fillStyle = "#FFD45C"; ctx.beginPath(); ctx.arc(f[0], f[1], 1, 0, 6.29); ctx.fill();
+      });
       ctx.restore();
-      // laço no alto, com as pontas da fita mexendo
-      var ab = Math.sin(t * 2.2 + p.fase) * 1.2;
-      ctx.fillStyle = "#F2B92E";
-      ctx.beginPath(); ctx.moveTo(0, -24); ctx.quadraticCurveTo(-11, -33, -9, -23); ctx.quadraticCurveTo(-6, -21, 0, -24); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(0, -24); ctx.quadraticCurveTo(11, -33, 9, -23); ctx.quadraticCurveTo(6, -21, 0, -24); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-1, -23); ctx.quadraticCurveTo(-5, -17, -7 + ab, -13); ctx.lineTo(-4.6 + ab, -13.6); ctx.quadraticCurveTo(-3, -18, 0, -23); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(1, -23); ctx.quadraticCurveTo(5, -17, 7 - ab, -13); ctx.lineTo(4.6 - ab, -13.6); ctx.quadraticCurveTo(3, -18, 0, -23); ctx.fill();
-      ctx.fillStyle = "#FFD45C"; ctx.beginPath(); ctx.ellipse(0, -24, 2.4, 2, 0, 0, 6.29); ctx.fill();
+      // reflexo de brilho
+      ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.ellipse(-8, -10, 2.6, 6, -0.35, 0, 6.29); ctx.fill();
       ctx.restore();
-      // palha da frente do ninho
-      ctx.fillStyle = "#B88347"; ctx.beginPath(); ctx.moveTo(-27, 21); ctx.quadraticCurveTo(0, 34, 27, 21); ctx.quadraticCurveTo(27, 30, 0, 30); ctx.quadraticCurveTo(-27, 30, -27, 21); ctx.fill();
-      ctx.strokeStyle = "#E0B26E"; ctx.lineWidth = 0.7; ctx.lineCap = "round";
-      for (var k = 0; k < 16; k++) { var a0 = -24 + k * 3.2, y0 = 24 + Math.sin(k) * 1.5; ctx.beginPath(); ctx.moveTo(a0, y0); ctx.quadraticCurveTo(a0 + 3, y0 + 3 + (k % 3), a0 + 6, y0 + 1); ctx.stroke(); }
+      // grama da frente e duas florzinhas
+      ctx.fillStyle = "#62A35A";
+      for (var k = 0; k < 14; k++) { var gx = -22 + k * 3.4, gh = 5 + (k * 7 % 4); ctx.beginPath(); ctx.moveTo(gx - 1.4, 31); ctx.quadraticCurveTo(gx, 31 - gh, gx + 0.4 + Math.sin(t * 2 + k) * 0.6, 30 - gh); ctx.lineTo(gx + 1.4, 31); ctx.fill(); }
+      [[-19, 24, "#FFFFFF"], [20, 25, "#FFD45C"]].forEach(function (f) { ctx.fillStyle = f[2]; for (var pt = 0; pt < 5; pt++) { var an = pt / 5 * 6.283; ctx.beginPath(); ctx.arc(f[0] + Math.cos(an) * 1.6, f[1] + Math.sin(an) * 1.6, 1.1, 0, 6.29); ctx.fill(); } ctx.fillStyle = "#FF8A3D"; ctx.beginPath(); ctx.arc(f[0], f[1], 0.9, 0, 6.29); ctx.fill(); });
       // brilhinhos em volta
-      for (var b = 0; b < 3; b++) { var cb = (t * 0.6 + b / 3 + p.fase) % 1; ctx.globalAlpha = Math.sin(cb * Math.PI); ctx.fillStyle = "#FFF3C4"; cintila([-22, 23, 18][b], [-20, -24, -4][b], 2.2); }
+      for (var b = 0; b < 3; b++) { var cb = (t * 0.6 + b / 3 + p.fase) % 1; ctx.globalAlpha = Math.sin(cb * Math.PI); ctx.fillStyle = "#FFF3C4"; cintila([-23, 22, 20][b], [-20, -22, -2][b], 2.2); }
       ctx.globalAlpha = 1;
     } },
 
-    // Páscoa: o coelhinho atravessa o gramado com a cesta e vai escondendo os ovos pintados
-    coelhoovos: { r: [20, 22], a: [0.9, 1], anda: [0, 0], gira: false, u: [-48, -30, 48, 30], tam: function (p) { return p.r * 2; }, d: function (p, t) {
+    // Páscoa: o coelhinho sentado de frente, segurando a cesta de ovos pintados; mexe o nariz,
+    // pisca, mexe uma orelha e de vez em quando dá um pulinho no lugar
+    coelhoovos: { r: [19, 20], a: [0.9, 1], anda: [0, 0], gira: false, u: [-24, -40, 24, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
       var s = p.r * 2 / 50; ctx.scale(s, s);
-      var NP = 12, per = 0.62, tot = NP + 1.5, kk = (t / per + p.fase * 10) % tot, np = Math.floor(kk), fp = kk - np;
-      var c = kk / tot;                                             // ~9 s por história
-      var noAr = np < NP && fp < 0.6, up = Math.min(1, fp / 0.6), suave = up * up * (3 - 2 * up);
-      var cores = [["#FF8AC0", "#FFFFFF"], ["#7FB3FF", "#FFD45C"], ["#FFD45C", "#FF4D5E"], ["#8FE3B5", "#A66BFF"]];
-      var pontos = [-26, -6, 14, 32];
-      // gramado com moitinhas
-      ctx.fillStyle = "#4E8A4A"; ctx.beginPath(); ctx.moveTo(-50, 30); ctx.lineTo(-50, 16); ctx.quadraticCurveTo(0, 10, 50, 16); ctx.lineTo(50, 30); ctx.fill();
-      [[-40, 13, 6], [24, 12, 7], [44, 14, 5]].forEach(function (m) { ctx.fillStyle = "#3E7B45"; ctx.beginPath(); ctx.arc(m[0], m[1], m[2], Math.PI, 0); ctx.fill(); ctx.fillStyle = "#FF8AC0"; ctx.beginPath(); ctx.arc(m[0] - 2, m[1] - 3, 0.9, 0, 6.29); ctx.arc(m[0] + 2.5, m[1] - 2, 0.9, 0, 6.29); ctx.fill(); });
-      bordasSuaves();
-      // os ovos que já ficaram escondidos no capim (aparecem conforme o coelho passa)
-      var x = np < NP ? -48 + (np + (noAr ? suave : 1)) * (96 / NP) : 60;
-      pontos.forEach(function (px, i) {
-        if (x < px + 4 || c > 0.94) return;
-        ctx.save(); ctx.translate(px, 18); ctx.rotate(Math.sin(t * 2 + i) * 0.12);
-        ovoPath(4); ctx.fillStyle = cores[i][0]; ctx.fill();
-        ctx.save(); ovoPath(4); ctx.clip(); ctx.strokeStyle = cores[i][1]; ctx.lineWidth = 1; ctx.beginPath(); for (var z = 0; z <= 6; z++) ctx.lineTo(-4 + z * 1.4, (z % 2 ? -0.8 : 0.8)); ctx.stroke(); ctx.restore();
-        ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.ellipse(-1.3, -1.8, 0.6, 1.1, -0.4, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
+      var c = (t * 0.28 + p.fase) % 1;
+      // pulinho no lugar: agacha, sobe, cai e amortece
+      var pulo = c < 0.08 ? -Math.sin(c / 0.08 * Math.PI) * 0.6 : c < 0.24 ? Math.sin((c - 0.08) / 0.16 * Math.PI) * 7 : c < 0.3 ? -Math.sin((c - 0.24) / 0.06 * Math.PI) * 0.8 : 0;
+      var am = pulo < 0 ? -pulo * 0.12 : 0, sy = 1 - am + (pulo > 0 ? 0.03 : 0), sx = 1 + am;
+      ctx.fillStyle = "rgba(0,0,0," + (0.25 - Math.max(0, pulo) * 0.015) + ")"; ctx.beginPath(); ctx.ellipse(0, 31, 20 - Math.max(0, pulo), 2.5, 0, 0, 6.29); ctx.fill();
+      ctx.save(); ctx.translate(0, 30 - Math.max(0, pulo)); ctx.scale(sx, sy); ctx.translate(0, -30);
+      var pelo = "#F4EEE6", sombra = "#DCD2C6", rosa = "#F7A8C4";
+      // orelhas (a direita mexe de vez em quando)
+      var mexe = Math.max(0, Math.sin(t * 1.1 + p.fase * 3)) > 0.92 ? Math.sin(t * 22) * 0.12 : 0;
+      [[-1, -0.2], [1, 0.22 + mexe]].forEach(function (o) {
+        ctx.save(); ctx.translate(o[0] * 5, -13); ctx.rotate(o[1]);
+        ctx.fillStyle = pelo; ctx.beginPath(); ctx.ellipse(0, -13, 4.4, 13, 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = rosa; ctx.beginPath(); ctx.ellipse(0, -12, 2.2, 9.5, 0, 0, 6.29); ctx.fill();
         ctx.restore();
-        ctx.fillStyle = "#62A35A"; for (var b = -2; b <= 2; b++) { ctx.beginPath(); ctx.moveTo(px + b * 1.6 - 0.8, 22); ctx.lineTo(px + b * 1.6, 17.5 + Math.abs(b)); ctx.lineTo(px + b * 1.6 + 0.8, 22); ctx.fill(); }
       });
-      // o coelho pulando, com a cesta de vime na pata
-      if (x < 52) {
-        // no ar: arco de parábola, de focinho para cima na subida e para baixo na descida;
-        // no chão: agacha ao aterrissar e se prepara para o próximo pulo
-        var alt = noAr ? 4 * 8 * up * (1 - up) : 0, inc = noAr ? (0.5 - up) * 0.55 : 0, gch = noAr ? 0 : (fp - 0.6) / 0.4;
-        var sy = noAr ? 1 + 0.08 * Math.sin(up * Math.PI) : 1 - 0.14 * Math.sin(gch * Math.PI), sx = 2 - sy;
-        ctx.save(); ctx.translate(x, 15.5 - alt); ctx.scale(sx, sy); ctx.translate(0, -6.6); ctx.rotate(-inc);
-        ctx.fillStyle = "#F4EEE6"; coelho(9, t, p.fase);
-        ctx.translate(11.5, 4); ctx.rotate(inc * 0.6); ctx.scale(1.2, 1.2);
-        ctx.strokeStyle = "#C08A4E"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 4, Math.PI, 0); ctx.stroke();
-        ctx.fillStyle = "#B07A45"; ctx.beginPath(); ctx.moveTo(-4.5, 0); ctx.lineTo(4.5, 0); ctx.lineTo(3.4, 4.2); ctx.lineTo(-3.4, 4.2); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = "#8A5A30"; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-4, 1.4); ctx.lineTo(4, 1.4); ctx.moveTo(-3.7, 2.8); ctx.lineTo(3.7, 2.8); ctx.stroke();
-        ctx.fillStyle = "#FFD45C"; ctx.beginPath(); ctx.ellipse(-1.6, -0.6, 1.2, 1.5, 0, 0, 6.29); ctx.fill();
-        ctx.fillStyle = "#FF8AC0"; ctx.beginPath(); ctx.ellipse(1.4, -0.8, 1.2, 1.5, 0, 0, 6.29); ctx.fill();
-        ctx.restore();
-      }
+      // corpo e barriga
+      var gc = ctx.createRadialGradient(-4, 10, 3, 0, 16, 18); gc.addColorStop(0, "#FFFFFF"); gc.addColorStop(1, sombra);
+      ctx.fillStyle = gc; ctx.beginPath(); ctx.ellipse(0, 16, 13.5, 14, 0, 0, 6.29); ctx.fill();
+      // patas de trás
+      ctx.fillStyle = pelo; ctx.beginPath(); ctx.ellipse(-8, 28.5, 6, 3, 0, 0, 6.29); ctx.ellipse(8, 28.5, 6, 3, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = rosa; ctx.beginPath(); ctx.ellipse(-8, 28.8, 2.2, 1.3, 0, 0, 6.29); ctx.ellipse(8, 28.8, 2.2, 1.3, 0, 0, 6.29); ctx.fill();
+      // cabeça
+      var gh = ctx.createRadialGradient(-3, -8, 2, 0, -4, 13); gh.addColorStop(0, "#FFFFFF"); gh.addColorStop(1, pelo);
+      ctx.fillStyle = gh; ctx.beginPath(); ctx.ellipse(0, -4, 11.5, 10.5, 0, 0, 6.29); ctx.fill();
+      // bochechas, olhos (piscando), nariz mexendo, boca e bigodes
+      ctx.fillStyle = "rgba(247,140,180,0.45)"; ctx.beginPath(); ctx.ellipse(-6.5, 0, 2.6, 1.7, 0, 0, 6.29); ctx.ellipse(6.5, 0, 2.6, 1.7, 0, 0, 6.29); ctx.fill();
+      var pisca = Math.sin(t * 1.6 + p.fase) > 0.95;
+      [-4.2, 4.2].forEach(function (ex) {
+        if (pisca) { ctx.strokeStyle = "#2B1E28"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(ex - 1.8, -5); ctx.quadraticCurveTo(ex, -4, ex + 1.8, -5); ctx.stroke(); return; }
+        ctx.fillStyle = "#2B1E28"; ctx.beginPath(); ctx.ellipse(ex, -5, 1.8, 2.2, 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(ex + 0.6, -5.8, 0.7, 0, 6.29); ctx.fill();
+      });
+      var fun = Math.sin(t * 9 + p.fase) * 0.25;
+      ctx.fillStyle = "#F07AA0"; ctx.beginPath(); ctx.moveTo(-1.5, -1 + fun); ctx.lineTo(1.5, -1 + fun); ctx.lineTo(0, 0.6 + fun); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#8A6A6A"; ctx.lineWidth = 0.6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, 0.6 + fun); ctx.lineTo(0, 1.8); ctx.quadraticCurveTo(-1.2, 3, -2.2, 2.2); ctx.moveTo(0, 1.8); ctx.quadraticCurveTo(1.2, 3, 2.2, 2.2); ctx.stroke();
+      ctx.strokeStyle = "rgba(138,106,106,0.6)"; ctx.lineWidth = 0.4;
+      ctx.beginPath(); [-1, 1].forEach(function (l) { ctx.moveTo(l * 3, 0.4); ctx.lineTo(l * 10, -0.6 + fun); ctx.moveTo(l * 3, 1.2); ctx.lineTo(l * 10, 1.8 + fun); }); ctx.stroke();
+      // a cesta de vime na frente da barriga, com os ovos pintados
+      ctx.strokeStyle = "#A8743F"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(0, 15, 9, 9, 0, Math.PI, 0); ctx.stroke();
+      [["#FF8AC0", -5, 12.5, -0.3], ["#FFD45C", 0, 11.5, 0], ["#7FB3FF", 5, 12.5, 0.3], ["#8FE3B5", -2.5, 14, -0.1]].forEach(function (o) {
+        ctx.save(); ctx.translate(o[1], o[2]); ctx.rotate(o[3]); ovoPath(3.6); ctx.fillStyle = o[0]; ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.fillRect(-2.6, -0.4, 5.2, 0.8); ctx.restore();
+      });
+      ctx.fillStyle = "#C08A4E"; ctx.beginPath(); ctx.moveTo(-11, 15); ctx.lineTo(11, 15); ctx.lineTo(8.5, 25); ctx.lineTo(-8.5, 25); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#8A5A30"; ctx.lineWidth = 0.6; ctx.beginPath();
+      for (var l = 0; l < 3; l++) { ctx.moveTo(-10.4 + l * 0.8, 18 + l * 3); ctx.lineTo(10.4 - l * 0.8, 18 + l * 3); }
+      for (var v = -8; v <= 8; v += 4) { ctx.moveTo(v, 15.5); ctx.lineTo(v * 0.8, 24.5); }
+      ctx.stroke();
+      ctx.fillStyle = "#A8743F"; ctx.fillRect(-11.5, 14, 23, 2.2);
+      // as patinhas da frente segurando a borda da cesta
+      ctx.fillStyle = pelo; ctx.beginPath(); ctx.ellipse(-9, 15.5, 3, 2.4, 0, 0, 6.29); ctx.ellipse(9, 15.5, 3, 2.4, 0, 0, 6.29); ctx.fill();
+      ctx.restore();
     } },
 
     // 1º de Maio: trabalhadores lado a lado (obra, campo e saúde), acenando um de cada vez
@@ -1278,46 +1286,38 @@
       ctx.restore();
     } },
 
-    // mês sem feriado: mês inteiro de trabalho, sem folga — o cofrinho vai recebendo as moedas
-    // uma a uma e dá um pulinho a cada moeda que cai
-    cofrinho: { r: [17, 18], a: [0.9, 1], anda: [0, 0], gira: false, u: [-31, -30, 31, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
+    // mês sem feriado: a ampulheta contando o tempo até o próximo feriado — a areia escorre
+    // e, quando acaba, ela vira e começa de novo
+    ampulheta: { r: [17, 18], a: [0.9, 1], anda: [0, 0], gira: false, u: [-22, -32, 22, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
       var s = p.r * 2 / 50; ctx.scale(s, s);
-      var ciclo = (t * 0.55 + p.fase) % 1, pulo = ciclo > 0.62 && ciclo < 0.8 ? Math.sin((ciclo - 0.62) / 0.18 * Math.PI) : 0;
-      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 24 - pulo * 3, 2.5, 0, 0, 6.29); ctx.fill();
-      ctx.save(); ctx.translate(0, -pulo * 2.2);
-      // perninhas
-      ctx.fillStyle = "#D9849C";
-      [-15, -6, 7, 15].forEach(function (x) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - 3, 20, 6, 10, 2); else ctx.rect(x - 3, 20, 6, 10); ctx.fill(); });
-      // rabinho enrolado
-      ctx.strokeStyle = "#E89AB0"; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-23, 6); ctx.bezierCurveTo(-30, 4, -30, -2, -26, -1); ctx.bezierCurveTo(-23, 0, -25, 4, -28, 2); ctx.stroke();
-      // corpo com brilho
-      var g = ctx.createRadialGradient(-6, -2, 3, 0, 8, 26); g.addColorStop(0, "#FFD3DF"); g.addColorStop(1, "#EE9AB2");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 8, 24, 16, 0, 0, 6.29); ctx.fill();
-      // orelha
-      ctx.fillStyle = "#E58AA4"; ctx.beginPath(); ctx.moveTo(8, -5); ctx.lineTo(13, -14); ctx.lineTo(17, -3); ctx.closePath(); ctx.fill();
-      // focinho, olho e bochecha
-      ctx.fillStyle = "#E88CA6"; ctx.beginPath(); ctx.ellipse(24, 9, 5, 6, 0, 0, 6.29); ctx.fill();
-      ctx.fillStyle = "#B85A78"; ctx.beginPath(); ctx.ellipse(23.4, 7.4, 0.9, 1.4, 0, 0, 6.29); ctx.ellipse(25.6, 10.6, 0.9, 1.4, 0, 0, 6.29); ctx.fill();
-      var pisca = Math.sin(t * 1.7 + p.fase) > 0.96;
-      ctx.fillStyle = "#2B1E28"; ctx.beginPath(); if (pisca) ctx.rect(13, 3.4, 4, 0.9); else ctx.arc(15, 3.5, 1.8, 0, 6.29); ctx.fill();
-      if (!pisca) { ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(15.6, 2.9, 0.6, 0, 6.29); ctx.fill(); }
-      ctx.fillStyle = "rgba(255,120,150,0.45)"; ctx.beginPath(); ctx.ellipse(16, 10, 3, 2, 0, 0, 6.29); ctx.fill();
-      // a fenda das moedas
-      ctx.fillStyle = "#7A3A52"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-7, -8.6, 14, 2.6, 1.3); else ctx.rect(-7, -8.6, 14, 2.6); ctx.fill();
+      var c = (t * 0.1 + p.fase) % 1, escoa = Math.min(1, c / 0.86), vira = c > 0.86 ? (c - 0.86) / 0.14 : 0;
+      vira = vira * vira * (3 - 2 * vira);
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 20, 2.5, 0, 0, 6.29); ctx.fill();
+      ctx.save(); ctx.translate(0, 1); ctx.rotate(vira * Math.PI);
+      // o vidro: dois bulbos unidos pelo gargalo
+      function vidro() { ctx.beginPath(); ctx.moveTo(-13, -23); ctx.bezierCurveTo(-13, -8, -2, -5, -1.6, 0); ctx.bezierCurveTo(-2, 5, -13, 8, -13, 23); ctx.lineTo(13, 23); ctx.bezierCurveTo(13, 8, 2, 5, 1.6, 0); ctx.bezierCurveTo(2, -5, 13, -8, 13, -23); ctx.closePath(); }
+      vidro(); ctx.fillStyle = "rgba(200,225,255,0.16)"; ctx.fill();
+      ctx.save(); vidro(); ctx.clip();
+      var areia = ctx.createLinearGradient(0, -23, 0, 23); areia.addColorStop(0, "#F7D98A"); areia.addColorStop(1, "#E0A848");
+      ctx.fillStyle = areia;
+      // em cima: a areia vai baixando e faz um funil no meio
+      var topo = -20 + escoa * 19;
+      if (escoa < 0.99) { ctx.beginPath(); ctx.moveTo(-14, topo); ctx.quadraticCurveTo(0, topo + 4 * (1 - escoa) + 2, 14, topo); ctx.lineTo(14, 1); ctx.lineTo(-14, 1); ctx.closePath(); ctx.fill(); }
+      // embaixo: o montinho cresce
+      var monte = 22 - escoa * 16;
+      ctx.beginPath(); ctx.moveTo(-14, 23); ctx.lineTo(-14, Math.max(monte + 5, 12)); ctx.quadraticCurveTo(0, monte - 4, 14, Math.max(monte + 5, 12)); ctx.lineTo(14, 23); ctx.closePath(); ctx.fill();
+      // o fiozinho de areia caindo
+      if (escoa < 0.99 && vira === 0) { ctx.fillRect(-0.5, 0, 1, monte - 2); ctx.fillStyle = "rgba(255,240,200,0.8)"; for (var g = 0; g < 3; g++) { var gy = ((t * 2.5 + g / 3) % 1) * (monte - 2); ctx.fillRect(-0.4, gy, 0.8, 1); } }
       ctx.restore();
-      // a moeda caindo, girando, e entrando na fenda
-      if (ciclo < 0.66) {
-        var u = ciclo / 0.66, y = -26 + u * u * 19, larg = Math.abs(Math.cos(t * 6 + p.fase)) * 5 + 0.8;
-        ctx.save(); ctx.beginPath(); ctx.rect(-30, -40, 60, 32.6); ctx.clip();   // some ao passar pela fenda
-        ctx.fillStyle = "#E8B43A"; ctx.beginPath(); ctx.ellipse(0, y, larg, 5.4, 0, 0, 6.29); ctx.fill();
-        ctx.fillStyle = "#FFD45C"; ctx.beginPath(); ctx.ellipse(0, y, larg * 0.75, 4.2, 0, 0, 6.29); ctx.fill();
-        if (larg > 3.5) { ctx.fillStyle = "#B07A1A"; ctx.font = "800 5px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("$", 0, y + 0.3); }
-        ctx.restore();
-      } else if (ciclo < 0.86) {   // brilhinho quando a moeda entra
-        var v = (ciclo - 0.66) / 0.2;
-        ctx.strokeStyle = "rgba(255,212,92," + (1 - v) + ")"; ctx.lineWidth = 1.1; ctx.lineCap = "round";
-        for (var k = 0; k < 5; k++) { var an = -Math.PI / 2 + (k - 2) * 0.55, r1 = 5 + v * 4, r2 = 8 + v * 7; ctx.beginPath(); ctx.moveTo(Math.cos(an) * r1, -9 + Math.sin(an) * r1); ctx.lineTo(Math.cos(an) * r2, -9 + Math.sin(an) * r2); ctx.stroke(); }
-      }
+      ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 0.9; vidro(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(-10, -20); ctx.bezierCurveTo(-10, -12, -6, -8, -4, -6); ctx.moveTo(-10, 20); ctx.bezierCurveTo(-10, 14, -7, 10, -5, 8); ctx.stroke();
+      // a armação de madeira: tampas e colunas
+      var mad = ctx.createLinearGradient(-16, 0, 16, 0); mad.addColorStop(0, "#7A4E2A"); mad.addColorStop(0.5, "#B07A45"); mad.addColorStop(1, "#6B4224");
+      ctx.fillStyle = mad;
+      [-1, 1].forEach(function (l) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-17, l * 25.5 - 3, 34, 6, 2); else ctx.rect(-17, l * 25.5 - 3, 34, 6); ctx.fill(); });
+      [-15, 15].forEach(function (x) { ctx.fillRect(x - 1.2, -23, 2.4, 46); });
+      ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(-16, -27.6, 32, 1); ctx.fillRect(-16, 23.4, 32, 1);
+      ctx.restore();
     } }
   };
 
@@ -1776,11 +1776,12 @@
         return { a: a, b: b, chao: chao, l: [] };
       });
       grandes.forEach(function (p, i) { lados[i % 2].l.push(p); });
-      lados.forEach(function (L) {
+      lados.forEach(function (L, ld) {
         var larg = L.b - L.a, chao = L.chao, cabem = Math.max(1, Math.min(L.l.length, Math.floor(larg / 44)));
         L.l.forEach(function (p, k) {
           if (p.r0) p.r = p.r0;   // sempre a partir do tamanho original
-          p.vx = 0; p.vy = 0; p.fixa = true; p.rot = 0; p.oculta = k >= cabem || larg < 14;
+          p.vx = 0; p.vy = 0; p.fixa = true; p.rot = (ld ? -1 : 1) * (k % 2 ? 0.05 : 0.09);   // um pouquinho inclinadas, viradas para o título
+          p.oculta = k >= cabem || larg < 14;
           if (p.oculta) return;
           var vao = larg / cabem, cx = L.a + vao * (k + 0.5), c = caixaFig(p);
           // diminui até caber no vão e na altura do topo
