@@ -3883,3 +3883,17 @@ button.la-mes.futuro { cursor: pointer; }
 
 /* guia Relatórios: botão do relatório do mês em PDF, acima dos quadros */
 .rel-topo-acoes { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+
+/* conta em atraso: a linha inteira em vermelho, no mesmo estilo do selo
+   "Atrasado" (fundo vermelho suave, borda e texto vermelhos). Vale para a
+   guia Despesas, os painéis de contas, o histórico de Dívidas e o calendário */
+.rw.linha-atrasada, .kv.linha-atrasada, .extrato-linha.linha-atrasada {
+  background: rgba(255, 77, 122, .08) !important;
+  box-shadow: inset 3px 0 0 var(--down), inset 0 0 0 1px rgba(255, 77, 122, .28);
+  border-radius: 8px;
+}
+.rw.linha-atrasada:hover, .kv.linha-atrasada:hover, .extrato-linha.linha-atrasada:hover { background: rgba(255, 77, 122, .14) !important; }
+.rw.linha-atrasada .nm, .rw.linha-atrasada .cel-data, .rw.linha-atrasada .cel-valor .big,
+.kv.linha-atrasada > span, .kv.linha-atrasada .col-valor,
+.extrato-linha.linha-atrasada > span:not(.status):not(.banco), .extrato-linha.linha-atrasada > b { color: var(--down) !important; }
+.kv.linha-atrasada .dp-nm, .kv.linha-atrasada .dp-data-col { color: var(--down) !important; }

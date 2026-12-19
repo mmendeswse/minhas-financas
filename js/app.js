@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.810";
+  const VERSAO_APP = "3.6.811";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3427,7 +3427,7 @@
     const saldo = totE - totD;
     return `<div class="fer-lista"><h4>Entradas e despesas</h4>${itens.length
       // tocar na linha leva ao lançamento na guia Entradas/Despesas
-      ? itens.map((it) => `<div class="kv${it.id ? ` kv-editavel" data-ir-secao="${it.secao}" data-ir-id="${esc(String(it.id))}" data-ir-data="${esc(String(it.data || ""))}" title="Ver na guia ${it.secao === "entradas" ? "Entradas" : "Despesas"}` : ""}"><span class="dim"><span class="lm-dot ${it.cor}"></span><span class="lm-emoji">${emojiDe(it)}</span>${dm(it.data)} · ${esc(it.descricao || "")}</span><b>${it.sinal}${brl(it.valor)}</b></div>`).join("")
+      ? itens.map((it) => `<div class="kv${it.status === "Atrasado" ? " linha-atrasada" : ""}${it.id ? ` kv-editavel" data-ir-secao="${it.secao}" data-ir-id="${esc(String(it.id))}" data-ir-data="${esc(String(it.data || ""))}" title="Ver na guia ${it.secao === "entradas" ? "Entradas" : "Despesas"}` : ""}"><span class="dim"><span class="lm-dot ${it.cor}"></span><span class="lm-emoji">${emojiDe(it)}</span>${dm(it.data)} · ${esc(it.descricao || "")}</span><b>${it.sinal}${brl(it.valor)}</b></div>`).join("")
       : '<div class="kv"><span class="dim">Nenhum lançamento no mês</span><b>—</b></div>'}
       <div class="kv lm-tot lm-tot1"><span>Total entradas</span><b class="up">+${brl(totE)}</b></div>
       <div class="kv lm-tot"><span>Total despesas</span><b class="down">−${brl(totD)}</b></div>
@@ -4260,7 +4260,7 @@
     const selo = (dt) => String(dt) < hoje ? `<span class="selo-tag selo-atrasado">Vencida</span>` : `<span class="selo-tag selo-pendente">Pendente</span>`;
     // banco de cada dívida: o do mês (se foi trocado), o da conta ou o do cartão
     const bancoDe = (x, data) => { const nome = bancoDoLancamento(d, { ...x, bancoId: bancoDoMes(x, String(data).slice(0, 7)) }); return nome && nome !== "—" ? nome : ""; };
-    const add = (x, data, valor, status, tipo) => itens.push({ data, desc: descEmoji(x, x.categoria || "Conta"), status, valor: -Number(valor || 0),
+    const add = (x, data, valor, status, tipo) => itens.push({ data, desc: descEmoji(x, x.categoria || "Conta"), status, valor: -Number(valor || 0), atrasada: String(data) < hoje,
       ref: { secao: "despesas", id: x.id, data }, tipo: tipo || "conta", banco: bancoDe(x, data) });
     // contas em aberto vencidas ou do mês atual (as mesmas de F.totalDividas)
     (d.contasPagar || []).filter((c) => c.status !== "Pago" && !(ehPers(c) && Number(regraDe(c).parcelas) > 0) && String(c.vencimento || "").slice(0, 7) <= F.mesAtual())
@@ -4346,7 +4346,7 @@
     // a coluna Recorrência só em Bancos (em Dívidas o Status já mostra a parcela)
     const comBanco = classe === "bancos" || classe === "dividas", comRep = classe === "bancos";
     const linha = (i) => `
-      <div class="extrato-linha${i.ref || i.tela ? " clicavel" : ""}"${i.ref ? ` data-ir-secao="${i.ref.secao}" data-ir-id="${esc(String(i.ref.id))}" data-ir-data="${esc(String(i.ref.data || ""))}" title="Ver na guia ${i.ref.secao === "entradas" ? "Entradas" : "Despesas"}"` : ""}${i.tela ? ` data-ir-tela="${i.tela.secao}" data-ir-param="${esc(String(i.tela.id))}" title="Abrir ${i.tela.nome}"` : ""}>
+      <div class="extrato-linha${i.ref || i.tela ? " clicavel" : ""}${i.atrasada ? " linha-atrasada" : ""}"${i.ref ? ` data-ir-secao="${i.ref.secao}" data-ir-id="${esc(String(i.ref.id))}" data-ir-data="${esc(String(i.ref.data || ""))}" title="Ver na guia ${i.ref.secao === "entradas" ? "Entradas" : "Despesas"}"` : ""}${i.tela ? ` data-ir-tela="${i.tela.secao}" data-ir-param="${esc(String(i.tela.id))}" title="Abrir ${i.tela.nome}"` : ""}>
         <span class="dim">${i.data ? fmtDataCurta(i.data) : "—"}</span>
         <span class="desc"${i.banco ? ` title="${esc(i.banco)}"` : ""}>${i.desc}</span>
         ${comRep ? `<span class="rep">${celRep(i.rep)}</span>` : ""}
@@ -5906,8 +5906,10 @@
     return html.replace('<div class="kv">', `<div class="kv kv-editavel" data-abrir-banco="${esc(id)}" title="Abrir o banco">`);
   }
   function linhaEditavel(item, html) {
+    // conta em atraso: a linha inteira fica em vermelho, no estilo do selo Atrasado
+    if (item && item.status === "Atrasado") html = html.replace('<div class="kv">', '<div class="kv linha-atrasada">');
     if (!item || !item.acaoEditar) return html;
-    return html.replace('<div class="kv">', `<div class="kv kv-editavel" data-acao-editar="${item.acaoEditar}" data-id="${esc(item.id)}" data-data="${item.data || ""}" title="Abrir para editar">`);
+    return html.replace(/<div class="kv( linha-atrasada)?">/, (m, a) => `<div class="kv kv-editavel${a || ""}" data-acao-editar="${item.acaoEditar}" data-id="${esc(item.id)}" data-data="${item.data || ""}" title="Abrir para editar">`);
   }
 
   function linhaTotalPainel(qtd, valor, rotulo) {
@@ -6661,7 +6663,7 @@
     } else {
       corpo = `<div class="hd" style="${gridD}">${thOrdem("ordenar-despesas", "data", "Data", ordemDespesas)}${thOrdem("ordenar-despesas", "descricao", "Descrição", ordemDespesas)}<i>Recorrência</i>${thOrdem("ordenar-despesas", "status", "Status", ordemDespesas)}${thOrdem("ordenar-despesas", "pagoCom", "Banco", ordemDespesas)}${thOrdem("ordenar-despesas", "valor", "Valor", ordemDespesas, "hd-valor")}</div>` +
         listaTabela.map((x) => `
-        <div class="rw clicavel${x.prevista ? " linha-prevista" : ""}" style="${gridD}" data-acao="${x.prevista ? (x.origem === "conta" ? "editar-previsao-conta" : "editar-previsao") : (x.origem === "despesa" ? "editar-despesa" : "editar-conta")}" data-id="${x.id}" data-data="${x.data}" data-lista="despesas" data-mes="${mesDespesas}" data-chave="${esc(chaveLinha(x, "despesas"))}" title="${x.prevista ? "Abre este mês para edição (o valor muda só aqui)" : "Abrir para editar"}">
+        <div class="rw clicavel${x.prevista ? " linha-prevista" : ""}${x.status === "Atrasado" ? " linha-atrasada" : ""}" style="${gridD}" data-acao="${x.prevista ? (x.origem === "conta" ? "editar-previsao-conta" : "editar-previsao") : (x.origem === "despesa" ? "editar-despesa" : "editar-conta")}" data-id="${x.id}" data-data="${x.data}" data-lista="despesas" data-mes="${mesDespesas}" data-chave="${esc(chaveLinha(x, "despesas"))}" title="${x.prevista ? "Abre este mês para edição (o valor muda só aqui)" : "Abrir para editar"}">
           <div class="dim cel-data" style="font-size:12px">${fmtData(x.data)}</div>
           <div><div class="nm">${descEmoji(x)}</div><div class="sub">${esc(x.categoria || "—")} · ${esc(x.tipo || "Variável")}</div></div>
           <div class="cel-rep">${celRep(seloFreq({ ...(registrosSerie("despesa").find((y) => y.id === x.id) || {}), recorrencia: x.recorrencia, data: x.data }, true), true)}</div>
