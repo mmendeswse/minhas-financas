@@ -135,8 +135,17 @@
       var g = "";
       for (var x = 0; x <= 26; x += 1.3) g += (x ? "L" : "M") + f(x) + " " + (x % 2.6 < 1.3 ? 8.9 : 7.7);
       return '<path d="' + g + '" stroke="#7BD88F" stroke-width=".5" fill="none" opacity=".75"/>' +
-        flutua(gira('<ellipse cx="11.6" cy="2.7" rx=".95" ry="2.3" fill="#F4F1EA"/><ellipse cx="11.6" cy="2.9" rx=".4" ry="1.5" fill="#FFB3C7"/>', 11.6, 4.8, 9, 1.6, 0) + gira('<ellipse cx="14.4" cy="2.7" rx=".95" ry="2.3" fill="#F4F1EA"/><ellipse cx="14.4" cy="2.9" rx=".4" ry="1.5" fill="#FFB3C7"/>', 14.4, 4.8, 9, 1.6, 0.8) +
-        '<circle cx="13" cy="6.3" r="2.4" fill="#F4F1EA"/><circle cx="12.1" cy="5.9" r=".3" fill="#1F2933"/><circle cx="13.9" cy="5.9" r=".3" fill="#1F2933"/><circle cx="13" cy="6.7" r=".35" fill="#FF8AC0"/>', 0.7, 0.9) +
+        // coelhinho fofo sentado: orelhas balançando juntas de leve, olhos com brilho, bochechas
+        // rosadas e boquinha sorrindo; dá pulinhos suaves
+        flutua(
+          gira('<ellipse cx="12.1" cy="2.4" rx=".75" ry="1.8" fill="#F4F1EA" transform="rotate(-10 12.1 4)"/><ellipse cx="12.1" cy="2.6" rx=".35" ry="1.2" fill="#FFB3C7" transform="rotate(-10 12.1 4)"/>', 12.2, 4, 6, 2.4, 0) +
+          gira('<ellipse cx="13.9" cy="2.4" rx=".75" ry="1.8" fill="#F4F1EA" transform="rotate(10 13.9 4)"/><ellipse cx="13.9" cy="2.6" rx=".35" ry="1.2" fill="#FFB3C7" transform="rotate(10 13.9 4)"/>', 13.8, 4, 6, 2.4, 0) +
+          '<ellipse cx="13" cy="7.7" rx="2.3" ry="1.25" fill="#F4F1EA"/><circle cx="13" cy="5.4" r="2.1" fill="#F4F1EA"/>' +
+          '<circle cx="11.7" cy="6.05" r=".42" fill="#FFB3C7" opacity=".75"/><circle cx="14.3" cy="6.05" r=".42" fill="#FFB3C7" opacity=".75"/>' +
+          '<ellipse cx="12.25" cy="5.2" rx=".3" ry=".38" fill="#3A2A33"/><ellipse cx="13.75" cy="5.2" rx=".3" ry=".38" fill="#3A2A33"/>' +
+          '<circle cx="12.35" cy="5.06" r=".11" fill="#fff"/><circle cx="13.85" cy="5.06" r=".11" fill="#fff"/>' +
+          '<ellipse cx="13" cy="5.85" rx=".28" ry=".2" fill="#FF8AC0"/><path d="M12.6 6.2 q.2 .32 .4 0 q.2 .32 .4 0" stroke="#B07A86" stroke-width=".16" fill="none" stroke-linecap="round"/>',
+          0.6, 1.6, 0) +
         ovo(5, 6.1, 1, "#FFB3C7", 0) + ovo(8.2, 7, 0.7, "#B9D8FF", 0.4) + ovo(18, 7, 0.75, "#FFE59A", 0.8) + ovo(21.4, 6.1, 1, "#B8F2D0", 1.2) + ovo(24.6, 7.2, 0.6, "#D9C2FF", 0.2);
     },
     trabalho: function () { return roda(10.5, 4.6, 3.7, 6, "#FFA726", 1, 8) + roda(16.1, 3.2, 2.3, 5, "#9AA8B4", -1, 5) + roda(4.6, 6.2, 1.7, 4, "#FFD45C", -1, 4) + flutua('<path d="M19.6 7.4 Q19.6 3 22.6 3 Q25.6 3 25.6 7.4Z" fill="#FFC233"/><rect x="18.8" y="7.1" width="7.6" height="1.1" rx=".4" fill="#FFC233"/><rect x="22.2" y="2.6" width=".8" height="4.6" rx=".3" fill="#FFE08A"/>', 0.5, 2, 0); },
