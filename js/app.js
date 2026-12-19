@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.793";
+  const VERSAO_APP = "3.6.794";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -2690,15 +2690,15 @@
 
   const ICONES_STRIP = {
     // cofrinho: taxa de poupança
-    poupanca: '<path d="M3.5 12.5c0-3.6 3.4-6.5 7.5-6.5 1 0 2 .2 2.9.5l2.6-1.8v2.9c1.2.9 2.1 2 2.6 3.4h1.4v3.4h-1.7c-.4.7-1 1.4-1.7 1.9V19h-2.6v-1.3c-.5.1-1 .2-1.5.2H11c-.5 0-1-.1-1.5-.2V19H6.9v-2.7c-2-1-3.4-2.8-3.4-3.8z"/><circle cx="14.6" cy="11" r=".9" fill="currentColor" stroke="none"/><path d="M8 7.2c.3-1.4 1.6-2.4 3-2.2"/>',
+    poupanca: '<path d="M3.5 12.5c0-3.6 3.4-6.5 7.5-6.5 1 0 2 .2 2.9.5l2.6-1.8v2.9c1.2.9 2.1 2 2.6 3.4h1.4v3.4h-1.7c-.4.7-1 1.4-1.7 1.9V19h-2.6v-1.3c-.5.1-1 .2-1.5.2H11c-.5 0-1-.1-1.5-.2V19H6.9v-2.7c-2-1-3.4-2.8-3.4-3.8z"/><circle cx="14.6" cy="11" r=".9" fill="currentColor" stroke="none"/><path d="M8 7.2c.3-1.4 1.6-2.4 3-2.2"/><circle class="si-moeda" cx="11" cy="1.5" r="1.7" fill="currentColor" stroke="none"/>',
     // gráfico com seta de tendência: projeção de despesas
-    projecao: '<path d="M3.5 19.5h17"/><path d="M4 16.5l4.5-4.5 3.5 3 6-7"/><path d="M14.5 8h3.5v3.5"/><path d="M4 12.5v4M8.5 14v2.5M12 13v3.5M18 9.5v7" opacity=".45"/>',
+    projecao: '<path d="M3.5 19.5h17"/><path class="si-linha" pathLength="20" d="M4 16.5l4.5-4.5 3.5 3 6-7"/><path class="si-seta" d="M14.5 8h3.5v3.5"/><path d="M4 12.5v4M8.5 14v2.5M12 13v3.5M18 9.5v7" opacity=".45"/>',
     // etiqueta de preço: maior gasto
-    maiorgasto: '<path d="M11.4 3.5H19a1.5 1.5 0 0 1 1.5 1.5v7.6c0 .4-.2.8-.4 1.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0l-7.2-7.2a1.5 1.5 0 0 1 0-2.1l6.4-6.4c.3-.3.7-.4 1.1-.4z"/><circle cx="16.2" cy="7.8" r="1.4"/>',
+    maiorgasto: '<g class="si-etiqueta"><path d="M11.4 3.5H19a1.5 1.5 0 0 1 1.5 1.5v7.6c0 .4-.2.8-.4 1.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0l-7.2-7.2a1.5 1.5 0 0 1 0-2.1l6.4-6.4c.3-.3.7-.4 1.1-.4z"/><circle cx="16.2" cy="7.8" r="1.4"/></g>',
     // troféu: melhor ativo
-    melhorativo: '<path d="M8 4h8v4.5a4 4 0 0 1-8 0V4z"/><path d="M8 5.5H5.5v1.2A3.3 3.3 0 0 0 8 9.8M16 5.5h2.5v1.2a3.3 3.3 0 0 1-2.5 3.1"/><path d="M12 12.5V16"/><path d="M8.5 20h7"/><path d="M9.8 20c0-1.3.9-2.3 2.2-2.3s2.2 1 2.2 2.3"/>',
+    melhorativo: '<path d="M8 4h8v4.5a4 4 0 0 1-8 0V4z"/><path d="M8 5.5H5.5v1.2A3.3 3.3 0 0 0 8 9.8M16 5.5h2.5v1.2a3.3 3.3 0 0 1-2.5 3.1"/><path d="M12 12.5V16"/><path d="M8.5 20h7"/><path d="M9.8 20c0-1.3.9-2.3 2.2-2.3s2.2 1 2.2 2.3"/><path class="si-bri" d="M19.5 1.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/><path class="si-reflexo" d="M10 5.5v2.6" stroke-width="1.2" opacity=".7"/>',
     // calendário com alerta: contas a vencer
-    avencer: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3.5v3M16 3.5v3"/><path d="M12 12.5V16"/><circle cx="12" cy="18.2" r=".8" fill="currentColor" stroke="none"/>'
+    avencer: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3.5v3M16 3.5v3"/><g class="si-alerta"><path d="M12 12.5V16"/><circle cx="12" cy="18.2" r=".8" fill="currentColor" stroke="none"/></g>'
   };
 
   // caixa eletrônico 24h (botão Depositar dos bancos) e lápis (Editar):
@@ -2832,6 +2832,22 @@
   const EMOJI_KPI = { "Patrimônio líquido": "💎", "Saldo bancário": "🏦", "Bolsa Líquido": "📈", "Receitas mês": "💰", "Despesas mês": "💸" };
   // "Receitas Nov" (mês escolhido na linha dos meses) usa o mesmo emoji de "Receitas mês"
   const emojiKpi = (r) => EMOJI_KPI[r] || EMOJI_KPI[r.replace(/^(Receitas|Despesas) .*/, "$1 mês")];
+  // ícones animados dos KPIs (no lugar dos emojis): cada um tem um "momento" (a moeda cai, a linha
+  // chega ao topo, o brilho pisca) no mesmo ritmo do brilho que corre pelo anel do quadro (3,6 s)
+  const CHAVE_KPI = { "Patrimônio líquido": "patrimonio", "Saldo bancário": "saldo", "Bolsa Líquido": "bolsa", "Receitas mês": "receitas", "Despesas mês": "despesas" };
+  const ICONES_KPI = {
+    patrimonio: '<path class="ki-gema" d="M6.5 4h11l4 5-9.5 11.5L2.5 9z" fill="rgba(0,229,255,.22)" stroke="#00E5FF" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 9h19M9.3 4l-2 5 4.7 11.5L16.7 9l-2-5" stroke="#00E5FF" stroke-width="1.1" fill="none" stroke-linejoin="round" opacity=".75"/><path class="ki-bri" d="M20 .8l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="#fff"/>',
+    saldo: '<circle class="ki-moeda" cx="12" cy="3.2" r="2.3" fill="#FFD45C" stroke="#B07A1A" stroke-width=".7"/><g class="ki-banco"><path d="M2.5 10 12 5l9.5 5z" fill="#9CC8FF"/><path d="M4.5 11.5h15" stroke="#9CC8FF" stroke-width="1.4"/><path d="M6 12.5v5.5M10 12.5v5.5M14 12.5v5.5M18 12.5v5.5" stroke="#C9D8EA" stroke-width="1.9" stroke-linecap="round"/><path d="M3.5 20.2h17" stroke="#9CC8FF" stroke-width="2" stroke-linecap="round"/></g>',
+    bolsa: '<path d="M3.5 3.5v17h17" stroke="#7E8C98" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path class="ki-linha" d="M6.5 16.5l4-4.5 3.2 3 5.8-7" stroke="#22E39A" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="20"/><path class="ki-seta" d="M15.6 8h4v4" stroke="#22E39A" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    receitas: '<circle class="ki-moeda" cx="12" cy="2.6" r="2.2" fill="#FFD45C" stroke="#B07A1A" stroke-width=".7"/><g class="ki-saco"><path d="M9 7.5h6l-1.2 2.2c3.8 1.6 6 4.6 6 7.6 0 2.6-2.4 3.7-7.8 3.7s-7.8-1.1-7.8-3.7c0-3 2.2-6 6-7.6z" fill="#E8B43A" stroke="#B07A1A" stroke-width=".8" stroke-linejoin="round"/><path d="M9.2 9.7h5.6" stroke="#8A5A1A" stroke-width="1.3" stroke-linecap="round"/><text x="12" y="18.6" text-anchor="middle" font-size="7" font-weight="900" font-family="Arial, sans-serif" fill="#7A4E14">$</text></g>',
+    despesas: '<g class="ki-voa"><path class="ki-asa ki-asa-e" d="M7 9.5C4.5 6 2 6.5 1.5 8.5c1.6-.2 3 .6 4 2z" fill="#E8F4FF"/><path class="ki-asa ki-asa-d" d="M17 9.5c2.5-3.5 5-3 5.5-1-1.6-.2-3 .6-4 2z" fill="#E8F4FF"/><rect x="5" y="9" width="14" height="8.5" rx="1.3" fill="#2EB872" stroke="#1C7A4A" stroke-width=".8"/><circle cx="12" cy="13.25" r="2.4" fill="none" stroke="#B8F2D0" stroke-width=".9"/><text x="12" y="15.2" text-anchor="middle" font-size="5" font-weight="900" font-family="Arial, sans-serif" fill="#E8FFF2">$</text></g>'
+  };
+  const iconeKpi = (r) => {
+    const k = CHAVE_KPI[r] || CHAVE_KPI[r.replace(/^(Receitas|Despesas) .*/, "$1 mês")];
+    if (k) return `<span class="kpi-emoji kpi-ic ki-${k}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">${ICONES_KPI[k]}</svg></span>`;
+    const e = emojiKpi(r);
+    return e ? `<span class="kpi-emoji">${e}</span>` : "";
+  };
   // valores dos KPIs do topo: ~85% do maior tamanho em que todos cabem (até 18,5px), com folga até o anel
   function ajustarValoresKpi() {
     document.querySelectorAll(".kpi-row").forEach(linha => {
@@ -2853,13 +2869,20 @@
     if (!f) { f = new Intl.NumberFormat("pt-BR", inteiros ? { minimumFractionDigits: min, maximumFractionDigits: max, minimumIntegerDigits: inteiros } : { minimumFractionDigits: min, maximumFractionDigits: max }); cacheFmtBR.set(k, f); }
     return f;
   }
+  // um brilho curto que sai do começo do anel e corre até onde o valor chega, e some
+  function gaugeCometa(svg, pct, t) {
+    const p = Math.max(0, Math.min(100, pct || 0));
+    if (p < 4) return svg;
+    const r = t / 2 - 8, c = 2 * Math.PI * r, fim = -(p / 100 * c - 5);
+    return svg.replace("</svg>", `<circle class="gauge-cometa" cx="${t / 2}" cy="${t / 2}" r="${r}" stroke-width="8" stroke-dasharray="5 ${c.toFixed(1)}" style="--fim:${fim.toFixed(1)}"></circle></svg>`);
+  }
   let fontesKpiPedidas = false;
   function kpiCard(rotulo, valor, gaugePct, cor, deltaHtml, sub, chave, subChave) {
     const clicavel = chave ? ` data-acao="explicar-kpi" data-kpi="${chave}" title="Ver como este percentual é calculado"` : "";
     const gauge = gaugePct == null ? "" :
-      `<button class="kpi-gauge${chave ? " clicavel" : ""}"${clicavel}>${gaugeSVG(gaugePct, cor, 66)}<span class="kpi-gauge-txt${Math.round(Math.max(0, Math.min(100, gaugePct))) >= 100 ? " txt-cem" : ""}">${Math.round(Math.max(0, Math.min(100, gaugePct)))}%</span></button>`;
+      `<button class="kpi-gauge${chave ? " clicavel" : ""}"${clicavel}>${gaugeCometa(gaugeSVG(gaugePct, cor, 66), gaugePct, 66)}<span class="kpi-gauge-txt${Math.round(Math.max(0, Math.min(100, gaugePct))) >= 100 ? " txt-cem" : ""}">${Math.round(Math.max(0, Math.min(100, gaugePct)))}%</span></button>`;
     return `<div class="kpi">
-      <div class="kpi-rotulo">${emojiKpi(rotulo) ? `<span class="kpi-emoji">${emojiKpi(rotulo)}</span>` : ""}<span class="kpi-rotulo-txt">${rotulo}</span></div>
+      <div class="kpi-rotulo">${iconeKpi(rotulo)}<span class="kpi-rotulo-txt">${rotulo}</span></div>
       <div class="kpi-corpo">${gauge}<div class="kpi-info">
         <div class="kpi-valor">${valor}</div>
         ${deltaHtml ? `<div class="kpi-delta">${deltaHtml}</div>` : ""}
@@ -3082,7 +3105,7 @@
 
   function stripKpis(itens) {
     return `<div class="strip">` + itens.map((i) => `<${i.chave ? "button" : "div"} class="strip-item${i.chave ? " clicavel" : ""}"${i.chave ? ` data-acao="explicar-strip" data-chave="${i.chave}" title="Ver detalhes"` : ""}>
-      <span class="strip-ic" style="color:${i.cor};background:${i.cor}1F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${i.icone}</svg></span>
+      <span class="strip-ic${i.chave ? " si-" + i.chave : ""}" style="color:${i.cor};background:${i.cor}1F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${i.icone}</svg></span>
       <div><div class="strip-rotulo">${i.rotulo}</div><div class="strip-valor">${i.valor}</div><div class="strip-sub">${i.sub || ""}</div></div>
     </${i.chave ? "button" : "div"}>`).join("") + `</div>`;
   }
@@ -5727,9 +5750,9 @@
 
   // resumo do mês ao lado do título das guias Entradas/Despesas, com ícone e na cor de cada status
   const ICONES_RESUMO = {
-    pago: '<path d="M20 6 9 17l-5-5"/>',
-    prevista: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-    atrasado: '<path d="M12 3.5 2.8 19.5h18.4Z"/><path d="M12 10v4.2M12 17h.01"/>'
+    pago: '<path class="rp-check" pathLength="10" d="M20 6 9 17l-5-5"/>',
+    prevista: '<circle cx="12" cy="12" r="8.5"/><path class="rp-ponteiro" d="M12 12V7.5"/><path d="M12 12l3 2"/>',
+    atrasado: '<path d="M12 3.5 2.8 19.5h18.4Z"/><g class="rp-alerta"><path d="M12 10v4.2M12 17h.01"/></g>'
   };
   const STATUS_DO_RESUMO = { pago: "Pago", prevista: "Prevista", atrasado: "Atrasado" };
   function resumoPills(itens, acao, ativo) {
@@ -9428,24 +9451,24 @@
     if (tipo === "rentabilidade") {
       // linha de tendência com seta, sobre colunas na placa de trás
       simbolo = neg
-        ? `<polyline points="49,15 58,25 65,20 77,35" ${W}/><polyline points="70,36 77,35 77,28" ${W}/>`
-        : `<polyline points="49,37 58,27 65,32 77,17" ${W}/><polyline points="70,16 77,17 77,24" ${W}/>`;
+        ? `<polyline class="ir-linha" pathLength="20" points="49,15 58,25 65,20 77,35" ${W}/><polyline class="ir-seta" points="70,36 77,35 77,28" ${W}/>`
+        : `<polyline class="ir-linha" pathLength="20" points="49,37 58,27 65,32 77,17" ${W}/><polyline class="ir-seta" points="70,16 77,17 77,24" ${W}/>`;
       extra = [0, 1, 2].map((i) => `<rect x="${27 + i * 9}" y="${neg ? 26 + i * 6 : 38 - i * 6}" width="6" height="${neg ? 20 - i * 6 : 8 + i * 6}" rx="2" fill="#FFFFFF" opacity="${0.25 + i * 0.12}"/>`).join("");
     } else if (tipo === "receitas") {
       // bandeja recebendo (seta para dentro) + moedas
-      simbolo = `<path d="M63 13 V29" ${W}/><polyline points="56,23 63,30 70,23" ${W}/><path d="M50 30 V37 Q50 40 53 40 H73 Q76 40 76 37 V30" ${W}/>`;
+      simbolo = `<g class="ir-entra"><path d="M63 13 V29" ${W}/><polyline points="56,23 63,30 70,23" ${W}/></g><path d="M50 30 V37 Q50 40 53 40 H73 Q76 40 76 37 V30" ${W}/>`;
       extra = moeda(30, 40, 7) + moeda(38, 34, 6);
     } else if (tipo === "despesas") {
       // cartão com a seta saindo
       // seta saindo da bandeja (o contrário das Receitas)
-      simbolo = `<path d="M63 30 V14" ${W}/><polyline points="56,20 63,13 70,20" ${W}/><path d="M50 30 V37 Q50 40 53 40 H73 Q76 40 76 37 V30" ${W}/>`;
+      simbolo = `<g class="ir-sai"><path d="M63 30 V14" ${W}/><polyline points="56,20 63,13 70,20" ${W}/></g><path d="M50 30 V37 Q50 40 53 40 H73 Q76 40 76 37 V30" ${W}/>`;
       extra = `<path d="M24 40 L36 28" stroke="${c[0]}" stroke-width="3" stroke-linecap="round"/><polyline points="29,27 36,28 35,35" stroke="${c[0]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
     } else {
       // balança, pendendo para o lado que pesa mais
       const t = neg ? 4 : -4;
-      simbolo = `<path d="M63 13 V39 M55 40 H71" ${W}/><path d="M50 ${21 - t} L76 ${21 + t}" ${W}/>
+      simbolo = `<path d="M63 13 V39 M55 40 H71" ${W}/><g class="ir-balanca"><path d="M50 ${21 - t} L76 ${21 + t}" ${W}/>
         <path d="M46 ${30 - t} Q50 ${35 - t} 54 ${30 - t} Z" fill="#FFFFFF"/><path d="M72 ${30 + t} Q76 ${35 + t} 80 ${30 + t} Z" fill="#FFFFFF"/>
-        <path d="M50 ${21 - t} L46 ${30 - t} M50 ${21 - t} L54 ${30 - t} M76 ${21 + t} L72 ${30 + t} M76 ${21 + t} L80 ${30 + t}" stroke="#FFFFFF" stroke-width="1.4"/>`;
+        <path d="M50 ${21 - t} L46 ${30 - t} M50 ${21 - t} L54 ${30 - t} M76 ${21 + t} L72 ${30 + t} M76 ${21 + t} L80 ${30 + t}" stroke="#FFFFFF" stroke-width="1.4"/></g>`;
       extra = moeda(32, 38, 7);
     }
     extra = "";
