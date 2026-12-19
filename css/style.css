@@ -3689,8 +3689,8 @@ button.la-mes.futuro { cursor: pointer; }
 .calf-cab { position: relative; margin: -20px -22px 12px; padding: 20px 22px 1px; overflow: hidden; border-radius: 14px 14px 0 0; }
 .calf-cab .calf-resumo { margin-bottom: 11px; }
 .calf-cab > .calf-topo, .calf-cab > .calf-resumo { position: relative; }
-.calf-fundo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .55;
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
+.calf-fundo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .7;
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent); mask-image: linear-gradient(to bottom, #000 88%, transparent); }
 .calf-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 420px; margin: 0 auto; }
 .calf-sem { text-align: center; font-size: 11px; font-weight: 700; color: var(--dim); padding: 2px 0 4px; }
 .calf-dia { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-size: 14px; font-weight: 600; color: var(--texto); font-variant-numeric: tabular-nums; }
