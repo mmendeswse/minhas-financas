@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.785";
+  const VERSAO_APP = "3.6.790";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3351,8 +3351,8 @@
       if (fase === "futuro") {
         // com feriado, o mês futuro abre a lista dos feriados
         return fers.length
-          ? `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${esc(`${nome} de ${ano}${dicaFer}`)}">${enf(i)}<span class="la-rot">${rot}${selo}</span><span class="la-barra">${marcas}</span><span class="la-val">—</span></button>`
-          : `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${nome} de ${ano}">${enf(i)}<span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></button>`;
+          ? `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${esc(`${nome} de ${ano}${dicaFer}`)}"><span class="la-num" aria-hidden="true">${i + 1}</span>${enf(i)}<span class="la-rot">${rot}${selo}</span><span class="la-barra">${marcas}</span><span class="la-val">—</span></button>`
+          : `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${nome} de ${ano}"><span class="la-num" aria-hidden="true">${i + 1}</span>${enf(i)}<span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></button>`;
       }
       const sobra = s.entradas - s.despesas;
       const pct = fase === "atual" ? (dia / diasMes) * 100 : 100;
@@ -3363,7 +3363,7 @@
       const nomeRot = fase === "passado"
         ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
         : rot;
-      return `<button type="button" class="la-mes ${fase}${saldo}${sel(i)}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}>${enf(i)}
+      return `<button type="button" class="la-mes ${fase}${saldo}${sel(i)}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}><span class="la-num" aria-hidden="true">${i + 1}</span>${enf(i)}
         <span class="la-rot">${fase === "passado" ? '<span class="la-ok" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.2 6.3l1.9 1.9 3.7-4"/></svg></span>' : ""}<span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}<span class="la-ano">/${ano}</span></small>` : ""}${selo}</span>
         <span class="la-barra"><i style="width:${pct.toFixed(1)}%"></i>${marcas}</span>
         <span class="la-val">${brlSinal(sobra).replace(/R\$\s?/, () => '<span class="la-rs">R$\u00a0</span>')}</span>

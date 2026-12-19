@@ -59,7 +59,7 @@
   }
 
   // ---------- enfeite do quadradinho do mês ----------
-  // Natal (pisca-pisca) e junho (bandeirinhas) repetem um varal pela largura toda;
+  // junho (bandeirinhas) e dezembro (pisca-pisca) têm um varal curto no meio;
   // os outros meses têm uma cena pequena e variada no centro (26 x 9).
   function f(n) { return Math.round(n * 100) / 100; }
   // movimento: só no enfeite do mês atual (VIVO); os outros meses ficam parados
@@ -123,6 +123,19 @@
   var BANDEIRA_BR = '<g transform="translate(8 1)"><rect width="10" height="7" rx=".6" fill="#00B347"/><path d="M5 .8 L9.2 3.5 L5 6.2 L.8 3.5 Z" fill="#FFDF00"/><circle cx="5" cy="3.5" r="1.6" fill="#2F6BFF"/><path d="M3.5 3.3 Q5 2.7 6.5 3.5" stroke="#fff" stroke-width=".35" fill="none"/></g>';
 
   var CENAS = {
+    // junho: um varal curto de bandeirinhas no meio, deixando o canto livre para o número do mês
+    junina: function () { return varal("bandeirinhas", 6.5, 19.5, C.junina); },
+    // dezembro: pisca-pisca curto no meio, mais vivo (cores fortes com brilho em volta), canto livre para o número
+    natal: function () {
+      var cs = ["#FF2E4D", "#FFE14D", "#2BFF9A", "#3DC8FF", "#FF5CC8"], x0 = 6, x1 = 20, n = 5, p = (x1 - x0) / n, v = "", fio = "M" + x0 + " 1.4";
+      for (var k = 0; k < n; k++) {
+        var x = f(x0 + p * (k + 0.5)), c = cs[k];
+        v += '<rect x="' + f(x - 0.45) + '" y="1.9" width=".9" height=".8" fill="#9AA8B4"/>' +
+          pisca('<circle cx="' + x + '" cy="4.4" r="2.3" fill="' + c + '" opacity=".35"/><ellipse cx="' + x + '" cy="4.4" rx="1.15" ry="1.7" fill="' + c + '"/><ellipse cx="' + f(x - 0.35) + '" cy="3.8" rx=".3" ry=".5" fill="#fff" opacity=".7"/>', 1.6, (k % 3) * 0.5, 0.3);
+        fio += " Q" + x + " 2.6 " + f(x0 + p * (k + 1)) + " 1.4";
+      }
+      return '<path d="' + fio + '" stroke="#9AA8B4" stroke-width=".4" fill="none" opacity=".8"/>' + v;
+    },
     anonovo: function () { return fogo(13, 4.4, 3.9, 12, "#FFD45C", 0) + fogo(5, 3, 2.4, 8, "#FFFFFF", 0.6) + fogo(21, 5.4, 2.7, 10, "#FFF3C4", 1.2) + pisca('<circle cx="9" cy="7.6" r=".5" fill="#FFD45C"/><circle cx="24.5" cy="1.5" r=".45" fill="#E8C873"/>', 1.1, 0) + pisca('<circle cx="17.5" cy="1.3" r=".5" fill="#fff"/><circle cx="1.6" cy="7" r=".45" fill="#FFF3C4"/>', 1.1, 0.55); },
     carnaval: function () {
       return gira('<path d="M1.5 1.5 q1.6 1.8 0 3.4 t0 3.4" stroke="#FFD45C" stroke-width=".7" fill="none"/>', 1.5, 1.5, 12, 1.4, 0) + gira('<path d="M24.5 1.2 q-1.6 1.8 0 3.4 t0 3.4" stroke="#00E5FF" stroke-width=".7" fill="none"/>', 24.5, 1.2, 12, 1.4, 0.7) +
