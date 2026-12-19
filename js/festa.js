@@ -61,7 +61,7 @@
   // Natal (pisca-pisca) e junho (bandeirinhas) repetem um varal pela largura toda;
   // os outros meses têm uma cena pequena e variada no centro (26 x 9).
   function f(n) { return Math.round(n * 100) / 100; }
-  // movimento: o enfeite de todos os meses anima (VIVO), não só o do mês atual
+  // movimento: só no enfeite do mês atual (VIVO); os outros meses ficam parados
   var VIVO = false, PISCA = false;   // PISCA: só acender e apagar (vale mesmo com "reduzir movimento")
   function rep(dur, ini) { return ' dur="' + dur + 's" begin="' + (ini || 0) + 's" repeatCount="indefinite"'; }
   // balança em volta de um ponto (graus)
@@ -329,9 +329,9 @@
     if (!t) return "";
     // com "reduzir movimento" ligado (Ajustes > Acessibilidade > Movimento, no iPhone/iPad),
     // nada se desloca, mas as luzes continuam acendendo e apagando devagar (só brilho, sem movimento)
-    // todos os meses animam, não só o atual
-    PISCA = true;
-    VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var hoje = new Date();
+    PISCA = ano === hoje.getFullYear() && mi === hoje.getMonth();
+    VIVO = PISCA && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     // mês sem feriado: o mesmo desenho em todos (folhinha de calendário), para saber de cara que não tem feriado
     if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada' + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + semFeriadoSvg() + '</svg></span>';
     var cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
@@ -1368,7 +1368,7 @@
   // ---------- efeitos dentro das caixinhas da linha dos meses (painel) ----------
   // cada caixinha tem os efeitos miúdos do seu mês (neve em dezembro, fogos em janeiro, confete
   // em fevereiro...) caindo de leve por trás do texto, numa só tela por cima da linha toda.
-  // O mês atual fica um pouco mais vivo; os outros, bem sutis. Para quando a linha é redesenhada.
+  // Só o mês atual tem esses efeitos; os outros meses ficam sem animação. Para quando a linha é redesenhada.
   function caixasMeses(lista, ano) {
     if (!lista) return;
     var velha = lista.querySelector(".festa-caixas"); if (velha) velha.remove();
@@ -1393,6 +1393,7 @@
           var rg = document.createRange(); rg.selectNodeContents(el);   // só onde há letras, não a faixa toda
           Array.prototype.forEach.call(rg.getClientRects(), function (q) { if (q.width > 0 && q.height > 0) b.txt.push({ x: q.left - base.left, y: q.top - base.top, w: q.width, h: q.height }); });
         });
+        if (!atual) return b;   // só o mês atual tem animação; os outros ficam sem
         naCaixa(b, function () {
           t.part.forEach(function (def) {
             if (!MIUDAS[def[0]] || def[0] === "serpentina") return;
