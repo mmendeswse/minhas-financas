@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.804";
+  const VERSAO_APP = "3.6.805";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -2125,13 +2125,16 @@
       const ab = e.target.closest("[data-abrir-banco]");
       if (ab) { e.stopPropagation(); explicarBanco(ab.dataset.abrirBanco); return; }
       const hc = e.target.closest("[data-historico-classe]");
-      if (hc) { e.stopPropagation(); origemHistorico = painelKpiAberto || "patrimonio"; explicarHistoricoClasse(hc.dataset.historicoClasse); return; }
+      if (hc) { e.stopPropagation(); explicarHistoricoClasse(hc.dataset.historicoClasse); return; }
       const ta = e.target.closest("[data-transf-auto]");
       if (ta) { e.stopPropagation(); abrirModalTransfAutoMes(ta.dataset.transfAuto, ta.dataset.mes); return; }
       const tm = e.target.closest("[data-transf-id]");
       if (tm) { e.stopPropagation(); abrirModalTransferencia(tm.dataset.transfId); return; }
       const aj = e.target.closest("[data-ajuste-id]");
       if (aj) { e.stopPropagation(); abrirModalAjusteSaldo(aj.dataset.ajusteId); return; }
+      // linha de ativo (ação, aplicação, cripto): abre a tela daquele item
+      const it = e.target.closest("[data-ir-tela]");
+      if (it) { e.stopPropagation(); fecharModal(); navegarPara(it.dataset.irTela, it.dataset.irParam); return; }
       const ir = e.target.closest("[data-ir-secao]");
       if (ir) { e.stopPropagation(); irParaLancamento(ir.dataset.irSecao, ir.dataset.irId, ir.dataset.irData); return; }
       const ln = e.target.closest("[data-acao-editar]");
@@ -3239,15 +3242,16 @@
   // entradas e despesas do mês no mesmo formato da lista de feriados: data · nome e o valor
   function lancamentosMesHtml(mes) {
     const itens = [
-      ...listaEntradasTodasMes(DADOS, mes).map((e) => ({ ...e, sinal: "+", cor: "up" })),
-      ...listaDespesasTodasMes(DADOS, mes).map((x) => ({ ...x, sinal: "−", cor: "down" }))
+      ...listaEntradasTodasMes(DADOS, mes).map((e) => ({ ...e, sinal: "+", cor: "up", secao: "entradas" })),
+      ...listaDespesasTodasMes(DADOS, mes).map((x) => ({ ...x, sinal: "−", cor: "down", secao: "despesas" }))
     ];   // entradas primeiro e depois despesas, cada uma na ordem das guias Entradas/Despesas
     const dm = (d) => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : "—";
     // mesmo saldo da linha do ano e do painel do mês (só o que está Pago)
     const totE = totalEntradasEfetivas(DADOS, mes), totD = totalDespesasPagasMes(DADOS, mes);
     const saldo = totE - totD;
     return `<div class="fer-lista"><h4>Entradas e despesas</h4>${itens.length
-      ? itens.map((it) => `<div class="kv"><span class="dim"><span class="lm-dot ${it.cor}"></span><span class="lm-emoji">${emojiDe(it)}</span>${dm(it.data)} · ${esc(it.descricao || "")}</span><b>${it.sinal}${brl(it.valor)}</b></div>`).join("")
+      // tocar na linha leva ao lançamento na guia Entradas/Despesas
+      ? itens.map((it) => `<div class="kv${it.id ? ` kv-editavel" data-ir-secao="${it.secao}" data-ir-id="${esc(String(it.id))}" data-ir-data="${esc(String(it.data || ""))}" title="Ver na guia ${it.secao === "entradas" ? "Entradas" : "Despesas"}` : ""}"><span class="dim"><span class="lm-dot ${it.cor}"></span><span class="lm-emoji">${emojiDe(it)}</span>${dm(it.data)} · ${esc(it.descricao || "")}</span><b>${it.sinal}${brl(it.valor)}</b></div>`).join("")
       : '<div class="kv"><span class="dim">Nenhum lançamento no mês</span><b>—</b></div>'}
       <div class="kv lm-tot lm-tot1"><span>Total entradas</span><b class="up">+${brl(totE)}</b></div>
       <div class="kv lm-tot"><span>Total despesas</span><b class="down">−${brl(totD)}</b></div>
@@ -3649,7 +3653,6 @@
   // mostrando a conta com os seus próprios números
   // ---------------------------------------------------------------------
   let painelKpiAberto = null;
-  let origemHistorico = null;   // quadro de onde o histórico da classe foi aberto (para o Voltar)
   let painelReabrir = null;
   function explicarKPI(chave) {
     painelKpiAberto = chave;
@@ -4132,15 +4135,15 @@
       titulo = "Investimentos";
       itens = d.investimentos.map((i) => ({ data: i.dataAplicacao || "", valor: I.valorLiquidoInvestimento(i),
         desc: `<span class="emoji-desc">${emojiInvestimento(i)}</span>${esc(nomeCurtoInvestimento(i.nome))}${i.banco || i.emissor ? `<span class="desc-sub">${esc(i.banco || i.emissor)}</span>` : ""}`,
-        status: selo(i.categoria || "Outros") }));
+        status: selo(i.categoria || "Outros"), tela: { secao: "detalhe-investimento", id: i.id, nome: "a aplicação" } }));
       const aplicado = soma(d.investimentos, (i) => i.valorInvestido), total = soma(itens, (i) => i.valor);
       resumo = [["Aplicado", "Apl.", aplicado], ["Rendimento", "Rend.", total - aplicado], ["Total", "Tot.", total]];
     } else if (classe === "acoes") {
       titulo = "Ações e FIIs";
       const lista = I.listaAcoesComCalculo(d);
       itens = lista.map((a) => ({ data: ((a.historicoPrecos || [])[0] || {}).data || a.atualizadoEm || "", valor: a.valorAtual,
-        desc: `<span class="emoji-desc">${emojiClasse(a.categoria === "FII" ? "FIIs" : a.categoria === "ETF" ? "ETFs" : "Ações")}</span>${esc(a.ticker)} <span class="dim">· ${a.quantidade} un.</span>`,
-        status: selo(a.categoria || "Ação", a.categoria === "FII" ? "selo-fii" : a.categoria === "ETF" ? "selo-etf" : "selo-acao") }));
+        desc: `<span class="emoji-desc">${emojiClasse(a.categoria === "FII" ? "FIIs" : a.categoria === "ETF" ? "ETFs" : "Ações")}</span>${esc(a.ticker)}<span class="dim qtd-dir">${a.quantidade} un.</span>`,
+        status: selo(a.categoria || "Ação", a.categoria === "FII" ? "selo-fii" : a.categoria === "ETF" ? "selo-etf" : "selo-acao"), tela: { secao: "detalhe-acao", id: a.id, nome: "o ativo" } }));
       const investido = soma(lista, (a) => a.valorInvestido), total = soma(lista, (a) => a.valorAtual);
       resumo = [["Investido", "Inv.", investido], ["Resultado", "Res.", total - investido], ["Total", "Tot.", total]];
     } else if (classe === "cripto") {
@@ -4149,7 +4152,7 @@
       const precos = (d.config || {}).criptoPrecos || {};
       const dataPreco = (m) => (precos[m] || []).reduce((z, p) => (p.data > z ? p.data : z), "") || hojeISO();
       itens = lista.map((c) => ({ data: dataPreco(c.moeda), valor: c.valor,
-        desc: `<span class="emoji-desc">🪙</span>${esc(c.moeda)} <span class="dim">· ${fmtQtdCripto(c.quantidade)}</span>`, status: selo(c.moeda) }));
+        desc: `<span class="emoji-desc">🪙</span>${esc(c.moeda)}<span class="dim qtd-dir">${fmtQtdCripto(c.quantidade)}</span>`, status: selo(c.moeda), tela: { secao: "detalhe-cripto", id: c.moeda, nome: "a moeda" } }));
       const v = (m) => soma(lista.filter((c) => c.moeda === m), (c) => c.valor);
       resumo = [["BTC", "BTC", v("BTC")], ["ETH", "ETH", v("ETH")], ["Total", "Tot.", soma(lista, (c) => c.valor)]];
     } else if (classe === "dividas") {
@@ -4167,7 +4170,7 @@
     // a coluna Recorrência só em Bancos (em Dívidas o Status já mostra a parcela)
     const comBanco = classe === "bancos" || classe === "dividas", comRep = classe === "bancos";
     const linha = (i) => `
-      <div class="extrato-linha${i.ref ? " clicavel" : ""}"${i.ref ? ` data-ir-secao="${i.ref.secao}" data-ir-id="${esc(String(i.ref.id))}" data-ir-data="${esc(String(i.ref.data || ""))}" title="Ver na guia ${i.ref.secao === "entradas" ? "Entradas" : "Despesas"}"` : ""}>
+      <div class="extrato-linha${i.ref || i.tela ? " clicavel" : ""}"${i.ref ? ` data-ir-secao="${i.ref.secao}" data-ir-id="${esc(String(i.ref.id))}" data-ir-data="${esc(String(i.ref.data || ""))}" title="Ver na guia ${i.ref.secao === "entradas" ? "Entradas" : "Despesas"}"` : ""}${i.tela ? ` data-ir-tela="${i.tela.secao}" data-ir-param="${esc(String(i.tela.id))}" title="Abrir ${i.tela.nome}"` : ""}>
         <span class="dim">${i.data ? fmtDataCurta(i.data) : "—"}</span>
         <span class="desc"${i.banco ? ` title="${esc(i.banco)}"` : ""}>${i.desc}</span>
         ${comRep ? `<span class="rep">${celRep(i.rep)}</span>` : ""}
@@ -4189,21 +4192,10 @@
   function explicarHistoricoClasse(classe) {
     const h = historicoClasse(DADOS, classe);
     painelReabrir = () => explicarHistoricoClasse(classe);
-    const secao = { bancos: "bancos", investimentos: "investimentos", acoes: "acoes", cripto: "investimentos", dividas: "despesas" }[classe];
     abrirModal(`
       <h3 class="extrato-cab-banco"><span>${h.titulo}</span><b class="${corSinal(h.total)}${classe === "dividas" ? " cab-divida" : ""}">${brlSinal(h.total)}</b></h3>
-      ${h.html}
-      ${classe === "dividas" ? "" : `<div class="modal-acoes">
-        <button class="btn primario salvar" id="btnIrPainel">Abrir</button>
-        <button class="btn" id="btnVoltarPainel">Voltar</button>
-        <button class="btn" id="btnFecharPainel">Fechar</button>
-      </div>`}`);   // Dívidas: sem os botões de baixo (fecha tocando fora do quadro ou com Esc)
+      ${h.html}`);   // sem os botões Abrir/Voltar/Fechar embaixo: fecha tocando fora do quadro ou com Esc
     document.getElementById("modal").classList.add("modal-extrato", classe === "bancos" ? "modal-bancos" : classe === "dividas" ? "modal-dividas" : "modal-classe");
-    if (classe !== "dividas") {
-      document.getElementById("btnIrPainel").onclick = () => { fecharModal(); navegarPara(secao); };
-      document.getElementById("btnVoltarPainel").onclick = () => explicarKPI(origemHistorico || "patrimonio");
-      document.getElementById("btnFecharPainel").onclick = fecharModal;
-    }
     const ext = document.querySelector("#modal .extrato-banco");
     if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
     ajustarLarguraHistorico();
@@ -7232,6 +7224,15 @@
       { rotulo: "Editar", acao: () => abrirModalInvestimento(inv.id) });
   }
 
+  // selo do tipo no título do detalhe, como o "cripto" da criptomoeda:
+  // CDB, RDB, Tesouro Selic... na cor que o tipo tem na lista de Investimentos
+  function seloTipoInvestimento(inv) {
+    const tipo = caixinhaDe(inv.nome) ? tipoRdbCurto(inv.nome).split(" · ")[0] : (inv.tipoAtivo || inv.categoria || "");
+    if (!tipo) return "";
+    const cor = corTipoInvestimento(tipo);
+    return ` <span class="selo-tag" style="background:color-mix(in srgb, ${cor} 16%, transparent);color:${cor}">${esc(tipo)}</span>`;
+  }
+
   function renderDetalheInvestimento(d, id) {
     const inv = achar(d.investimentos, id);
     if (!inv) return `<div class="empty">Aplicação não encontrada. <button class="link-acao" data-acao="ir" data-secao="investimentos">Voltar para Investimentos</button></div>`;
@@ -7243,7 +7244,7 @@
     return `
       <button class="voltar" data-acao="ir" data-secao="investimentos"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES.voltar}</svg>Voltar para Investimentos</button>
       <div class="grid g-top">
-        <div class="c12">${card("", `<span title="${esc(inv.nome)}">${esc(nomeCurtoInvestimento(inv.nome))}</span>`,
+        <div class="c12">${card("", `<span title="${esc(inv.nome)}">${esc(nomeCurtoInvestimento(inv.nome))}</span>${seloTipoInvestimento(inv)}`,
           `${esc(inv.emissor || "emissor não informado")}${inv.indexador ? " · " + esc(inv.indexador) + (inv.taxaContratada ? " " + f2(inv.taxaContratada) + "%" : "") : ""}`,
           `${abasPeriodo(true)}<button class="btn primario btn-icone" data-acao="editar-investimento" data-id="${inv.id}" title="Editar investimento" aria-label="Editar investimento"><span class="rot-oculto">Editar</span></button>`,
           hist.length >= 2
@@ -7617,7 +7618,7 @@
       ${voltar}
       <div class="grid g-top">
         <div class="c12">${card("", `${m}/BRL <span class="selo-tag selo-acao">cripto</span>`,
-          "",   // sem subtítulo: o nome da moeda já está no título (ETH/BRL)
+          `${CRIPTOS[m]}`,
           `${botoesIndicadores()}${abasPeriodo()}<button class="btn so-icone" data-acao="buscar-cotacoes" title="Buscar cotações agora" aria-label="Buscar">↻ <span class="rot">Buscar</span></button>${btnQtd}`,
           filtrada.length >= 2
             ? `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-cripto"></canvas></div>`
@@ -9159,7 +9160,7 @@
     const varPer = hist.length >= 2 ? hist[hist.length - 1].valor - hist[0].valor : 0;
     const periodo = cfg.meses ? cfg.meses + " meses de " + cfg.ano : cfg.idAno ? "ano inteiro de " + cfg.ano : "todo histórico";
     return card("", "Evolução patrimonial", `patrimônio líquido · ${periodo}`,
-      (hist.length >= 2 ? `<button class="pill-periodo clicavel ${corSinal(varPer)}" data-acao="explicar-periodo-evo" data-meses="${cfg.meses || 0}" data-ano="${esc(String(cfg.ano || ""))}" data-anotodo="${cfg.idAno ? 1 : 0}" title="Ver como o patrimônio mudou no período">PERÍODO ${brlSinal(varPer)}</button>` : "") +
+      (hist.length >= 2 ? `<button class="pill-periodo clicavel ${corSinal(varPer)}" data-acao="explicar-periodo-evo" data-meses="${cfg.meses || 0}" data-ano="${esc(String(cfg.ano || ""))}" data-anotodo="${cfg.idAno ? 1 : 0}" title="Ver como o patrimônio mudou no período">${brlSinal(varPer)}</button>` : "") +
       `<div class="filtro-mes">${cfg.idAno ? seletorAnoDash(cfg.idAno, cfg.ano, anosDashboard(d)) : ""}${abasMeses(cfg.acao, cfg.meses, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}</div>`,
       hist.length >= 2
         ? `<div${cfg.classe ? ` class="${cfg.classe}"` : ""} style="padding:8px 16px 12px;height:280px"><canvas id="${cfg.canvas}"></canvas></div>`
@@ -9265,7 +9266,7 @@
     return `
       <button class="voltar" data-acao="ir" data-secao="acoes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES.voltar}</svg>Voltar para Ações</button>
       <div class="grid g-top">
-        <div class="c12">${card("", esc(a.ticker), esc(a.empresa),
+        <div class="c12">${card("", `${esc(a.ticker)} <span class="selo-tag ${classeSelo(a.categoria || "Ação")}">${esc(a.categoria || "Ação")}</span>`, esc(a.empresa),
           `${botoesIndicadores()}${abasPeriodo(true)}<button class="btn primario btn-icone" data-acao="editar-acao" data-id="${a.id}" title="Editar ação" aria-label="Editar ação"><span class="rot-oculto">Editar</span></button>`,
           `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-preco-acao"></canvas></div>`)}</div>
       </div>
@@ -10089,10 +10090,12 @@
         const alternar = () => { velasDolar = !velasDolar; renderRota(); };
         const vc = velasCriptoPeriodo(m);
         // valor máximo do período (a maior máxima das velas do período escolhido): linha
-        // tracejada igual à do valor atual, com o pontilhado da diferença entre os dois
+        // tracejada igual à do valor atual, com o pontilhado da diferença entre os dois.
+        // A legenda usa os rótulos da tela de Ações, por extenso: Preço Atual,
+        // Preço Compra (nesta linha, o valor máximo do período) e Resultado
         const maxCripto = Math.max(0, ...vc.velas.slice(-vc.visiveis).map((p) => Number(p.maxima) || 0));
-        if (velasDolar && vc.velas.length >= 2) G.renderVelas("graf-cripto", vc.velas, { visiveis: vc.visiveis, casas: 2, linhaAtual: atual, corAtual: "#FFD633", rotuloAtual: "Atual", linhaCompra: maxCripto, corCompra: "#FF8A3D", tracoCompra: [3, 4], rotuloCompra: "Máx.", curtoCompra: "Máx.", rotuloResultado: "Diferença", curtoResultado: "Dif.", quantidade: 0, sobreposicoes: sobreposicoesAcao(vc.velas), ...indicadoresVelas(), aoClicar: alternar, aoMudarJanela: marcarPeriodoDoZoom });
-        else if (serie.length >= 2) G.renderPrecoAcao("graf-cripto", serie, 0, 0, { linhaAtual: atual, rotuloAtual: "Atual", aoClicar: alternar });
+        if (velasDolar && vc.velas.length >= 2) G.renderVelas("graf-cripto", vc.velas, { visiveis: vc.visiveis, casas: 2, linhaAtual: atual, corAtual: "#FFD633", rotuloAtual: "Preço Atual", linhaCompra: maxCripto, corCompra: "#FF8A3D", tracoCompra: [3, 4], quantidade: 0, sobreposicoes: sobreposicoesAcao(vc.velas), ...indicadoresVelas(), aoClicar: alternar, aoMudarJanela: marcarPeriodoDoZoom });
+        else if (serie.length >= 2) G.renderPrecoAcao("graf-cripto", serie, 0, 0, { linhaAtual: atual, rotuloAtual: "Preço Atual", aoClicar: alternar });
         noticiasDaCripto(m, true);
         break;
       }
@@ -10250,7 +10253,7 @@
         case "explicar-periodo-evo": explicarPeriodoEvo(Number(b.dataset.meses) || 0, b.dataset.ano, b.dataset.anotodo === "1"); break;
         // textos de baixo dos quadros do topo do Dashboard: cada um abre o seu quadro
         case "kpi-sub":
-          if (b.dataset.kpi === "dividas") { origemHistorico = "patrimonio"; explicarHistoricoClasse("dividas"); }
+          if (b.dataset.kpi === "dividas") explicarHistoricoClasse("dividas");
           else explicarKPI(b.dataset.kpi);
           break;
         case "explicar-banco": explicarBanco(id); break;
