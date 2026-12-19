@@ -61,7 +61,7 @@
   // Natal (pisca-pisca) e junho (bandeirinhas) repetem um varal pela largura toda;
   // os outros meses têm uma cena pequena e variada no centro (26 x 9).
   function f(n) { return Math.round(n * 100) / 100; }
-  // movimento: só no enfeite do mês atual (VIVO); os outros meses ficam parados
+  // movimento: o enfeite de todos os meses anima (VIVO), não só o do mês atual
   var VIVO = false, PISCA = false;   // PISCA: só acender e apagar (vale mesmo com "reduzir movimento")
   function rep(dur, ini) { return ' dur="' + dur + 's" begin="' + (ini || 0) + 's" repeatCount="indefinite"'; }
   // balança em volta de um ponto (graus)
@@ -329,9 +329,9 @@
     if (!t) return "";
     // com "reduzir movimento" ligado (Ajustes > Acessibilidade > Movimento, no iPhone/iPad),
     // nada se desloca, mas as luzes continuam acendendo e apagando devagar (só brilho, sem movimento)
-    var hoje = new Date();
-    PISCA = ano === hoje.getFullYear() && mi === hoje.getMonth();
-    VIVO = PISCA && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    // todos os meses animam, não só o atual
+    PISCA = true;
+    VIVO = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     // mês sem feriado: o mesmo desenho em todos (folhinha de calendário), para saber de cara que não tem feriado
     if (!temFeriado(ano, mi)) return '<span class="la-enfeite la-enf-nada' + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="Sem feriado no mês"><svg width="100%" height="100%" viewBox="0 0 26 9" preserveAspectRatio="xMidYMid meet">' + semFeriadoSvg() + '</svg></span>';
     var cores = t.enfCores, abre = '<span class="la-enfeite la-enf-' + t.enf + (PISCA ? " vivo" : "") + '" aria-hidden="true" title="' + t.titulo + '">';
