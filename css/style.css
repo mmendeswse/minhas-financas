@@ -3598,9 +3598,10 @@ table.terminal.tab-investimentos td.col-tipo .chip-tipo { margin-right: 0; }
 table.terminal.tab-investimentos tbody td, table.terminal.tab-acoes tbody td { height: 41px; box-sizing: border-box; }
 table.terminal.tab-investimentos td.papel, table.terminal.tab-acoes td.papel { white-space: nowrap; }
 table.terminal.tab-investimentos td.col-tipo .chip-tipo { line-height: 1.2; vertical-align: middle; }
-/* texto do chip um pouco maior na coluna Tipo (cada tamanho +1px); o
-   espaço interno do chip diminui um pouco para a coluna não alargar */
-table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 12.75px; padding: 2px 6px; }
+/* texto do chip um pouco maior na coluna Tipo, só na aparência: o chip é
+   ampliado em 8% sem ocupar mais espaço, então largura das colunas, espaçamento
+   e altura da linha ficam iguais */
+table.terminal.tab-investimentos td.col-tipo .chip-tipo { transform: scale(1.08); transform-origin: left center; }
 /* Investimentos: todas as colunas cabem na tela, sem arrastar para o lado (tablet e computador) */
 table.tab-investimentos { min-width: 0; }
 @media (max-width: 1300px) {
@@ -3609,7 +3610,7 @@ table.tab-investimentos { min-width: 0; }
   table.terminal.tab-investimentos td { padding: 5px 6px; }
   table.terminal.tab-investimentos td.papel { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
   table.terminal.tab-investimentos td.papel .logo-acao { width: 26px; height: 26px; margin-right: 7px; }
-  table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 11.5px; padding: 2px 4.5px; }
+  table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 10.5px; padding: 2px 7px; }
   table.terminal.tab-investimentos td.col-tipo .chip-ponto { margin: 0 4px; }
 }
 @media (max-width: 1100px) {
@@ -3618,7 +3619,7 @@ table.tab-investimentos { min-width: 0; }
   table.terminal.tab-investimentos td { padding: 4px 4px; }
   table.terminal.tab-investimentos td.papel { max-width: 120px; }
   table.terminal.tab-investimentos td.papel .logo-acao { width: 22px; height: 22px; margin-right: 5px; }
-  table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 10.5px; padding: 1px 3.5px; }
+  table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 9.5px; padding: 1px 6px; }
 }
 @media (max-width: 900px) {
   table.terminal.tab-investimentos { font-size: 9.5px; }
@@ -3627,7 +3628,9 @@ table.tab-investimentos { min-width: 0; }
   table.terminal.tab-investimentos td.papel { max-width: 100px; }
   table.terminal.tab-investimentos td.papel .logo-acao { width: 20px; height: 20px; margin-right: 4px; }
   table.terminal.tab-investimentos td.col-tipo { white-space: normal; }
-  table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 10px; padding: 1px 3px; white-space: normal; max-width: 92px; line-height: 1.25; }
+  table.terminal.tab-investimentos td.col-tipo .chip-tipo { font-size: 9px; padding: 1px 5px; white-space: normal; max-width: 92px; line-height: 1.25; }
+  /* coluna estreita: o aumento se divide para os dois lados e fica dentro da célula */
+  table.terminal.tab-investimentos td.col-tipo .chip-tipo { transform: scale(1.05); transform-origin: center; }
 }
 /* detalhe da ação: botão Editar com a mesma altura das abas de período (34px) */
 .card > header .btn.btn-icone[data-acao="editar-acao"],
