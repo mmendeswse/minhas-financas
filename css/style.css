@@ -3809,11 +3809,14 @@ button.la-mes.futuro { cursor: pointer; }
 .la-mes.passado .la-enfeite { opacity: .4; filter: grayscale(.7); }
 .la-mes.passado .la-rot { color: #5F6E7A; }
 .la-mes.passado .la-barra i { background: rgba(140,152,164,.3); }
-/* ...e um fundo próprio de "já foi": cada mês passado vira um bloco preenchido, diferente do atual
-   (contorno ciano) e dos futuros (transparentes e apagados) */
-.la-mes.passado { background: rgba(124,140,160,.16); box-shadow: inset 0 0 0 1px rgba(124,140,160,.26); }
-.la-mes.passado:hover { background: rgba(124,140,160,.24); }
-.la-mes.passado .la-ok { display: none; }
-.la-mes.passado.sel { background: rgba(0,229,255,.08); box-shadow: inset 0 0 0 1px rgba(0,229,255,.35); }
+/* ...com a marca verde de "já foi" (no celular, um selinho no canto) */
+.la-mes.passado .la-ok { background: rgba(46,229,157,.14); border-color: rgba(46,229,157,.6); }
+.la-mes.passado .la-ok svg { stroke: #2EE59D; }
+@media (max-width: 760px) {
+  .la-mes.passado { position: relative; }
+  .la-mes.passado::after { content: ""; position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; pointer-events: none;
+    background: rgba(46,229,157,.16) no-repeat center/78% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%232EE59D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 6.3l1.9 1.9 3.7-4'/%3E%3C/svg%3E");
+    box-shadow: inset 0 0 0 1px rgba(46,229,157,.6); }
+}
 .la-mes.passado .la-fer, .la-mes.passado .la-qtd { opacity: .45; }
 .la-mes.passado:hover .la-rot { color: #A9BCC8; }
