@@ -1,10 +1,8 @@
 // Clima das datas comemorativas: um visual por mês, pela data daquele mês (fogos no
-// Ano Novo, confete no Carnaval, folhas no outono, ovinhos na Páscoa, bandeirinhas
-// na Festa Junina, pipas em agosto, Nossa Senhora Aparecida em outubro, neve no Natal...).
-// As partículas do mês de hoje caem bem suaves num <canvas> fixo que não recebe
-// toques, e um enfeite
-// pequeno fica em cima do quadradinho de cada mês, com o tema dele (enfeiteHtml).
-// Para testar outro mês: ?festa=6 (número do mês) ou ?festa=natal.
+// Ano Novo, confete e máscaras no Carnaval, Páscoa, Festa Junina, Aparecida, neve no Natal...).
+// No painel, os efeitos miúdos de cada mês caem de leve dentro da caixinha do mês na linha
+// dos meses (caixasMeses), e um enfeite pequeno fica em cima de cada caixinha (enfeiteHtml).
+// No calendário do mês, o topo ganha as figuras e os efeitos do mês (fundoAnimado).
 (function () {
   "use strict";
 
@@ -45,15 +43,6 @@
   var TEMAS = {};
   MESES.forEach(function (m, i) { m.mes = i; TEMAS[m.tema] = m; });
 
-  // para testar: ?festa=natal (nome do tema) ou ?festa=6 (número do mês)
-  function forcado() {
-    var f = null;
-    try { f = new URLSearchParams(location.search).get("festa"); } catch (e) { /* sem URL */ }
-    if (!f) return null;
-    if (TEMAS[f]) return TEMAS[f];
-    return MESES[+f - 1] || null;
-  }
-
   // o mês tem feriado ou ponto facultativo na lista da linha dos meses (js/feriados.js)?
   // (ponto facultativo dentro de um recesso não conta, como na linha dos meses)
   function temFeriado(ano, mi) {
@@ -66,12 +55,6 @@
       if (f.tipo === "recesso" || f.inicio > fim || f.fim < ini) return false;
       return !(f.tipo === "ponto" && recs.some(function (r) { return f.inicio >= r.inicio && f.fim <= r.fim; }));
     });
-  }
-
-  // o visual de agora: o do mês de hoje (mês sem feriado: nada cai pela tela)
-  function temaAgora() {
-    var h = new Date();
-    return forcado() || (temFeriado(h.getFullYear(), h.getMonth()) ? MESES[h.getMonth()] : null);
   }
 
   // ---------- enfeite do quadradinho do mês ----------
@@ -369,7 +352,7 @@
   }
 
   // ---------- desenho ----------
-  var cv = null, ctx = null, tema = null, nomeTema = "", parts = [], W = 0, H = 0, dpr = 1, ultimo = 0, rodando = false, quieto = false;
+  var ctx = null, W = 0, H = 0;   // tela e tamanho em que as partículas estão sendo desenhadas agora
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pega(arr) { return arr[(Math.random() * arr.length) | 0]; }
@@ -414,26 +397,6 @@
     else if (tipo === "balao") { p.r = rnd(7, 9); p.vy = -rnd(12, 20); p.vx = rnd(-3, 3); p.a = 0.85; p.y = espalhar ? rnd(0, H + 40) : H + rnd(10, 60); }
     if (posFig) posFig(p, espalhar);
     return p;
-  }
-
-  function popular() {
-    parts = [];
-    if (!tema || quieto) return;
-    var base = Math.min(32, Math.max(8, (W * H) / 42000));   // poucas: o fundo não pode atrapalhar a leitura
-    tema.part.forEach(function (def) {
-      var n = quantas(def[0], Math.round(base * def[2]));
-      for (var i = 0; i < n; i++) { var p = nova(def[0], def[1], true); p.cores = def[1]; p.forma = MIUDAS[def[0]] ? p.forma : i; parts.push(p); }
-    });
-  }
-
-  function redimensionar() {
-    if (!cv) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = window.innerWidth; H = window.innerHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    popular();
-    if (quieto) desenhar(0, 0);
   }
 
   function estrela(x, y, r) {
@@ -1128,21 +1091,6 @@
     }
   }
 
-  function desenhar(t, dt) {
-    ctx.clearRect(0, 0, W, H);
-    for (var i = 0; i < parts.length; i++) desenharPart(parts[i], dt, t);
-    ctx.globalAlpha = 1;
-  }
-
-  function quadro(ms) {
-    if (!rodando) return;
-    requestAnimationFrame(quadro);
-    if (document.hidden || ms - ultimo < 33) return;   // ~30 quadros por segundo: leve para a bateria
-    var dt = ultimo ? Math.min(0.1, (ms - ultimo) / 1000) : 0;
-    ultimo = ms;
-    desenhar(ms / 1000, dt);
-  }
-
   // fundo do topo do calendário do mês: os mesmos efeitos leves do tema do mês
   // (neve, confete, fogos, bandeirinhas...) numa faixa pequena atrás do título.
   // Para sozinho quando o quadro fecha ou troca de mês.
@@ -1294,32 +1242,75 @@
     requestAnimationFrame(passo);
   }
 
-  function parar() {
-    rodando = false;
-    if (cv) { cv.remove(); cv = null; ctx = null; }
-    tema = null; nomeTema = "";
+  // ---------- efeitos dentro das caixinhas da linha dos meses (painel) ----------
+  // cada caixinha tem os efeitos miúdos do seu mês (neve em dezembro, fogos em janeiro, confete
+  // em fevereiro...) caindo de leve por trás do texto, numa só tela por cima da linha toda.
+  // O mês atual fica um pouco mais vivo; os outros, bem sutis. Para quando a linha é redesenhada.
+  function caixasMeses(lista, ano) {
+    if (!lista) return;
+    var velha = lista.querySelector(".festa-caixas"); if (velha) velha.remove();
+    var tela = document.createElement("canvas");
+    tela.className = "festa-caixas"; tela.setAttribute("aria-hidden", "true");
+    lista.insertBefore(tela, lista.firstChild);
+    var g = tela.getContext("2d"), c = { bx: [], W: -1, d: 1, ultimo: 0 };
+    var calmo = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function naCaixa(b, fn) { var s0 = ctx, s1 = W, s2 = H; ctx = g; W = b.vw; H = b.vh; try { fn(); } finally { ctx = s0; W = s1; H = s2; } }
+    function medirC() {
+      var base = lista.getBoundingClientRect(), d = c.d = Math.min(2, window.devicePixelRatio || 1);
+      c.W = base.width;
+      tela.width = Math.max(1, Math.round(base.width * d)); tela.height = Math.max(1, Math.round(base.height * d));
+      c.bx = Array.prototype.map.call(lista.querySelectorAll(".la-mes"), function (bt, i) {
+        var r = bt.getBoundingClientRect(), k = r.width < 70 ? 0.55 : 0.72;   // escala: efeitos miudinhos
+        var t = (ano != null && !temFeriado(ano, i)) ? SEM_FERIADO : MESES[i], atual = bt.classList.contains("atual");
+        var b = { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height, k: k, vw: r.width / k, vh: r.height / k, parts: [], alfa: atual ? 1 : 0.6 };
+        // onde está o texto (nome do mês e valor): ali as partículas quase somem
+        b.txt = [];
+        [bt.querySelector(".la-rot"), bt.querySelector(".la-val")].forEach(function (el) {
+          if (!el) return;
+          var rg = document.createRange(); rg.selectNodeContents(el);   // só onde há letras, não a faixa toda
+          Array.prototype.forEach.call(rg.getClientRects(), function (q) { if (q.width > 0 && q.height > 0) b.txt.push({ x: q.left - base.left, y: q.top - base.top, w: q.width, h: q.height }); });
+        });
+        naCaixa(b, function () {
+          t.part.forEach(function (def) {
+            if (!MIUDAS[def[0]] || def[0] === "serpentina") return;
+            var n = Math.max(1, Math.round(def[2] * (atual ? 18 : 10)));
+            for (var j = 0; j < n; j++) { var p = nova(def[0], def[1], true); p.cores = def[1]; if (p.tipo === "fogo") p.r *= 0.55; else if (p.tipo === "neve") p.r = Math.max(p.r, 3.2) * 1.2; b.parts.push(p); }
+          });
+        });
+        return b;
+      });
+    }
+    function pintaC(seg, dt) {
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, tela.width, tela.height);
+      var d = c.d;
+      c.bx.forEach(function (b) {
+        g.save();
+        g.setTransform(d, 0, 0, d, 0, 0); g.beginPath(); g.rect(b.x, b.y, b.w, b.h); g.clip();
+        g.setTransform(d * b.k, 0, 0, d * b.k, b.x * d, b.y * d);
+        naCaixa(b, function () { for (var i = 0; i < b.parts.length; i++) desenharPart(b.parts[i], dt, seg); });
+        // suave: a caixinha inteira fica transparente, e quase some por trás do texto
+        g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1;
+        g.globalCompositeOperation = "destination-in"; g.fillStyle = "rgba(0,0,0," + b.alfa + ")"; g.fillRect(b.x, b.y, b.w, b.h);
+        g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,0.6)";
+        b.txt.forEach(function (q) { g.fillRect(q.x - 1, q.y, q.w + 2, q.h); });
+        g.restore();
+      });
+    }
+    medirC();
+    if (calmo) { pintaC(0, 0); return; }
+    function passoC(ms) {
+      if (!tela.isConnected) return;   // a linha dos meses foi redesenhada: esta tela para
+      requestAnimationFrame(passoC);
+      if (document.hidden || ms - c.ultimo < 33) return;
+      var dt = c.ultimo ? Math.min(0.1, (ms - c.ultimo) / 1000) : 0;
+      c.ultimo = ms;
+      var w = lista.getBoundingClientRect().width;
+      if (!w) return;   // fora do painel
+      if (Math.abs(w - c.W) > 1) medirC();
+      pintaC(ms / 1000, dt);
+    }
+    requestAnimationFrame(passoC);
   }
 
-  function aplicar() {
-    var esc = temaAgora();
-    if (!esc) { parar(); return; }
-    if (esc.tema === nomeTema && cv) return;
-    parar();
-    nomeTema = esc.tema; tema = esc;
-    quieto = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    cv = document.createElement("canvas");
-    cv.className = "festa-tela"; cv.setAttribute("aria-hidden", "true");
-    cv.dataset.tema = nomeTema; cv.title = "";
-    document.body.appendChild(cv);
-    ctx = cv.getContext("2d");
-    redimensionar();
-    if (!quieto) { rodando = true; ultimo = 0; requestAnimationFrame(quadro); }
-  }
-
-  addEventListener("resize", redimensionar);
-  // vira o dia/mês com o app aberto: confere o tema de novo a cada 10 minutos
-  setInterval(aplicar, 10 * 60 * 1000);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar); else aplicar();
-
-  window.Festa = { aplicar: aplicar, enfeiteHtml: enfeiteHtml, fundoAnimado: fundoAnimado, iconeFeriado: iconeFeriado, meses: MESES.map(function (m) { return m.titulo; }), temas: Object.keys(TEMAS), atual: function () { return nomeTema; } };
+  window.Festa = { caixasMeses: caixasMeses, enfeiteHtml: enfeiteHtml, fundoAnimado: fundoAnimado, iconeFeriado: iconeFeriado, meses: MESES.map(function (m) { return m.titulo; }), temas: Object.keys(TEMAS) };
 })();
