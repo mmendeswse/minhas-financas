@@ -1,10 +1,8 @@
 // Clima das datas comemorativas: um visual por mês, pela data daquele mês (fogos no
-// Ano Novo, confete no Carnaval, folhas no outono, ovinhos na Páscoa, bandeirinhas
-// na Festa Junina, pipas em agosto, Nossa Senhora Aparecida em outubro, neve no Natal...).
-// As partículas do mês de hoje caem bem suaves num <canvas> fixo que não recebe
-// toques, e um enfeite
-// pequeno fica em cima do quadradinho de cada mês, com o tema dele (enfeiteHtml).
-// Para testar outro mês: ?festa=6 (número do mês) ou ?festa=natal.
+// Ano Novo, confete e máscaras no Carnaval, Páscoa, Festa Junina, Aparecida, neve no Natal...).
+// No painel, os efeitos miúdos de cada mês caem de leve dentro da caixinha do mês na linha
+// dos meses (caixasMeses), e um enfeite pequeno fica em cima de cada caixinha (enfeiteHtml).
+// No calendário do mês, o topo ganha as figuras e os efeitos do mês (fundoAnimado).
 (function () {
   "use strict";
 
@@ -30,29 +28,20 @@
     { tema: "anonovo", titulo: "Ano Novo", part: [["fogo", C.ouro, 0.25], ["brilho", C.ouro, 0.5]], enf: "fogos", enfCores: C.ouro },
     { tema: "carnaval", titulo: "Carnaval", part: [["mascara", ["#FFD45C"], 0.05], ["confete", C.carnaval, 1], ["serpentina", C.carnaval, 0.2]], enf: "confete", enfCores: C.carnaval },
     { tema: "outono", titulo: "Outono", part: [["folha", C.outono, 0.6]], enf: "folhas", enfCores: C.outono },
-    { tema: "pascoa", titulo: "Páscoa", part: [["cesta", ["#B07A45"], 0.05], ["coelho", ["#F4EEE6", "#E6D3BC"], 0.05], ["borboleta", ["#FFB3C7", "#9CC8FF", "#FFE59A", "#B8F2D0"], 0.2], ["petala", C.pastel, 0.4], ["brilho", ["#FFFFFF", "#FFE59A", "#FFB3C7"], 0.3]], enf: "ovos", enfCores: C.pastel },
-    { tema: "trabalho", titulo: "Dia do Trabalho", part: [["engrenagens", ["#FFC233"], 0.05], ["bigorna", ["#9AA8B4"], 0.05], ["solda", ["#FFD45C"], 0.25], ["brilho", ["#FFD45C", "#FFFFFF"], 0.35]], enf: "engrenagens", enfCores: C.trabalho },
+    { tema: "pascoa", titulo: "Páscoa", part: [["cesta", ["#B07A45"], 0.05], ["coelho", ["#F4EEE6", "#E6D3BC"], 0.05], ["bandeiramg", ["#FFFFFF"], 0.05], ["borboleta", ["#FFB3C7", "#9CC8FF", "#FFE59A", "#B8F2D0"], 0.2], ["petala", C.pastel, 0.4], ["brilho", ["#FFFFFF", "#FFE59A", "#FFB3C7"], 0.3]], enf: "ovos", enfCores: C.pastel },
+    { tema: "trabalho", titulo: "Dia do Trabalho", part: [["engrenagens", ["#FFC233"], 0.05], ["bigorna", ["#9AA8B4"], 0.05], ["relogio", ["#E0283C"], 0.05], ["solda", ["#FFD45C"], 0.25], ["brilho", ["#FFD45C", "#FFFFFF"], 0.35]], enf: "engrenagens", enfCores: C.trabalho },
     { tema: "junina", titulo: "Festa Junina", varal: "bandeirinhas", part: [["fogueira", ["#FF8A3D"], 0.05], ["balaojunino", C.junina, 0.05], ["faisca", C.fogueira, 0.4], ["brilho", C.ouro, 0.3]], enf: "bandeirinhas", enfCores: C.junina },
-    { tema: "novejulho", titulo: "9 de Julho", part: [["bandeirasp", ["#FFFFFF"], 0.05], ["fogo", ["#FFFFFF", "#E0283C", "#C9CED3"], 0.25], ["brilho", ["#FFFFFF", "#E0283C"], 0.4]], enf: "sp", enfCores: C.sp },
+    { tema: "novejulho", titulo: "9 de Julho", part: [["bandeirasp", ["#FFFFFF"], 0.05], ["obelisco", ["#E8E1D3"], 0.05], ["anel", ["#FFD45C", "#F2C14E", "#FFE7A3"], 0.3], ["fogo", ["#FFFFFF", "#E0283C", "#C9CED3"], 0.18], ["brilho", ["#FFFFFF", "#FFD45C"], 0.35]], enf: "sp", enfCores: C.sp },
     { tema: "agosto", titulo: "Ventos de agosto", part: [["pipa", C.pipa, 0.22]], enf: "pipas", enfCores: C.pipa },
-    { tema: "independencia", titulo: "Independência do Brasil", part: [["bandeirabr", ["#FFFFFF"], 0.05], ["fogo", ["#00B347", "#FFDF00", "#2F6BFF"], 0.22], ["confete", C.brasil, 0.25], ["brilho", ["#FFFFFF", "#FFDF00"], 0.3]], enf: "brasil", enfCores: C.brasil },
-    { tema: "aparecida", titulo: "Nossa Senhora Aparecida", part: [["aparecida", ["#1F3A93"], 0.05], ["catavento", C.carnaval, 0.05], ["balao", ["#FF4D5E", "#38B6FF", "#FFD45C"], 0.05], ["petala", ["#FF5C7A", "#FFB3C7", "#FFFFFF"], 0.35], ["brilho", C.ouro, 0.35]], enf: "aparecida", enfCores: C.ouro },
-    { tema: "republica", titulo: "Proclamação da República", part: [["cavaleiro", ["#E8EEF5"], 0.05], ["vela", ["#F4F1EA"], 0.05], ["punho", ["#5A3A26"], 0.05], ["cadente", ["#FFFFFF"], 0.15], ["brilho", C.ceu, 0.45]], enf: "estrelas", enfCores: C.ceu },
-    { tema: "natal", titulo: "Natal", part: [["arvore", ["#1E7A46"], 0.03], ["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
+    { tema: "independencia", titulo: "Independência do Brasil", part: [["dompedro", ["#C9C2B8"], 0.05], ["riacho", ["#4FA3D8"], 0.05], ["fogo", ["#00B347", "#FFDF00", "#2F6BFF"], 0.2], ["confete", C.brasil, 0.25], ["brilho", ["#FFFFFF", "#FFDF00"], 0.3]], enf: "brasil", enfCores: C.brasil },
+    { tema: "aparecida", titulo: "Nossa Senhora Aparecida", part: [["aparecida", ["#1F3A93"], 0.05], ["canoa", ["#7A4E2A"], 0.05], ["catavento", C.carnaval, 0.05], ["petala", ["#FF5C7A", "#FFB3C7", "#FFFFFF"], 0.35], ["brilho", C.ouro, 0.35]], enf: "aparecida", enfCores: C.ouro },
+    { tema: "republica", titulo: "Proclamação da República", part: [["deodoro", ["#8B5A2B"], 0.05], ["bandeirabr", ["#FFFFFF"], 0.05], ["cadente", ["#FFFFFF"], 0.2], ["brilho", ["#FFFFFF", "#FFE7A3", "#9CC8FF"], 0.5], ["fogo", ["#00B347", "#FFDF00", "#FFFFFF"], 0.12]], enf: "estrelas", enfCores: C.ceu },
+    { tema: "natal", titulo: "Natal", part: [["arvore", ["#1E7A46"], 0.03], ["estrelaguia", ["#FFF3C4"], 0.03], ["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
   ];
-  // mês sem feriado: folhinha de mesa virando os dias e ampulheta, com folhas soltas no ar (dias comuns)
-  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["bloco", ["#D6DEE6"], 0.05], ["ampulheta", ["#B07A45"], 0.05], ["pagina", ["#C9D3DD"], 0.15], ["brilho", ["#9CC8FF", "#FFFFFF"], 0.2]] };
+  // mês sem feriado: um dia bonito de céu aberto — sol, balão de ar quente, nuvens e passarinhos
+  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["sol", ["#FFC233"], 0.05], ["balaoar", ["#FF4D5E"], 0.05], ["nuvem", ["#FFFFFF"], 0.14], ["passaro", ["#E8EEF5", "#C9D3DD"], 0.14], ["brilho", ["#FFE7A3", "#FFFFFF"], 0.2]] };
   var TEMAS = {};
   MESES.forEach(function (m, i) { m.mes = i; TEMAS[m.tema] = m; });
-
-  // para testar: ?festa=natal (nome do tema) ou ?festa=6 (número do mês)
-  function forcado() {
-    var f = null;
-    try { f = new URLSearchParams(location.search).get("festa"); } catch (e) { /* sem URL */ }
-    if (!f) return null;
-    if (TEMAS[f]) return TEMAS[f];
-    return MESES[+f - 1] || null;
-  }
 
   // o mês tem feriado ou ponto facultativo na lista da linha dos meses (js/feriados.js)?
   // (ponto facultativo dentro de um recesso não conta, como na linha dos meses)
@@ -66,12 +55,6 @@
       if (f.tipo === "recesso" || f.inicio > fim || f.fim < ini) return false;
       return !(f.tipo === "ponto" && recs.some(function (r) { return f.inicio >= r.inicio && f.fim <= r.fim; }));
     });
-  }
-
-  // o visual de agora: o do mês de hoje (mês sem feriado: nada cai pela tela)
-  function temaAgora() {
-    var h = new Date();
-    return forcado() || (temFeriado(h.getFullYear(), h.getMonth()) ? MESES[h.getMonth()] : null);
   }
 
   // ---------- enfeite do quadradinho do mês ----------
@@ -369,17 +352,16 @@
   }
 
   // ---------- desenho ----------
-  var cv = null, ctx = null, tema = null, nomeTema = "", parts = [], W = 0, H = 0, dpr = 1, ultimo = 0, rodando = false, quieto = false;
+  var ctx = null, W = 0, H = 0;   // tela e tamanho em que as partículas estão sendo desenhadas agora
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pega(arr) { return arr[(Math.random() * arr.length) | 0]; }
 
   // figuras grandes (não as partículas miúdas como confete, neve e brilho): cada uma aparece
-  // uma vez só, para não repetir o mesmo desenho; a folhinha dos meses sem feriado vem em três
-  // desenhos diferentes
-  var MIUDAS = { neve: 1, confete: 1, serpentina: 1, petala: 1, brilho: 1, bandeira: 1, junina: 1, fogo: 1, faisca: 1, folha: 1, borboleta: 1, solda: 1, cadente: 1, pagina: 1 };
+  // uma vez só, para não repetir o mesmo desenho
+  var MIUDAS = { neve: 1, confete: 1, serpentina: 1, petala: 1, brilho: 1, bandeira: 1, junina: 1, fogo: 1, faisca: 1, folha: 1, borboleta: 1, solda: 1, cadente: 1, nuvem: 1, passaro: 1, anel: 1 };
   // figuras que vêm em desenhos (ou cores) diferentes: duas máscaras, três balões
-  var VARIAS = { folhinha: 3, mascara: 2, balao: 3 };
+  var VARIAS = { mascara: 2, balao: 3 };
   var CICLO = { brilho: 1, fogo: 1, solda: 1, cadente: 1 };   // nascem, fazem o efeito e somem
   function quantas(tipo, n) { return MIUDAS[tipo] ? n : (VARIAS[tipo] || 1); }
   var posFig = null, seqPart = 0;   // posFig: onde nasce cada figura (no topo do calendário, fora do título)
@@ -399,11 +381,11 @@
     else if (tipo === "fogo") { p.r = rnd(14, 26); p.vy = 0; p.vx = 0; p.y = rnd(H * 0.08, H * 0.6); p.vida = espalhar ? rnd(-2, 1) : rnd(-2.5, -0.3); p.vel = rnd(0.45, 0.65); p.a = 0.85; p.cor2 = pega(cores); p.raios = 14 + ((Math.random() * 6) | 0); }
     else if (tipo === "solda") { p.r = rnd(14, 22); p.vy = 0; p.vx = 0; p.y = rnd(H * 0.15, H * 0.7); p.vida = espalhar ? rnd(-1.5, 1) : rnd(-2.2, -0.3); p.vel = rnd(0.8, 1.1); p.a = 0.9; p.raios = 9 + ((Math.random() * 5) | 0); }
     else if (tipo === "cadente") { p.r = 2; p.vy = 0; p.vx = 0; p.y = rnd(0, H * 0.5); p.vida = espalhar ? rnd(-3, 1) : rnd(-4.5, -1.2); p.vel = rnd(0.8, 1.1); p.a = 0.9; p.x0 = null; p.dir = Math.random() < 0.5 ? 1 : -1; p.ang = rnd(0.3, 0.55); p.dist = rnd(70, 130); p.cauda = rnd(26, 44); }
-    else if (tipo === "pagina") { p.r = rnd(3, 4.5); p.vy = rnd(8, 14); p.vx = rnd(-6, 6); p.vr = rnd(-1, 1); p.a = rnd(0.35, 0.55); }
+    else if (tipo === "nuvem") { p.r = rnd(8, 14); p.vx = rnd(4, 9); p.vy = 0; p.a = rnd(0.5, 0.75); p.x = espalhar ? rnd(0, W) : -30; p.y = rnd(H * 0.05, H * 0.75); }
+    else if (tipo === "passaro") { p.r = rnd(4.5, 6.5); p.vx = rnd(16, 26); p.vy = rnd(-2, 2); p.a = rnd(0.5, 0.8); p.x = espalhar ? rnd(0, W) : -20; p.y = rnd(H * 0.1, H * 0.7); }
+    else if (tipo === "anel") { p.r = rnd(2.6, 3.8); p.vy = rnd(12, 22); p.vx = rnd(-4, 4); p.vr = rnd(-0.8, 0.8); p.a = rnd(0.6, 0.9); }
     else if (tipo === "faisca") { p.r = rnd(1, 2); p.vy = -rnd(16, 30); p.vx = rnd(-4, 4); p.a = rnd(0.4, 0.8); p.y = espalhar ? rnd(H * 0.4, H + 20) : H + rnd(5, 30); }
-    else if (tipo === "cavaleiro") { p.r = rnd(17, 21); p.vx = rnd(16, 22); p.vy = 0; p.a = rnd(0.5, 0.65); p.x = espalhar ? rnd(0, W) : -50; p.y = rnd(H * 0.45, H * 0.85); }
     else if (tipo === "coelho") { p.r = rnd(7.5, 9); p.vx = rnd(20, 30); p.vy = 0; p.a = rnd(0.55, 0.75); p.x = espalhar ? rnd(0, W) : -30; p.y = rnd(H * 0.55, H * 0.92); }
-    else if (tipo === "folhinha") { p.r = rnd(6, 8.5); p.vy = rnd(6, 10); p.vx = rnd(-2, 2); p.vr = 0; p.rot = rnd(-0.15, 0.15); p.a = rnd(0.55, 0.75); }
     else if (FIG[tipo]) {
       var fg = FIG[tipo]; p.r = rnd(fg.r[0], fg.r[1]); p.a = rnd(fg.a[0], fg.a[1]); p.vr = rnd(-0.6, 0.6); p.rot = rnd(-0.5, 0.5);
       if (fg.anda) { p.vx = rnd(fg.anda[0], fg.anda[1]); p.vy = rnd(-2, 2); p.x = espalhar ? rnd(0, W) : -40; p.y = rnd(H * 0.2, H * 0.85); }
@@ -414,26 +396,6 @@
     else if (tipo === "balao") { p.r = rnd(7, 9); p.vy = -rnd(12, 20); p.vx = rnd(-3, 3); p.a = 0.85; p.y = espalhar ? rnd(0, H + 40) : H + rnd(10, 60); }
     if (posFig) posFig(p, espalhar);
     return p;
-  }
-
-  function popular() {
-    parts = [];
-    if (!tema || quieto) return;
-    var base = Math.min(32, Math.max(8, (W * H) / 42000));   // poucas: o fundo não pode atrapalhar a leitura
-    tema.part.forEach(function (def) {
-      var n = quantas(def[0], Math.round(base * def[2]));
-      for (var i = 0; i < n; i++) { var p = nova(def[0], def[1], true); p.cores = def[1]; p.forma = MIUDAS[def[0]] ? p.forma : i; parts.push(p); }
-    });
-  }
-
-  function redimensionar() {
-    if (!cv) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = window.innerWidth; H = window.innerHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    popular();
-    if (quieto) desenhar(0, 0);
   }
 
   function estrela(x, y, r) {
@@ -718,54 +680,6 @@
       }
       ctx.globalAlpha = 1;
     } },
-    // mês sem feriado: folhinha de mesa virando a página, um dia comum atrás do outro
-    bloco: { r: [10, 12], a: [0.8, 0.9], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.35; }, d: function (p, t) {
-      var r = p.r, T = 3.2, tt = t + p.fase * 3, u = (tt % T) / T, dia = Math.floor(tt / T) % 30 + 1;
-      var w = r * 1.7, h = r * 1.55, x0 = -w / 2, y0 = -h / 2 + r * 0.05;
-      function pagina(n, verso) {   // n vazio: folha virando, sem o número (não embola com o de baixo)
-        ctx.fillStyle = verso ? "#AEB9C4" : "#D6DEE6"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0, y0, w, h, r * 0.12); else ctx.rect(x0, y0, w, h); ctx.fill();
-        if (verso) return;
-        ctx.save(); ctx.clip(); ctx.fillStyle = "#5F7FA0"; ctx.fillRect(x0, y0, w, h * 0.26); ctx.restore();
-        if (!n) return;
-        ctx.fillStyle = "#2B3A4C"; ctx.font = "700 " + (h * 0.5).toFixed(1) + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-        ctx.fillText(String(n), 0, y0 + h * 0.8);
-      }
-      ctx.fillStyle = "#7E8C98"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0 + r * 0.05, y0 + r * 0.12, w, h, r * 0.12); else ctx.rect(x0 + r * 0.05, y0 + r * 0.12, w, h); ctx.fill();
-      pagina(dia % 30 + 1, false);
-      if (u < 0.72) pagina(dia, false);
-      else {   // a folha de cima vira para trás, presa na argola
-        var k = (u - 0.72) / 0.28, esc = Math.cos(k * Math.PI);
-        ctx.save(); ctx.translate(0, y0); ctx.scale(1, esc); ctx.translate(0, -y0);
-        ctx.globalAlpha = 1 - k * 0.6; pagina(0, esc < 0); ctx.restore(); ctx.globalAlpha = 1;
-      }
-      ctx.strokeStyle = "#C9CED3"; ctx.lineWidth = r * 0.08; ctx.lineCap = "round";
-      [-0.45, 0.45].forEach(function (e) { ctx.beginPath(); ctx.arc(w * e * 0.6, y0, r * 0.13, Math.PI * 1.05, Math.PI * 2.1); ctx.stroke(); });
-    } },
-    // mês sem feriado: ampulheta deixando a areia cair e virando sozinha
-    ampulheta: { r: [10, 12], a: [0.8, 0.9], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.4; }, d: function (p, t) {
-      var r = p.r, T = 7, c = ((t + p.fase * 2) % T) / T, vira = c > 0.86 ? (c - 0.86) / 0.14 : 0, q = Math.min(1, c / 0.84);
-      ctx.rotate((1 - Math.cos(vira * Math.PI)) / 2 * Math.PI);
-      function vidro() {
-        ctx.beginPath(); ctx.moveTo(-0.46 * r, -0.84 * r); ctx.bezierCurveTo(-0.46 * r, -0.3 * r, -0.06 * r, -0.14 * r, -0.06 * r, 0);
-        ctx.bezierCurveTo(-0.06 * r, 0.14 * r, -0.46 * r, 0.3 * r, -0.46 * r, 0.84 * r); ctx.lineTo(0.46 * r, 0.84 * r);
-        ctx.bezierCurveTo(0.46 * r, 0.3 * r, 0.06 * r, 0.14 * r, 0.06 * r, 0); ctx.bezierCurveTo(0.06 * r, -0.14 * r, 0.46 * r, -0.3 * r, 0.46 * r, -0.84 * r); ctx.closePath();
-      }
-      vidro(); ctx.fillStyle = "rgba(156,200,255,0.16)"; ctx.fill();
-      ctx.save(); vidro(); ctx.clip(); ctx.fillStyle = "#FFC95C";
-      var ytop = -0.1 * r - (1 - q) * 0.66 * r; if (q < 1) ctx.fillRect(-r, ytop, 2 * r, -0.02 * r - ytop);
-      var ybot = 0.84 * r - q * 0.62 * r;
-      ctx.beginPath(); ctx.moveTo(-r, 0.9 * r); ctx.lineTo(-r, ybot + 0.14 * r); ctx.quadraticCurveTo(0, ybot - 0.12 * r, r, ybot + 0.14 * r); ctx.lineTo(r, 0.9 * r); ctx.fill();
-      if (q < 1 && !vira) {
-        ctx.fillRect(-0.025 * r, 0, 0.05 * r, ybot);
-        for (var k = 0; k < 3; k++) { var yy = ((t * 2.5 + k / 3) % 1) * ybot; ctx.beginPath(); ctx.arc(Math.sin(k * 7 + t * 9) * 0.03 * r, yy, 0.035 * r, 0, 6.29); ctx.fill(); }
-      }
-      ctx.restore();
-      vidro(); ctx.strokeStyle = "rgba(210,230,255,0.7)"; ctx.lineWidth = r * 0.045; ctx.stroke();
-      ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.ellipse(-0.27 * r, -0.5 * r, 0.06 * r, 0.2 * r, 0.2, 0, 6.29); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.fillStyle = "#B07A45";
-      [-1, 1].forEach(function (s) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-0.68 * r, s > 0 ? 0.82 * r : -0.98 * r, 1.36 * r, 0.16 * r, 0.05 * r); else ctx.rect(-0.68 * r, s > 0 ? 0.82 * r : -0.98 * r, 1.36 * r, 0.16 * r); ctx.fill(); });
-      ctx.fillStyle = "#8A5A30"; ctx.fillRect(-0.62 * r, -0.84 * r, 0.08 * r, 1.68 * r); ctx.fillRect(0.54 * r, -0.84 * r, 0.08 * r, 1.68 * r);
-    } },
     // Páscoa: borboleta batendo as asas
     borboleta: { r: [4.5, 6.5], a: [0.65, 0.85], anda: [10, 18], gira: false, tam: function (p) { return p.r * 2.2; }, d: function (p, t) {
       var r = p.r, bate = 0.25 + 0.75 * Math.abs(Math.sin(t * 9 + p.fase));
@@ -827,26 +741,149 @@
       ctx.restore();
       ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(0, 0, r * 0.12, 0, 6.29); ctx.fill();
     } },
-    // Finados: vela acesa
-    vela: { r: [8, 9.5], a: [0.8, 0.9], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.8; }, d: function (p, t) {
-      var r = p.r;
-      cor(p.cor); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-r * 0.3, -r * 0.4, r * 0.6, r * 1.5, r * 0.08); else ctx.rect(-r * 0.3, -r * 0.4, r * 0.6, r * 1.5); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(-r * 0.05, -r * 0.4, r * 0.12, r * 0.3, 0, 0, 6.29); ctx.fill();   // escorrido de cera
-      ctx.fillStyle = "#000000"; ctx.globalAlpha = 0.12; ctx.fillRect(r * 0.1, -r * 0.4, r * 0.2, r * 1.5); ctx.globalAlpha = 1;
-      ctx.strokeStyle = "#3A2E2A"; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(0, -r * 0.4); ctx.lineTo(0, -r * 0.6); ctx.stroke();
-      chama(0, -r * 0.85, r * 0.28, t, p.fase);
+    // Proclamação da República (15/11/1889): Deodoro a cavalo no Campo de Santana, acenando com o quepe
+    deodoro: { r: [16, 18], a: [0.9, 1], anda: [0, 0], gira: false, topo: 0.92, tam: function (p) { return p.r * 1.75; }, d: function (p, t) {
+      var s = p.r * 1.75 / 52; ctx.scale(s, s); ctx.translate(-3.5, 9); montaria(t, p.fase, "deodoro");
     } },
-    // Consciência Negra: punho erguido num anel vermelho, amarelo e verde
-    punho: { r: [9.5, 11], a: [0.75, 0.85], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.3; }, d: function (p, t) {
-      var r = p.r, cs = ["#E0283C", "#FFD45C", "#00B347"];
-      ctx.lineWidth = r * 0.14;
-      for (var i = 0; i < 3; i++) { ctx.strokeStyle = cs[i]; ctx.beginPath(); ctx.arc(0, 0, r, t * 0.6 + i * 2.094, t * 0.6 + (i + 1) * 2.094); ctx.stroke(); }
-      cor(p.cor);
-      ctx.fillRect(-r * 0.22, r * 0.05, r * 0.44, r * 0.75);
-      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-r * 0.4, -r * 0.65, r * 0.8, r * 0.78, r * 0.16); else ctx.rect(-r * 0.4, -r * 0.65, r * 0.8, r * 0.78); ctx.fill();
-      ctx.strokeStyle = "#2E1C10"; ctx.lineWidth = r * 0.05; ctx.lineCap = "round"; ctx.beginPath();
-      for (var k = -1; k <= 1; k++) { ctx.moveTo(k * r * 0.2, -r * 0.6); ctx.lineTo(k * r * 0.2, -r * 0.3); }
-      ctx.moveTo(-r * 0.35, -r * 0.18); ctx.lineTo(r * 0.12, -r * 0.18); ctx.stroke();
+    // Independência (7/9/1822): D. Pedro a cavalo, de espada erguida, às margens do Ipiranga
+    dompedro: { r: [16, 18], a: [0.9, 1], anda: [0, 0], gira: false, topo: 0.92, tam: function (p) { return p.r * 1.75; }, d: function (p, t) {
+      var s = p.r * 1.75 / 52; ctx.scale(s, s); ctx.translate(-3.5, 9); montaria(t, p.fase, "pedro");
+    } },
+    // Independência: o riacho do Ipiranga correndo entre as colinas, num fim de tarde
+    riacho: { r: [12, 14], a: [0.9, 1], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.3; }, d: function (p, t) {
+      var r = p.r;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, r * 1.25, r * 0.8, 0, 0, 6.29); ctx.clip();
+      var g = ctx.createLinearGradient(0, -r * 0.8, 0, r * 0.2); g.addColorStop(0, "#7FB3D9"); g.addColorStop(1, "#F6DDAE");
+      ctx.fillStyle = g; ctx.fillRect(-r * 1.3, -r, r * 2.6, r * 2);
+      ctx.fillStyle = "#FFE7A3"; ctx.beginPath(); ctx.arc(-r * 0.55, -r * 0.3, r * 0.17, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#3E7B45"; ctx.beginPath(); ctx.moveTo(-r * 1.3, -r * 0.05); ctx.quadraticCurveTo(-r * 0.5, -r * 0.45, r * 0.2, -r * 0.1); ctx.quadraticCurveTo(r * 0.8, -r * 0.4, r * 1.3, -r * 0.15); ctx.lineTo(r * 1.3, r); ctx.lineTo(-r * 1.3, r); ctx.fill();
+      ctx.fillStyle = "#5FA05A"; ctx.beginPath(); ctx.moveTo(-r * 1.3, r * 0.2); ctx.quadraticCurveTo(-r * 0.2, -r * 0.05, r * 1.3, r * 0.15); ctx.lineTo(r * 1.3, r); ctx.lineTo(-r * 1.3, r); ctx.fill();
+      // o riacho descendo das colinas
+      ctx.fillStyle = "#4FA3D8"; ctx.beginPath(); ctx.moveTo(r * 0.35, -r * 0.12); ctx.bezierCurveTo(r * 0.1, r * 0.15, r * 0.7, r * 0.35, -r * 0.1, r * 0.85);
+      ctx.lineTo(-r * 0.75, r * 0.85); ctx.bezierCurveTo(r * 0.15, r * 0.3, -r * 0.25, r * 0.15, r * 0.25, -r * 0.12); ctx.fill();
+      ctx.strokeStyle = "#E6F4FF"; ctx.lineWidth = r * 0.04; ctx.setLineDash([r * 0.12, r * 0.16]); ctx.lineDashOffset = -t * r * 0.5;
+      ctx.beginPath(); ctx.moveTo(r * 0.3, -r * 0.08); ctx.bezierCurveTo(r * 0.12, r * 0.18, r * 0.55, r * 0.35, -r * 0.4, r * 0.85); ctx.stroke(); ctx.setLineDash([]);
+      // capim balançando na margem
+      ctx.strokeStyle = "#2F6B37"; ctx.lineWidth = r * 0.04;
+      for (var i = 0; i < 7; i++) { var bx = -r * 1.0 + i * r * 0.12, bb = Math.sin(t * 2 + i) * r * 0.05; ctx.beginPath(); ctx.moveTo(bx, r * 0.55); ctx.quadraticCurveTo(bx + bb, r * 0.4, bx + bb * 2, r * 0.25 + (i & 1) * r * 0.08); ctx.stroke(); }
+      ctx.restore();
+      ctx.strokeStyle = "rgba(255,231,163,0.6)"; ctx.lineWidth = r * 0.05; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.25, r * 0.8, 0, 0, 6.29); ctx.stroke();
+    } },
+    // Aparecida (1717): os pescadores no rio Paraíba do Sul lançando a rede, e os peixes pulando
+    canoa: { r: [12, 14], a: [0.9, 1], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.45; }, d: function (p, t) {
+      var r = p.r; ctx.translate(0, r * 0.2);
+      var g = ctx.createLinearGradient(0, r * 0.05, 0, r * 0.6); g.addColorStop(0, "rgba(79,163,216,0.9)"); g.addColorStop(1, "rgba(79,163,216,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-r * 1.35, r * 0.6);
+      for (var i = 0; i <= 20; i++) { var x = -r * 1.35 + i * r * 0.135; ctx.lineTo(x, r * 0.12 + Math.sin(t * 2.2 + i * 0.9) * r * 0.035); }
+      ctx.lineTo(r * 1.35, r * 0.6); ctx.fill();
+      // rede abrindo na água
+      var abre = 0.6 + 0.4 * Math.sin(t * 1.3 + p.fase);
+      ctx.strokeStyle = "rgba(240,235,220,0.75)"; ctx.lineWidth = r * 0.025;
+      for (var k = 0; k <= 5; k++) { var u = k / 5; ctx.beginPath(); ctx.moveTo(r * 0.62, -r * 0.42); ctx.lineTo(r * (0.62 + (u - 0.2) * 0.75 * abre), r * 0.2); ctx.stroke(); }
+      ctx.beginPath(); ctx.ellipse(r * (0.62 + 0.225 * abre), r * 0.2, r * 0.38 * abre, r * 0.05, 0, 0, 6.29); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r * (0.62 - 0.08 * abre), -r * 0.08); ctx.lineTo(r * (0.62 + 0.38 * abre), -r * 0.08); ctx.stroke();
+      // canoa de madeira
+      ctx.fillStyle = "#7A4E2A"; ctx.beginPath(); ctx.moveTo(-r * 0.95, r * 0.02); ctx.quadraticCurveTo(0, r * 0.42, r * 0.85, r * 0.02); ctx.lineTo(r * 0.72, -r * 0.06); ctx.lineTo(-r * 0.82, -r * 0.06); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#B07A45"; ctx.lineWidth = r * 0.035; ctx.beginPath(); ctx.moveTo(-r * 0.8, r * 0.04); ctx.quadraticCurveTo(0, r * 0.3, r * 0.72, r * 0.04); ctx.stroke();
+      // pescador sentado com o remo e pescador em pé lançando a rede, de chapéu de palha
+      function pescador(x, y, alt, camisa) {
+        ctx.fillStyle = camisa; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - r * 0.08, y - alt, r * 0.16, alt, r * 0.05); else ctx.rect(x - r * 0.08, y - alt, r * 0.16, alt); ctx.fill();
+        ctx.fillStyle = "#C98A5A"; ctx.beginPath(); ctx.arc(x, y - alt - r * 0.08, r * 0.08, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#E8C27A"; ctx.beginPath(); ctx.ellipse(x, y - alt - r * 0.13, r * 0.17, r * 0.04, 0, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x, y - alt - r * 0.17, r * 0.08, r * 0.06, 0, Math.PI, 0); ctx.fill();
+      }
+      ctx.strokeStyle = "#B07A45"; ctx.lineWidth = r * 0.04; ctx.beginPath(); var rm = Math.sin(t * 1.6 + p.fase) * 0.25;
+      ctx.moveTo(-r * 0.55, -r * 0.3); ctx.lineTo(-r * 0.55 - Math.cos(1.1 + rm) * r * 0.5, -r * 0.3 + Math.sin(1.1 + rm) * r * 0.5); ctx.stroke();
+      pescador(-r * 0.5, -r * 0.06, r * 0.25, "#38B6FF");
+      pescador(r * 0.25, -r * 0.06, r * 0.36, "#FFFFFF");
+      ctx.strokeStyle = "#C98A5A"; ctx.lineWidth = r * 0.05; ctx.beginPath(); ctx.moveTo(r * 0.3, -r * 0.36); ctx.lineTo(r * 0.62, -r * 0.42); ctx.stroke();
+      // peixe pulando perto da rede
+      var c = ((t * 0.45 + p.fase) % 1);
+      if (c < 0.45) {
+        var u2 = c / 0.45, fx = r * (0.9 + u2 * 0.35), fy = r * 0.12 - Math.sin(u2 * Math.PI) * r * 0.55, ang = (u2 - 0.5) * 2.2;
+        ctx.save(); ctx.translate(fx, fy); ctx.rotate(ang);
+        ctx.fillStyle = "#FF9A3D"; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.14, r * 0.06, 0, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-r * 0.12, 0); ctx.lineTo(-r * 0.22, -r * 0.06); ctx.lineTo(-r * 0.22, r * 0.06); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(r * 0.07, -r * 0.015, r * 0.015, 0, 6.29); ctx.fill();
+        ctx.restore();
+      } else if (c < 0.6) {
+        var sp = (c - 0.45) / 0.15; ctx.fillStyle = "rgba(230,244,255," + (1 - sp) + ")";
+        for (var d2 = -2; d2 <= 2; d2++) { ctx.beginPath(); ctx.arc(r * 1.25 + d2 * r * 0.06 * (1 + sp), r * 0.1 - Math.sin((d2 + 2) / 4 * Math.PI) * r * 0.15 * sp, r * 0.025, 0, 6.29); ctx.fill(); }
+      }
+    } },
+    // 9 de Julho: o Obelisco do Ibirapuera, memorial de 1932, com o sol se pondo atrás
+    obelisco: { r: [12, 14], a: [0.9, 1], anda: [0, 0], gira: false, topo: 0.95, tam: function (p) { return p.r * 1.3; }, d: function (p, t) {
+      var r = p.r, br = 0.5 + 0.5 * Math.sin(t * 1.5 + p.fase);
+      var g = ctx.createRadialGradient(0, r * 0.55, 0, 0, r * 0.55, r * 1.1); g.addColorStop(0, "rgba(255,170,80," + (0.55 + 0.2 * br) + ")"); g.addColorStop(1, "rgba(255,120,120,0)");
+      ctx.fillStyle = g; ctx.fillRect(-r * 1.3, -r * 1.3, r * 2.6, r * 2.6);
+      ctx.fillStyle = "#FFB347"; ctx.beginPath(); ctx.arc(0, r * 0.62, r * 0.48, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = "#E8E1D3"; ctx.beginPath(); ctx.moveTo(-r * 0.16, r * 0.62); ctx.lineTo(-r * 0.09, -r * 0.92); ctx.lineTo(0, -r * 1.18); ctx.lineTo(r * 0.09, -r * 0.92); ctx.lineTo(r * 0.16, r * 0.62); ctx.fill();
+      ctx.fillStyle = "#BDB3A1"; ctx.beginPath(); ctx.moveTo(0, r * 0.62); ctx.lineTo(0, -r * 1.18); ctx.lineTo(r * 0.09, -r * 0.92); ctx.lineTo(r * 0.16, r * 0.62); ctx.fill();
+      ctx.strokeStyle = "rgba(90,80,60,0.35)"; ctx.lineWidth = r * 0.015; ctx.beginPath();
+      for (var k = 0; k < 4; k++) { var y = -r * 0.6 + k * r * 0.35; ctx.moveTo(-r * 0.12, y); ctx.lineTo(r * 0.12, y); } ctx.stroke();
+      ctx.fillStyle = "#D6CDBB"; ctx.fillRect(-r * 0.34, r * 0.58, r * 0.68, r * 0.1);
+      ctx.fillStyle = "#3E7B45";
+      [[-0.85, 0.55, 0.2], [-0.6, 0.58, 0.16], [0.62, 0.57, 0.18], [0.88, 0.55, 0.22]].forEach(function (e) { ctx.beginPath(); ctx.arc(r * e[0], r * e[1], r * e[2], 0, 6.29); ctx.fill(); });
+      ctx.fillStyle = "#2E5E34"; ctx.fillRect(-r * 1.1, r * 0.66, r * 2.2, r * 0.06);
+    } },
+    // Tiradentes: a bandeira de Minas, com o triângulo vermelho da Inconfidência
+    bandeiramg: { r: [10.5, 12.5], a: [0.85, 0.95], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.5; }, d: function (p, t) {
+      panoOndulado(p.r * 1.7, p.r * 1.15, t, p.fase, panoMG);
+    } },
+    // Dia do Trabalho: o despertador das 8 horas (a luta pela jornada de 8 horas, 1886)
+    relogio: { r: [10, 12], a: [0.85, 0.95], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.35; }, d: function (p, t) {
+      var r = p.r, c = ((t + p.fase * 2) % 6) / 6, toca = c > 0.75, tr = toca ? Math.sin(t * 40) * 0.08 : 0;
+      ctx.rotate(tr);
+      ctx.fillStyle = "#9AA8B4"; [-1, 1].forEach(function (s) { ctx.beginPath(); ctx.arc(s * r * 0.55, -r * 0.78, r * 0.26, Math.PI, 0); ctx.fill(); });
+      ctx.strokeStyle = "#9AA8B4"; ctx.lineWidth = r * 0.08; ctx.lineCap = "round"; [-1, 1].forEach(function (s) { ctx.beginPath(); ctx.moveTo(s * r * 0.45, r * 0.75); ctx.lineTo(s * r * 0.65, r * 1.0); ctx.stroke(); });
+      ctx.fillStyle = "#E0283C"; ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#FFF8EC"; ctx.beginPath(); ctx.arc(0, 0, r * 0.74, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = "#5F6E7A"; ctx.lineWidth = r * 0.04;
+      for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6, l = i % 3 ? 0.6 : 0.52; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * l, Math.sin(a) * r * l); ctx.lineTo(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68); ctx.stroke(); }
+      ctx.fillStyle = "#E0283C"; ctx.font = "700 " + (r * 0.42).toFixed(1) + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("8", Math.cos(Math.PI * 5 / 6) * r * 0.36, Math.sin(Math.PI * 5 / 6) * r * 0.36);
+      // ponteiros: o dos minutos corre até dar 8 horas, aí o despertador toca
+      var minA = toca ? -Math.PI / 2 : -Math.PI / 2 + (c / 0.75) * Math.PI * 4, horA = Math.PI * 5 / 6 - (toca ? 0 : (1 - c / 0.75) * 0.5);
+      ctx.strokeStyle = "#2B3A4C"; ctx.lineWidth = r * 0.09; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(horA) * r * 0.38, Math.sin(horA) * r * 0.38); ctx.stroke();
+      ctx.lineWidth = r * 0.06; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(minA) * r * 0.58, Math.sin(minA) * r * 0.58); ctx.stroke();
+      ctx.fillStyle = "#2B3A4C"; ctx.beginPath(); ctx.arc(0, 0, r * 0.07, 0, 6.29); ctx.fill();
+      if (toca) { ctx.strokeStyle = "#FFD45C"; ctx.lineWidth = r * 0.05; [-1, 1].forEach(function (s) { ctx.beginPath(); ctx.arc(0, -r * 0.1, r * 1.02, -Math.PI / 2 + s * 0.5 - 0.18, -Math.PI / 2 + s * 0.5 + 0.18); ctx.stroke(); }); }
+    } },
+    // Natal: a estrela de Belém guiando os Reis Magos, com a cauda de luz
+    estrelaguia: { r: [11, 13], a: [0.9, 1], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.5; }, d: function (p, t) {
+      var r = p.r, br = 0.5 + 0.5 * Math.sin(t * 2.2 + p.fase);
+      var g = ctx.createLinearGradient(0, 0, -r * 1.3, r * 1.3); g.addColorStop(0, "rgba(255,231,163,0.8)"); g.addColorStop(1, "rgba(255,231,163,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-r * 0.12, -r * 0.12); ctx.lineTo(-r * 1.35, r * 1.2); ctx.lineTo(-r * 1.1, r * 1.35); ctx.lineTo(r * 0.12, r * 0.12); ctx.fill();
+      ctx.fillStyle = "rgba(255,231,163," + (0.25 + br * 0.25) + ")"; ctx.beginPath(); ctx.arc(0, 0, r * 0.55, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#FFF3C4"; ctx.save(); ctx.rotate(t * 0.2);
+      ctx.beginPath(); for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8, rr = i % 2 ? r * 0.16 : (i % 4 ? r * 0.45 : r * 0.8 * (0.85 + 0.15 * br)); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(0, 0, r * 0.14, 0, 6.29); ctx.fill();
+      for (var k = 0; k < 4; k++) { var u = (t * 0.4 + k / 4 + p.fase) % 1; ctx.globalAlpha = 1 - u; cintila(-u * r * 1.2 + Math.sin(k * 3) * r * 0.1, u * r * 1.2, r * 0.1); } ctx.globalAlpha = 1;
+    } },
+    // mês sem feriado: sol de dia comum, com os raios girando devagar
+    sol: { r: [11, 13], a: [0.9, 1], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.4; }, d: function (p, t) {
+      var r = p.r, br = 0.5 + 0.5 * Math.sin(t * 1.4 + p.fase);
+      var g = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.35); g.addColorStop(0, "rgba(255,212,92,0.55)"); g.addColorStop(1, "rgba(255,212,92,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.35, 0, 6.29); ctx.fill();
+      ctx.save(); ctx.rotate(t * 0.25); ctx.fillStyle = "#FFC233";
+      for (var i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); var l = i & 1 ? 0.95 : 1.15 + 0.1 * br; ctx.beginPath(); ctx.moveTo(-r * 0.1, -r * 0.55); ctx.lineTo(0, -r * l); ctx.lineTo(r * 0.1, -r * 0.55); ctx.fill(); }
+      ctx.restore();
+      var g2 = ctx.createRadialGradient(-r * 0.15, -r * 0.15, r * 0.05, 0, 0, r * 0.55); g2.addColorStop(0, "#FFF3C4"); g2.addColorStop(1, "#FFB020");
+      ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, 0, r * 0.52, 0, 6.29); ctx.fill();
+    } },
+    // mês sem feriado: balão de ar quente passeando devagar no céu
+    balaoar: { r: [11, 13], a: [0.9, 1], anda: [0, 0], gira: false, tam: function (p) { return p.r * 1.45; }, d: function (p, t) {
+      var r = p.r, cs = ["#FF4D5E", "#FFD45C", "#38B6FF", "#2EE59D", "#FF8A3D", "#A66BFF"];
+      ctx.translate(0, Math.sin(t * 1.1 + p.fase) * r * 0.12); ctx.rotate(Math.sin(t * 0.9 + p.fase) * 0.06);
+      function envelope() { ctx.beginPath(); ctx.moveTo(0, -r * 1.05); ctx.bezierCurveTo(r * 0.95, -r * 1.05, r * 0.95, -r * 0.1, r * 0.22, r * 0.45); ctx.lineTo(-r * 0.22, r * 0.45); ctx.bezierCurveTo(-r * 0.95, -r * 0.1, -r * 0.95, -r * 1.05, 0, -r * 1.05); ctx.closePath(); }
+      ctx.save(); envelope(); ctx.clip();
+      for (var i = 0; i < 6; i++) { ctx.fillStyle = cs[i]; ctx.beginPath(); ctx.ellipse(0, -r * 0.3, r * (1 - i / 6) * 0.95, r * 1.2, 0, 0, 6.29); ctx.fill(); }
+      var g = ctx.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, "rgba(255,255,255,0.25)"); g.addColorStop(0.6, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.25)");
+      ctx.fillStyle = g; ctx.fillRect(-r, -r * 1.1, r * 2, r * 1.7); ctx.restore();
+      ctx.strokeStyle = "#C9B79C"; ctx.lineWidth = r * 0.03; ctx.beginPath(); ctx.moveTo(-r * 0.22, r * 0.45); ctx.lineTo(-r * 0.15, r * 0.72); ctx.moveTo(r * 0.22, r * 0.45); ctx.lineTo(r * 0.15, r * 0.72); ctx.stroke();
+      ctx.fillStyle = "#8A5A30"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-r * 0.18, r * 0.7, r * 0.36, r * 0.25, r * 0.04); else ctx.rect(-r * 0.18, r * 0.7, r * 0.36, r * 0.25); ctx.fill();
+      ctx.strokeStyle = "#B07A45"; ctx.beginPath(); ctx.moveTo(-r * 0.18, r * 0.8); ctx.lineTo(r * 0.18, r * 0.8); ctx.stroke();
     } }
   };
 
@@ -866,42 +903,121 @@
     ctx.globalAlpha = a0;
   }
 
-  // Proclamação da República: cavaleiro com a espada erguida, a galope
-  function cavaleiro(s, t, fase, brilhoCor) {
-    var g = t * 9 + fase;
+  // cavalo empinando de leve, com o cavaleiro: Deodoro acenando com o quepe (15/11/1889, Campo de
+  // Santana) ou D. Pedro de espada erguida (7/9/1822, às margens do Ipiranga). Desenho em unidades
+  // de -50 a 50, com o cavalo virado para a direita
+  function montaria(t, fase, quem) {
+    var pedro = quem === "pedro";
+    var pelo = pedro ? "#C9C2B8" : "#8B5A2B", sombra = pedro ? "#9E978D" : "#5E3B1C", luz = pedro ? "#E6E1DA" : "#B07A45", crina = pedro ? "#6E6A66" : "#24170F";
+    var resp = Math.sin(t * 1.6 + fase), pata = Math.sin(t * 2.4 + fase), vento = Math.sin(t * 3 + fase);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    // cauda
-    ctx.lineWidth = 2.2 * s; ctx.beginPath(); ctx.moveTo(-10 * s, -2 * s);
-    ctx.quadraticCurveTo(-16 * s, (-1 + Math.sin(g) * 1.5) * s, -18 * s, (5 + Math.sin(g + 1) * 1.5) * s); ctx.stroke();
-    // pernas (duas articulações, alternando no galope)
-    ctx.lineWidth = 1.9 * s;
-    [[7, 0], [5, 1.6], [-7, 3.1], [-9, 4.7]].forEach(function (pe) {
-      var a1 = Math.sin(g + pe[1]) * 0.55, a2 = a1 + Math.max(0, Math.sin(g + pe[1] + 1)) * 0.9;
-      var jx = pe[0] * s + Math.sin(a1) * 6 * s, jy = 3 * s + Math.cos(a1) * 6 * s;
-      ctx.beginPath(); ctx.moveTo(pe[0] * s, 2 * s); ctx.lineTo(jx, jy); ctx.lineTo(jx - Math.sin(a2) * 5 * s, jy + Math.cos(a2) * 5 * s); ctx.stroke();
-    });
-    // corpo, pescoço e cabeça
-    ctx.beginPath(); ctx.ellipse(0, 0, 11.5 * s, 5.2 * s, 0, 0, 6.29); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(6 * s, -3.5 * s); ctx.lineTo(11 * s, -12 * s); ctx.lineTo(12.5 * s, -15 * s); ctx.lineTo(14 * s, -13.2 * s);
-    ctx.quadraticCurveTo(18 * s, -11 * s, 19.5 * s, -8 * s); ctx.lineTo(18 * s, -6.4 * s); ctx.lineTo(14 * s, -8.2 * s); ctx.lineTo(11 * s, 1 * s); ctx.closePath(); ctx.fill();
-    // crina
-    ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.moveTo(11.5 * s, -13 * s); ctx.quadraticCurveTo(8 * s, -9 * s, 6 * s, -4 * s); ctx.stroke();
-    // cavaleiro: perna, tronco, cabeça com quepe, capa e braço erguido
-    ctx.lineWidth = 2.1 * s; ctx.beginPath(); ctx.moveTo(0, -4 * s); ctx.lineTo(3 * s, 0.5 * s); ctx.lineTo(2 * s, 4.5 * s); ctx.stroke();
-    ctx.lineWidth = 3.2 * s; ctx.beginPath(); ctx.moveTo(0, -4.5 * s); ctx.lineTo(-0.8 * s, -12.5 * s); ctx.stroke();
-    ctx.beginPath(); ctx.arc(-0.6 * s, -16 * s, 2.2 * s, 0, 6.29); ctx.fill();
-    ctx.fillRect(-2.6 * s, -19.6 * s, 4 * s, 1.8 * s);
-    var vento = Math.sin(t * 5 + fase) * 1.2;
-    ctx.beginPath(); ctx.moveTo(-1.2 * s, -12.5 * s); ctx.quadraticCurveTo(-6 * s, (-11 + vento) * s, -9 * s, (-6 + vento) * s); ctx.lineTo(-2 * s, -6 * s); ctx.closePath(); ctx.fill();
-    ctx.lineWidth = 1.6 * s; ctx.beginPath(); ctx.moveTo(-0.6 * s, -12 * s); ctx.lineTo(2.2 * s, -17.5 * s); ctx.lineTo(3.6 * s, -22 * s); ctx.stroke();
-    // espada erguida com reflexo
-    var a = ctx.globalAlpha;
-    ctx.strokeStyle = brilhoCor; ctx.lineWidth = 1 * s;
-    ctx.beginPath(); ctx.moveTo(3.6 * s, -22 * s); ctx.lineTo(8 * s, -34 * s); ctx.stroke();
-    ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.moveTo(2 * s, -22.8 * s); ctx.lineTo(5.2 * s, -21.2 * s); ctx.stroke();
-    var lampejo = Math.max(0, Math.sin(t * 1.7 + fase));
-    if (lampejo > 0.6) { ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = (lampejo - 0.6) * 2.5; cintila(8 * s, -34 * s, 3.2 * s); }
-    ctx.globalAlpha = a;
+    // sombra no chão
+    ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(0, 33, 30, 3.5, 0, 0, 6.29); ctx.fill();
+    // cauda balançando
+    ctx.strokeStyle = crina; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(-20, -5);
+    ctx.bezierCurveTo(-30, -6 + vento, -30 + vento * 2, 6, -27 + vento * 3, 20); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-21, -3); ctx.bezierCurveTo(-27, 2, -25 + vento * 2, 10, -22 + vento * 3, 21); ctx.stroke();
+    // pernas: coxa grossa, canela fina e casco escuro
+    function perna(x0, y0, jx, jy, hx, hy, c) {
+      ctx.strokeStyle = c; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(jx, jy); ctx.stroke();
+      ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.fillStyle = "#2B2420"; ctx.beginPath(); ctx.ellipse(hx + 0.6, hy + 0.8, 2.4, 1.6, 0, 0, 6.29); ctx.fill();
+    }
+    perna(-9, 4, -11, 19, -8, 31, sombra);                         // traseira de trás
+    perna(12, 4, 13, 19, 12, 31, sombra);                          // dianteira de trás, firme
+    perna(-15, 3, -19, 17, -16, 31, pelo);                         // traseira da frente
+    var lev = 0.5 + 0.5 * pata;                                    // dianteira da frente: pateia no ar
+    perna(16, 3, 23 + lev * 2, 10 - lev * 2, 22 + lev * 3, 19 - lev * 5, pelo);
+    // corpo com volume
+    var gc = ctx.createLinearGradient(0, -11, 0, 11); gc.addColorStop(0, luz); gc.addColorStop(0.45, pelo); gc.addColorStop(1, sombra);
+    ctx.fillStyle = gc; ctx.beginPath(); ctx.ellipse(-1, 0, 21, 10.5 + resp * 0.3, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(14, 1, 8.5, 0, 6.29); ctx.fill();     // peito
+    ctx.beginPath(); ctx.arc(-15, -1, 9, 0, 6.29); ctx.fill();     // anca
+    // pescoço e cabeça (balança de leve)
+    ctx.save(); ctx.translate(15, -4); ctx.rotate(-0.04 + resp * 0.04);
+    ctx.fillStyle = pelo; ctx.beginPath(); ctx.moveTo(-6, -3); ctx.quadraticCurveTo(-1, -17, 6, -24); ctx.lineTo(12, -21); ctx.quadraticCurveTo(9, -10, 8, 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = luz; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.moveTo(-3, -4); ctx.quadraticCurveTo(1, -15, 6, -21); ctx.lineTo(7, -18); ctx.quadraticCurveTo(3, -10, 1, -3); ctx.fill(); ctx.globalAlpha = 1;
+    // cabeça: testa, focinho e queixo
+    ctx.fillStyle = pelo; ctx.beginPath(); ctx.moveTo(5, -26); ctx.quadraticCurveTo(9, -29, 13, -26); ctx.lineTo(23, -16); ctx.quadraticCurveTo(25, -12, 21, -11); ctx.lineTo(13, -14); ctx.quadraticCurveTo(9, -16, 8, -20); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = sombra; ctx.beginPath(); ctx.ellipse(21.5, -13, 2.8, 2.2, 0.6, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#1A1210"; ctx.beginPath(); ctx.arc(22.6, -13.8, 0.7, 0, 6.29); ctx.fill();   // narina
+    ctx.beginPath(); ctx.ellipse(12.5, -22.5, 1.2, 0.9, 0.5, 0, 6.29); ctx.fill();                  // olho
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(12.8, -22.8, 0.35, 0, 6.29); ctx.fill();
+    ctx.fillStyle = pelo; ctx.beginPath(); ctx.moveTo(7, -26); ctx.lineTo(8 + resp * 0.5, -31); ctx.lineTo(10, -26.5); ctx.fill();   // orelhas
+    ctx.beginPath(); ctx.moveTo(9.5, -27); ctx.lineTo(11.5 + resp * 0.5, -31.5); ctx.lineTo(12.5, -26.5); ctx.fill();
+    // arreios: cabeçada e rédea
+    ctx.strokeStyle = "#3A2418"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(11, -26); ctx.lineTo(19, -12.5); ctx.moveTo(13, -18); ctx.lineTo(20.5, -16.5); ctx.stroke();
+    ctx.fillStyle = "#FFD45C"; ctx.beginPath(); ctx.arc(19.5, -12.5, 0.9, 0, 6.29); ctx.fill();
+    // crina ao vento
+    ctx.strokeStyle = crina; ctx.lineWidth = 2.2;
+    for (var i = 0; i < 6; i++) { var u = i / 5, mx = -5 + u * 12, my = -3 - u * 22; ctx.beginPath(); ctx.moveTo(mx, my); ctx.quadraticCurveTo(mx - 4, my + 1 + vento * 0.8, mx - 7 - i * 0.3, my + 4 + vento * 1.2); ctx.stroke(); }
+    ctx.restore();
+    // manta e sela
+    ctx.fillStyle = pedro ? "#0F5E3A" : "#1F3A93"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-11, -11, 17, 12, 2.5); else ctx.rect(-11, -11, 17, 12); ctx.fill();
+    ctx.strokeStyle = "#FFD45C"; ctx.lineWidth = 1; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-10, -10, 15, 10, 2); else ctx.rect(-10, -10, 15, 10); ctx.stroke();
+    ctx.fillStyle = "#4A2E1C"; ctx.beginPath(); ctx.ellipse(-2.5, -11, 8, 2.6, 0, 0, 6.29); ctx.fill();
+    // rédea até a mão
+    ctx.strokeStyle = "#3A2418"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(34, -16 + resp * 0.6); ctx.quadraticCurveTo(18, -10, 6, -19); ctx.stroke();
+    // cavaleiro: perna com bota, tronco com farda, cabeça e braços
+    var farda = pedro ? "#1E3F6B" : "#22356E", calca = pedro ? "#F1EDE4" : "#F1EDE4";
+    ctx.strokeStyle = calca; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(-3, -13); ctx.lineTo(4, -6); ctx.stroke();
+    ctx.strokeStyle = "#16110E"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(4, -6); ctx.lineTo(3, 4); ctx.stroke();
+    ctx.fillStyle = "#16110E"; ctx.beginPath(); ctx.ellipse(4.5, 4.5, 2.8, 1.4, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#C9CED3"; ctx.beginPath(); ctx.arc(2.5, 5, 1, 0, 6.29); ctx.fill();   // espora
+    var inc = resp * 0.5;
+    ctx.save(); ctx.translate(-3, -13); ctx.rotate(-0.05 + inc * 0.02);
+    ctx.fillStyle = farda; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.lineTo(4.5, -18); ctx.quadraticCurveTo(0, -21, -4.5, -18); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#000000"; ctx.globalAlpha = 0.18; ctx.fillRect(1.5, -18, 3, 18); ctx.globalAlpha = 1;
+    ctx.fillStyle = "#FFD45C"; for (var b = 0; b < 4; b++) { ctx.beginPath(); ctx.arc(0.2, -15 + b * 3.6, 0.6, 0, 6.29); ctx.fill(); }   // botões
+    ctx.fillStyle = pedro ? "#E0283C" : "#FFD45C"; ctx.fillRect(-5, -4, 10, 1.8);                       // faixa na cintura
+    ctx.fillStyle = "#FFD45C"; ctx.beginPath(); ctx.ellipse(-3.8, -18, 2.6, 1.3, -0.2, 0, 6.29); ctx.ellipse(3.8, -18, 2.6, 1.3, 0.2, 0, 6.29); ctx.fill();   // dragonas
+    ctx.strokeStyle = "#FFD45C"; ctx.lineWidth = 0.5; for (var f = -2; f <= 2; f++) { ctx.beginPath(); ctx.moveTo(-3.8 + f * 0.9, -17); ctx.lineTo(-3.8 + f * 0.9, -15.6); ctx.moveTo(3.8 + f * 0.9, -17); ctx.lineTo(3.8 + f * 0.9, -15.6); ctx.stroke(); }
+    // braço da rédea
+    ctx.strokeStyle = farda; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-3, -16); ctx.lineTo(3, -9); ctx.lineTo(9, -7); ctx.stroke();
+    ctx.fillStyle = "#E0B48A"; ctx.beginPath(); ctx.arc(9.5, -7, 1.3, 0, 6.29); ctx.fill();
+    // cabeça
+    ctx.fillStyle = "#E0B48A"; ctx.fillRect(-1.2, -21.5, 2.4, 2.5);
+    ctx.beginPath(); ctx.arc(0.3, -25, 3.9, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#3A2A20"; ctx.beginPath(); ctx.arc(2.4, -25.6, 0.45, 0, 6.29); ctx.fill();
+    if (pedro) {
+      ctx.fillStyle = "#3A2418"; ctx.beginPath(); ctx.arc(-0.3, -24, 3.9, 1.6, 3.4); ctx.fill();       // costeleta
+      // bicorne preto com laço verde-amarelo
+      ctx.fillStyle = "#14110F"; ctx.beginPath(); ctx.moveTo(-6.5, -27.5); ctx.quadraticCurveTo(0.3, -36, 7, -27.5); ctx.quadraticCurveTo(0.3, -29.5, -6.5, -27.5); ctx.fill();
+      ctx.fillStyle = "#00A859"; ctx.beginPath(); ctx.arc(3, -30.5, 1.4, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#FFDF00"; ctx.beginPath(); ctx.arc(3, -30.5, 0.7, 0, 6.29); ctx.fill();
+    } else {
+      // Deodoro: cabelo e barba brancos (já tinha 62 anos), sem o quepe, que está na mão acenando
+      ctx.fillStyle = "#F2F0EC"; ctx.beginPath(); ctx.arc(-0.5, -26, 3.9, 3.0, 5.0); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-2.4, -24); ctx.quadraticCurveTo(0, -17.5, 3.8, -21.5); ctx.quadraticCurveTo(3.4, -23.4, 1.2, -23.5); ctx.closePath(); ctx.fill();
+      ctx.fillRect(1.5, -24.3, 2.6, 0.9);   // bigode
+    }
+    // braço erguido: acena com o quepe ou levanta a espada
+    var onda = pedro ? 0.05 * Math.sin(t * 1.3 + fase) : 0.35 * Math.sin(t * 3.2 + fase);
+    ctx.save(); ctx.translate(2.5, -17.5); ctx.rotate((pedro ? 0.2 : -0.55) + onda);
+    ctx.strokeStyle = farda; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(3, -7); ctx.lineTo(3.5, -13); ctx.stroke();
+    ctx.fillStyle = "#E0B48A"; ctx.beginPath(); ctx.arc(3.5, -14, 1.4, 0, 6.29); ctx.fill();
+    if (pedro) {
+      ctx.strokeStyle = "#E6ECF2"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(3.5, -14.5); ctx.lineTo(5.5, -30); ctx.stroke();
+      ctx.strokeStyle = "#FFD45C"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(1.4, -15.6); ctx.lineTo(5.8, -15.1); ctx.stroke();
+      var lamp = Math.max(0, Math.sin(t * 1.5 + fase));
+      if (lamp > 0.55) { ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = (lamp - 0.55) * 2.2; cintila(5.5, -30, 4.5); ctx.globalAlpha = 1; }
+    } else {
+      ctx.translate(3.6, -16.5); ctx.rotate(0.3);
+      ctx.fillStyle = "#22356E"; ctx.beginPath(); ctx.moveTo(-3, 2); ctx.lineTo(-2.4, -3.2); ctx.lineTo(2.6, -3.6); ctx.lineTo(3, 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#E0283C"; ctx.fillRect(-2.8, -3.7, 5.4, 1.2);
+      ctx.fillStyle = "#FFD45C"; ctx.fillRect(-3, 0.6, 6, 0.9);
+      ctx.fillStyle = "#14110F"; ctx.beginPath(); ctx.ellipse(-0.2, 2.2, 4.2, 1.1, 0, 0, 6.29); ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+  // bandeira de Minas Gerais: branca com o triângulo vermelho (o lema "Libertas quae sera tamen" em volta)
+  function panoMG(w, h) {
+    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, w, h);
+    var cx = w / 2, cy = h * 0.55, r = h * 0.3;
+    ctx.fillStyle = "#E0283C"; ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * 0.95, cy + r * 0.62); ctx.lineTo(cx - r * 0.95, cy + r * 0.62); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#1A1A1A";
+    for (var i = 0; i < 15; i++) { var a = Math.PI * (1.05 + i * 0.065); ctx.fillRect(cx + Math.cos(a) * r * 1.35 - 0.3, cy + Math.sin(a) * r * 1.35 - 0.3, 0.7, 0.7); }
   }
 
   // Páscoa: coelhinho pulando
@@ -922,32 +1038,6 @@
     ctx.fillStyle = "#FF9BB8"; ctx.beginPath(); ctx.arc(r * 1.3, -r * 0.5, r * 0.09, 0, 6.29); ctx.fill();    // focinho
     ctx.fillStyle = "#2A2F36"; ctx.globalAlpha = a * 0.9; ctx.beginPath(); ctx.arc(r * 1.0, -r * 0.65, r * 0.08, 0, 6.29); ctx.fill();   // olho
     ctx.globalAlpha = a;
-  }
-
-  // folhinha de calendário em branco (mês sem feriado)
-  function folhinha(r, cor, t, fase, forma) {
-    var w = r * 1.55, h = r * 1.6, rx = r * 0.18;
-    ctx.fillStyle = cor; ctx.strokeStyle = "#5F6E7A"; ctx.lineWidth = Math.max(0.6, r * 0.09);
-    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, rx); else ctx.rect(-w / 2, -h / 2, w, h);
-    ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2 + h * 0.24); ctx.lineTo(w / 2, -h / 2 + h * 0.24); ctx.stroke();
-    ctx.strokeStyle = "#9AA8B4"; ctx.lineCap = "round"; ctx.beginPath();
-    ctx.moveTo(-w * 0.22, -h / 2 - r * 0.2); ctx.lineTo(-w * 0.22, -h / 2 + r * 0.12); ctx.moveTo(w * 0.22, -h / 2 - r * 0.2); ctx.lineTo(w * 0.22, -h / 2 + r * 0.12); ctx.stroke();
-    // dias vazios, como no ícone de "Nenhum Feriado": um deles acende de leve, um por vez
-    if (forma === 1) {   // linhas da semana em branco, uma delas acende
-      var lin = Math.floor(t / 1.4 + fase) % 3;
-      ctx.lineWidth = r * 0.12;
-      for (var l = 0; l < 3; l++) { ctx.strokeStyle = l === lin ? "#9CC8FF" : "#5F6E7A"; ctx.beginPath(); ctx.moveTo(-w * 0.3, -h / 2 + h * (0.44 + l * 0.17)); ctx.lineTo(w * 0.3, -h / 2 + h * (0.44 + l * 0.17)); ctx.stroke(); }
-    } else if (forma === 2) {   // só um traço no meio: nenhum feriado
-      ctx.strokeStyle = "#9CC8FF"; ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 1.6 + fase); ctx.lineWidth = r * 0.16;
-      ctx.beginPath(); ctx.moveTo(-w * 0.18, -h / 2 + h * 0.62); ctx.lineTo(w * 0.18, -h / 2 + h * 0.62); ctx.stroke(); ctx.globalAlpha = 1;
-    } else {   // dias vazios, como no ícone de "Nenhum Feriado": um deles acende de leve, um por vez
-      var aceso = Math.floor(t / 1.2 + fase) % 6;
-      for (var k = 0; k < 6; k++) {
-        var x = (k % 3 - 1) * w * 0.27, y = -h / 2 + h * (k < 3 ? 0.48 : 0.76);
-        ctx.fillStyle = k === aceso ? "#9CC8FF" : "#5F6E7A"; ctx.beginPath(); ctx.arc(x, y, r * 0.11, 0, 6.29); ctx.fill();
-      }
-    }
   }
 
   function desenharPart(p, dt, t) {
@@ -1017,22 +1107,11 @@
         }
       }
     }
-    else if (p.tipo === "cavaleiro") {
-      var sc = p.r / 18;
-      isolado(p.x, p.y - Math.abs(Math.sin(t * 4.5 + p.fase)) * 1.5, 40 * sc, p.a, function () {
-        ctx.fillStyle = p.cor; ctx.strokeStyle = p.cor; cavaleiro(sc, t, p.fase, "#FFE7A3");
-      });
-    }
     else if (p.tipo === "coelho") {
       var fs = t * 3.2 + p.fase, salto = Math.abs(Math.sin(fs));
       isolado(p.x, p.y - salto * p.r * (p.fixa ? 0.9 : 1.6), p.r * 2.6, p.a, function () {
         ctx.rotate(Math.cos(fs) * (Math.sin(fs) > 0 ? -1 : 1) * 0.18);
         ctx.fillStyle = p.cor; coelho(p.r, t, p.fase);
-      });
-    }
-    else if (p.tipo === "folhinha") {
-      isolado(p.x, p.y, p.r * 1.8, p.a, function () {
-        ctx.rotate(p.rot + Math.sin(t * 0.8 + p.fase) * 0.08); folhinha(p.r, p.cor, t, p.fase, p.forma);
       });
     }
     else if (p.tipo === "balao") {
@@ -1056,13 +1135,20 @@
           ctx.globalAlpha = p.a * 0.35 * Math.abs(gira3); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(-p.r / 2, -p.r, p.r * 0.35, p.r * 2);
         }
       }
-      else if (p.tipo === "pagina") {   // folha de calendário solta, virando no ar
-        var rp = p.r; ctx.scale(Math.cos(t * 1.8 + p.fase), 1);
-        ctx.fillRect(-rp * 0.75, -rp, rp * 1.5, rp * 2);
-        ctx.fillStyle = "#5F7FA0"; ctx.fillRect(-rp * 0.75, -rp, rp * 1.5, rp * 0.45);
-        ctx.strokeStyle = "#8796A5"; ctx.lineWidth = 0.5; ctx.beginPath();
-        for (var lp = 0; lp < 3; lp++) { ctx.moveTo(-rp * 0.45, -rp * 0.1 + lp * rp * 0.4); ctx.lineTo(rp * 0.45, -rp * 0.1 + lp * rp * 0.4); }
-        ctx.stroke();
+      else if (p.tipo === "nuvem") {   // nuvenzinha fofa passando devagar
+        var rn = p.r; ctx.rotate(-p.rot); ctx.beginPath();
+        ctx.arc(-rn * 0.45, 0, rn * 0.42, 0, 6.29); ctx.arc(0, -rn * 0.22, rn * 0.55, 0, 6.29); ctx.arc(rn * 0.5, 0, rn * 0.38, 0, 6.29); ctx.rect(-rn * 0.45, 0, rn * 0.95, rn * 0.4); ctx.fill("nonzero");
+      }
+      else if (p.tipo === "passaro") {   // passarinho batendo as asas
+        var ba = Math.sin(t * 9 + p.fase), rb = p.r; ctx.rotate(-p.rot);
+        ctx.lineWidth = Math.max(0.9, rb * 0.28); ctx.lineCap = "round"; ctx.beginPath();
+        ctx.moveTo(-rb, -ba * rb * 0.6); ctx.quadraticCurveTo(-rb * 0.45, -rb * 0.15 - ba * rb * 0.2, 0, 0);
+        ctx.quadraticCurveTo(rb * 0.45, -rb * 0.15 - ba * rb * 0.2, rb, -ba * rb * 0.6); ctx.stroke();
+      }
+      else if (p.tipo === "anel") {   // aliança de ouro doada em 1932 ("Ouro para o Bem de São Paulo"), girando e cintilando
+        var ga = Math.cos(t * 2.2 + p.fase); ctx.lineWidth = p.r * 0.42;
+        ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * Math.max(0.15, Math.abs(ga)), 0, 0, 6.29); ctx.stroke();
+        if (Math.sin(t * 2.6 + p.fase * 3) > 0.85) { ctx.fillStyle = "#FFFFFF"; cintila(p.r * 0.7, -p.r * 0.3 * Math.abs(ga), p.r * 0.9); }
       }
       else if (p.tipo === "bandeira") { ctx.scale(Math.cos(t * 1.6 + p.fase), 1); ctx.beginPath(); ctx.moveTo(-p.r, -p.r * 0.7); ctx.lineTo(p.r, -p.r * 0.7); ctx.lineTo(0, p.r); ctx.closePath(); ctx.fill(); }
       else if (p.tipo === "petala") {   // pétala com ponta, base estreita e nervura clara
@@ -1126,21 +1212,6 @@
       }
       ctx.restore();
     }
-  }
-
-  function desenhar(t, dt) {
-    ctx.clearRect(0, 0, W, H);
-    for (var i = 0; i < parts.length; i++) desenharPart(parts[i], dt, t);
-    ctx.globalAlpha = 1;
-  }
-
-  function quadro(ms) {
-    if (!rodando) return;
-    requestAnimationFrame(quadro);
-    if (document.hidden || ms - ultimo < 33) return;   // ~30 quadros por segundo: leve para a bateria
-    var dt = ultimo ? Math.min(0.1, (ms - ultimo) / 1000) : 0;
-    ultimo = ms;
-    desenhar(ms / 1000, dt);
   }
 
   // fundo do topo do calendário do mês: os mesmos efeitos leves do tema do mês
@@ -1210,9 +1281,9 @@
       if (meia > vao && vao > 4) { p.r *= Math.max(0.55, vao / meia); meia = tamanho(p) * 0.58; }
       p.x = b - a > meia * 2 ? rnd(a + meia, b - meia) : (a + b) / 2; p.vx = 0;
       // cada lado tem três faixas de altura: uma figura por faixa, para não se encostarem
-      var fg = FIG[p.tipo], parada = (fg && fg.anda) || p.tipo === "coelho" || p.tipo === "cavaleiro";
+      var fg = FIG[p.tipo], parada = (fg && fg.anda) || p.tipo === "coelho";
       if (espalhar || parada) { var k = m.cont[m.lado]++ % 3; p.y = m.H * (0.12 + k * 0.3 + rnd(0, 0.16)); }
-      if (parada) p.y = Math.max(p.y, tamanho(p) * (p.tipo === "coelho" ? 2.05 : 0.5) + 2);   // inteira dentro do topo (o coelho pula)
+      if (parada) p.y = Math.max(p.y, tamanho(p) * (p.tipo === "coelho" ? 2.05 : (fg && fg.topo) || 0.5) + 2);   // inteira dentro do topo (o coelho pula)
       if (parada && t.varal) p.y = Math.max(p.y, 20 + tamanho(p) * 0.55);   // abaixo das bandeirinhas
       if (parada) { p.vx = 0; p.vy = 0; p.fixa = true; }
     }
@@ -1226,7 +1297,7 @@
       com(function () { m.parts.forEach(function (p) { if (!MIUDAS[p.tipo] && p.vx === 0 && p.vy === 0) posicao(p, false); }); });
     }
     function com(fn) { var s0 = ctx, s1 = W, s2 = H, s3 = posFig; ctx = m.ctx; W = m.W; H = m.H; posFig = posicao; try { fn(); } finally { ctx = s0; W = s1; H = s2; posFig = s3; } }
-    function tamanho(p) { var fg = FIG[p.tipo]; return fg ? fg.tam(p) : p.r * (p.tipo === "cavaleiro" ? 2.2 : 1.6); }
+    function tamanho(p) { var fg = FIG[p.tipo]; return fg ? fg.tam(p) : p.r * 1.6; }
     function emCima(p, ate) {
       // folga em volta do texto: maior para as partículas miúdas, que podem nascer em qualquer lugar
       var t2 = tamanho(p) * (MIUDAS[p.tipo] ? 0.7 : 0.55), fx = MIUDAS[p.tipo] ? 10 : 5, fy = MIUDAS[p.tipo] ? 10 : 4;
@@ -1294,32 +1365,75 @@
     requestAnimationFrame(passo);
   }
 
-  function parar() {
-    rodando = false;
-    if (cv) { cv.remove(); cv = null; ctx = null; }
-    tema = null; nomeTema = "";
+  // ---------- efeitos dentro das caixinhas da linha dos meses (painel) ----------
+  // cada caixinha tem os efeitos miúdos do seu mês (neve em dezembro, fogos em janeiro, confete
+  // em fevereiro...) caindo de leve por trás do texto, numa só tela por cima da linha toda.
+  // O mês atual fica um pouco mais vivo; os outros, bem sutis. Para quando a linha é redesenhada.
+  function caixasMeses(lista, ano) {
+    if (!lista) return;
+    var velha = lista.querySelector(".festa-caixas"); if (velha) velha.remove();
+    var tela = document.createElement("canvas");
+    tela.className = "festa-caixas"; tela.setAttribute("aria-hidden", "true");
+    lista.insertBefore(tela, lista.firstChild);
+    var g = tela.getContext("2d"), c = { bx: [], W: -1, d: 1, ultimo: 0 };
+    var calmo = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function naCaixa(b, fn) { var s0 = ctx, s1 = W, s2 = H; ctx = g; W = b.vw; H = b.vh; try { fn(); } finally { ctx = s0; W = s1; H = s2; } }
+    function medirC() {
+      var base = lista.getBoundingClientRect(), d = c.d = Math.min(2, window.devicePixelRatio || 1);
+      c.W = base.width;
+      tela.width = Math.max(1, Math.round(base.width * d)); tela.height = Math.max(1, Math.round(base.height * d));
+      c.bx = Array.prototype.map.call(lista.querySelectorAll(".la-mes"), function (bt, i) {
+        var r = bt.getBoundingClientRect(), k = r.width < 70 ? 0.55 : 0.72;   // escala: efeitos miudinhos
+        var t = (ano != null && !temFeriado(ano, i)) ? SEM_FERIADO : MESES[i], atual = bt.classList.contains("atual");
+        var b = { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height, k: k, vw: r.width / k, vh: r.height / k, parts: [], alfa: atual ? 1 : 0.6 };
+        // onde está o texto (nome do mês e valor): ali as partículas quase somem
+        b.txt = [];
+        [bt.querySelector(".la-rot"), bt.querySelector(".la-val")].forEach(function (el) {
+          if (!el) return;
+          var rg = document.createRange(); rg.selectNodeContents(el);   // só onde há letras, não a faixa toda
+          Array.prototype.forEach.call(rg.getClientRects(), function (q) { if (q.width > 0 && q.height > 0) b.txt.push({ x: q.left - base.left, y: q.top - base.top, w: q.width, h: q.height }); });
+        });
+        naCaixa(b, function () {
+          t.part.forEach(function (def) {
+            if (!MIUDAS[def[0]] || def[0] === "serpentina") return;
+            var n = Math.max(1, Math.round(def[2] * (atual ? 18 : 10)));
+            for (var j = 0; j < n; j++) { var p = nova(def[0], def[1], true); p.cores = def[1]; if (p.tipo === "fogo") p.r *= 0.55; else if (p.tipo === "neve") p.r = Math.max(p.r, 3.2) * 1.2; b.parts.push(p); }
+          });
+        });
+        return b;
+      });
+    }
+    function pintaC(seg, dt) {
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, tela.width, tela.height);
+      var d = c.d;
+      c.bx.forEach(function (b) {
+        g.save();
+        g.setTransform(d, 0, 0, d, 0, 0); g.beginPath(); g.rect(b.x, b.y, b.w, b.h); g.clip();
+        g.setTransform(d * b.k, 0, 0, d * b.k, b.x * d, b.y * d);
+        naCaixa(b, function () { for (var i = 0; i < b.parts.length; i++) desenharPart(b.parts[i], dt, seg); });
+        // suave: a caixinha inteira fica transparente, e quase some por trás do texto
+        g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1;
+        g.globalCompositeOperation = "destination-in"; g.fillStyle = "rgba(0,0,0," + b.alfa + ")"; g.fillRect(b.x, b.y, b.w, b.h);
+        g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,0.6)";
+        b.txt.forEach(function (q) { g.fillRect(q.x - 1, q.y, q.w + 2, q.h); });
+        g.restore();
+      });
+    }
+    medirC();
+    if (calmo) { pintaC(0, 0); return; }
+    function passoC(ms) {
+      if (!tela.isConnected) return;   // a linha dos meses foi redesenhada: esta tela para
+      requestAnimationFrame(passoC);
+      if (document.hidden || ms - c.ultimo < 33) return;
+      var dt = c.ultimo ? Math.min(0.1, (ms - c.ultimo) / 1000) : 0;
+      c.ultimo = ms;
+      var w = lista.getBoundingClientRect().width;
+      if (!w) return;   // fora do painel
+      if (Math.abs(w - c.W) > 1) medirC();
+      pintaC(ms / 1000, dt);
+    }
+    requestAnimationFrame(passoC);
   }
 
-  function aplicar() {
-    var esc = temaAgora();
-    if (!esc) { parar(); return; }
-    if (esc.tema === nomeTema && cv) return;
-    parar();
-    nomeTema = esc.tema; tema = esc;
-    quieto = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    cv = document.createElement("canvas");
-    cv.className = "festa-tela"; cv.setAttribute("aria-hidden", "true");
-    cv.dataset.tema = nomeTema; cv.title = "";
-    document.body.appendChild(cv);
-    ctx = cv.getContext("2d");
-    redimensionar();
-    if (!quieto) { rodando = true; ultimo = 0; requestAnimationFrame(quadro); }
-  }
-
-  addEventListener("resize", redimensionar);
-  // vira o dia/mês com o app aberto: confere o tema de novo a cada 10 minutos
-  setInterval(aplicar, 10 * 60 * 1000);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar); else aplicar();
-
-  window.Festa = { aplicar: aplicar, enfeiteHtml: enfeiteHtml, fundoAnimado: fundoAnimado, iconeFeriado: iconeFeriado, meses: MESES.map(function (m) { return m.titulo; }), temas: Object.keys(TEMAS), atual: function () { return nomeTema; } };
+  window.Festa = { caixasMeses: caixasMeses, enfeiteHtml: enfeiteHtml, fundoAnimado: fundoAnimado, iconeFeriado: iconeFeriado, meses: MESES.map(function (m) { return m.titulo; }), temas: Object.keys(TEMAS) };
 })();

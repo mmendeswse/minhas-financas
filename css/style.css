@@ -3789,7 +3789,10 @@ button.la-mes.futuro { cursor: pointer; }
 
 /* ===== Clima das datas comemorativas (js/festa.js) =====
    tela fixa por cima do conteúdo, sem receber toques e abaixo das janelas */
-.festa-tela { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 80; pointer-events: none; opacity: .6; }
+/* efeitos do mês dentro das caixinhas da linha dos meses: por trás do texto, sem receber toques */
+.la-meses { position: relative; }
+.la-meses > .la-mes { position: relative; z-index: 1; }
+.festa-caixas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
 /* mês escolhido na linha dos meses: a caixinha vai para ele */
 .la-mes { touch-action: manipulation; }
