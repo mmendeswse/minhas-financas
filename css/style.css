@@ -3844,3 +3844,41 @@ button.la-mes.futuro { cursor: pointer; }
 
 /* quantidade do ativo (Ações, Cripto) alinhada à direita da descrição, em todas as linhas */
 .extrato-linha .desc .qtd-dir { float: right; margin-left: 12px; font-variant-numeric: tabular-nums; }
+
+/* preço que mudou: pisca de leve em verde (subiu) ou vermelho (caiu) */
+@keyframes pisca-leve-up { 0% { background: rgba(34, 227, 154, .32); } 100% { background: transparent; } }
+@keyframes pisca-leve-down { 0% { background: rgba(255, 77, 122, .32); } 100% { background: transparent; } }
+.pisca-leve-up { animation: pisca-leve-up 1.6s ease-out; border-radius: 4px; }
+.pisca-leve-down { animation: pisca-leve-down 1.6s ease-out; border-radius: 4px; }
+
+/* meta batida: a barra enche do zero e solta um confete rápido */
+@keyframes meta-encher { from { width: 0; } to { width: 100%; } }
+.meta-barra.meta-enchendo > i { animation: meta-encher .75s cubic-bezier(.2, .8, .3, 1); }
+.confete-camada { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 9999; }
+.confete-camada i { position: absolute; left: 0; top: 0; width: 7px; height: 4px; border-radius: 1px; opacity: 0;
+  animation: confete-voa 1.1s cubic-bezier(.15, .7, .4, 1) forwards; }
+@keyframes confete-voa {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(var(--gira)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pisca-leve-up, .pisca-leve-down, .meta-barra.meta-enchendo > i { animation: none; }
+}
+
+/* busca única (lupa do topo) */
+.modal.modal-busca { width: min(620px, calc(100vw - 24px)); }
+.busca-campo input { font-size: 16px; }
+.busca-resultados { max-height: min(60vh, 520px); overflow-y: auto; margin-top: 4px; }
+.busca-grupo { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 12px 2px 4px; }
+.busca-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px; background: transparent; border: 1px solid transparent; color: var(--texto); text-align: left; cursor: pointer; font: inherit; }
+.busca-item:hover, .busca-item:focus-visible { background: var(--painel); border-color: var(--linha); }
+.busca-ic { flex: none; width: 22px; text-align: center; }
+.busca-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.busca-txt b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.busca-txt small { color: var(--dim); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.busca-valor { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
+.busca-vazio { padding: 14px 4px; font-size: 13px; }
+
+/* guia Relatórios: botão do relatório do mês em PDF, acima dos quadros */
+.rel-topo-acoes { display: flex; justify-content: flex-end; margin: 0 0 10px; }

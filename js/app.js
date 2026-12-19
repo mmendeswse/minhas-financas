@@ -1872,6 +1872,81 @@
     atualizarRodape();
     renderDolar();
     renderCripto();
+    festejarMetas(cont);
+    // abrir o Dashboard começa a contagem; um redesenho logo depois (dados
+    // chegando, cotações) continua a mesma contagem em vez de cortar no fim
+    if (ROTA.secao === "dashboard" && (!mesmaTela || performance.now() - inicioContagem < DUR_CONTAGEM)) {
+      if (!mesmaTela) inicioContagem = performance.now();
+      contarNumeros(cont, inicioContagem);
+    }
+  }
+
+  // Meta batida: na primeira vez que uma meta aparece com 100%, a barra enche
+  // do zero e solta um confete rápido. Cada meta comemora uma vez só (guardado
+  // no aparelho), e quem pediu menos movimento no sistema não vê a animação.
+  var CHAVE_METAS_BATIDAS = "mm-metas-batidas";
+  var poucoMovimento = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function festejarMetas(raiz) {
+    const barras = [...raiz.querySelectorAll("[data-meta-batida]")];
+    if (!barras.length) return;
+    let ja = [];
+    try { ja = JSON.parse(localStorage.getItem(CHAVE_METAS_BATIDAS) || "[]"); } catch (e) { ja = []; }
+    if (!Array.isArray(ja)) ja = [];
+    const novas = barras.filter((b) => ja.indexOf(b.dataset.metaBatida) === -1);
+    if (!novas.length) return;
+    novas.forEach((b) => ja.push(b.dataset.metaBatida));
+    try { localStorage.setItem(CHAVE_METAS_BATIDAS, JSON.stringify(ja.slice(-200))); } catch (e) { /* sem espaço */ }
+    if (poucoMovimento()) return;
+    novas.forEach((b, k) => setTimeout(() => {
+      b.classList.add("meta-enchendo");
+      setTimeout(() => soltarConfete(b), 750);   // confete quando a barra termina de encher
+    }, k * 300));
+  }
+  function soltarConfete(alvo) {
+    const r = alvo.getBoundingClientRect();
+    if (!r.width) return;
+    const camada = document.createElement("div");
+    camada.className = "confete-camada";
+    camada.style.left = r.left + r.width - 12 + "px";
+    camada.style.top = r.top + r.height / 2 + "px";
+    const cores = ["#22E39A", "#00E5FF", "#FFD633", "#FF8A3D", "#A66BFF", "#FF4D7A"];
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement("i");
+      const ang = (-150 + Math.random() * 120) * Math.PI / 180, dist = 50 + Math.random() * 70;
+      p.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+      p.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+      p.style.setProperty("--gira", (Math.random() * 720 - 360) + "deg");
+      p.style.background = cores[i % cores.length];
+      p.style.animationDelay = Math.random() * 80 + "ms";
+      camada.appendChild(p);
+    }
+    document.body.appendChild(camada);
+    setTimeout(() => camada.remove(), 1400);
+  }
+
+  // Dashboard: ao abrir a tela, os números grandes dos quadros do topo
+  // (Patrimônio Líquido, Saldo Bancário...) sobem contando até o valor
+  var inicioContagem = -1e9;
+  var DUR_CONTAGEM = 900;
+  function contarNumeros(raiz, t0) {
+    if (poucoMovimento()) return;
+    raiz.querySelectorAll(".kpi-valor").forEach((el) => {
+      const txt = el.textContent.trim();
+      const m = /^([^\d]*)([\d.]+(?:,\d+)?)(.*)$/.exec(txt);
+      if (!m || el.children.length) return;   // só texto simples ("+R$ 112.351,65")
+      const casas = (m[2].split(",")[1] || "").length;
+      const alvo = Number(m[2].replace(/\./g, "").replace(",", "."));
+      if (!(alvo > 0)) return;
+      const fmt = (v) => m[1] + v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }) + m[3];
+      const dur = DUR_CONTAGEM;
+      const passo = (t) => {
+        if (!el.isConnected) return;
+        const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = k < 1 ? fmt(alvo * e) : txt;
+        if (k < 1) requestAnimationFrame(passo);
+      };
+      passo(performance.now());
+    });
   }
 
   // =========================================================================
@@ -2168,9 +2243,64 @@
   // =========================================================================
   // TOPBAR + SIDEBAR
   // =========================================================================
+  // =========================================================================
+  // BUSCA ÚNICA (lupa do topo): procura ao mesmo tempo nos lançamentos
+  // (Entradas e Despesas), nas ações e nos investimentos. Tocar num resultado
+  // leva à tela dele, como as linhas das tabelas.
+  // =========================================================================
+  const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  function resultadosBusca(d, termo) {
+    const q = semAcento(termo).trim();
+    if (q.length < 2) return [];
+    const bate = (...campos) => campos.some((c) => semAcento(c).indexOf(q) !== -1);
+    const res = [];
+    (d.acoes || []).filter((a) => bate(a.ticker, a.empresa, a.categoria)).forEach((a) => res.push({ grupo: "Ações", tela: "detalhe-acao", id: a.id,
+      icone: emojiClasse(a.categoria === "FII" ? "FIIs" : a.categoria === "ETF" ? "ETFs" : "Ações"), titulo: a.ticker, sub: [a.empresa, `${a.quantidade} un.`].filter(Boolean).join(" · "), valor: brl(Number(a.precoAtual || 0) * Number(a.quantidade || 0)) }));
+    (d.investimentos || []).filter((i) => bate(i.nome, i.tipoAtivo, i.categoria, i.emissor, i.banco)).forEach((i) => res.push({ grupo: "Investimentos", tela: "detalhe-investimento", id: i.id,
+      icone: emojiInvestimento(i), titulo: nomeCurtoInvestimento(i.nome), sub: [i.tipoAtivo || i.categoria, i.emissor || i.banco].filter(Boolean).join(" · "), valor: brl(I.valorLiquidoInvestimento(i)) }));
+    const lanc = [...(d.entradas || []).map((x) => ({ x, secao: "entradas" })), ...(d.despesas || []).map((x) => ({ x, secao: "despesas" })),
+      ...(d.contasPagar || []).map((c) => ({ x: { ...c, data: c.data || c.vencimento }, secao: "despesas" }))]
+      .filter(({ x }) => bate(x.descricao, x.categoria, x.subcategoria, x.obs, F.nomeBanco(d, x.bancoId)) || (/^[\d.,]+$/.test(q) && brl(x.valor).indexOf(termo.trim()) !== -1))
+      .sort((a, b) => String(b.x.data || "").localeCompare(String(a.x.data || "")));
+    lanc.slice(0, 40).forEach(({ x, secao }) => res.push({ grupo: secao === "entradas" ? "Entradas" : "Despesas", secao, id: x.id, data: x.data,
+      icone: emojiDe(x), titulo: x.descricao || x.categoria || "Lançamento", sub: [x.data ? fmtDataCurta(x.data) : "", x.categoria].filter(Boolean).join(" · "),
+      valor: (secao === "entradas" ? "+" : "−") + brl(x.valor), cor: secao === "entradas" ? "up" : "down" }));
+    if (lanc.length > 40) res.push({ grupo: res[res.length - 1].grupo, mais: lanc.length - 40 });
+    return res;
+  }
+  function htmlResultadosBusca(res, termo) {
+    if (semAcento(termo).trim().length < 2) return `<div class="busca-vazio dim">Digite ao menos 2 letras: nome, categoria, ticker, banco ou valor.</div>`;
+    if (!res.length) return `<div class="busca-vazio dim">Nada encontrado para “${esc(termo)}”.</div>`;
+    let grupo = "";
+    return res.map((r) => {
+      const cab = r.grupo !== grupo ? `<div class="busca-grupo">${esc(r.grupo)}</div>` : "";
+      grupo = r.grupo;
+      if (r.mais) return cab + `<div class="busca-vazio dim">e mais ${r.mais} lançamentos: refine a busca.</div>`;
+      const alvo = r.tela ? `data-ir-tela="${r.tela}" data-ir-param="${esc(String(r.id))}"` : `data-ir-secao="${r.secao}" data-ir-id="${esc(String(r.id))}" data-ir-data="${esc(String(r.data || ""))}"`;
+      return cab + `<button type="button" class="busca-item" ${alvo}><span class="busca-ic">${r.icone || ""}</span><span class="busca-txt"><b>${esc(r.titulo)}</b><small>${esc(r.sub || "")}</small></span><span class="busca-valor ${r.cor || ""}">${esc(r.valor || "")}</span></button>`;
+    }).join("");
+  }
+  function abrirBusca() {
+    abrirModal(`
+      <h3>Buscar</h3>
+      <div class="campo busca-campo"><input id="f_busca" type="search" placeholder="Lançamentos, ações, investimentos…" autocomplete="off" enterkeyhint="search"></div>
+      <div class="busca-resultados" id="buscaResultados">${htmlResultadosBusca([], "")}</div>`, "modal-busca");
+    const inp = document.getElementById("f_busca"), out = document.getElementById("buscaResultados");
+    let t = null;
+    inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { out.innerHTML = htmlResultadosBusca(resultadosBusca(DADOS, inp.value), inp.value); }, 120); });
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { const p = out.querySelector(".busca-item"); if (p) p.click(); } });
+  }
+
   function ligarTopbar() {
     const btnExp = document.getElementById("btnBackupExportar");
     if (btnExp) btnExp.addEventListener("click", () => { if (window.Drive && Drive.disponivel()) abrirEscolhaExportar(); else exportarArquivo(); });
+
+    // lupa do topo: uma busca só para lançamentos, ações e investimentos
+    const btnBusca = document.getElementById("btnBusca");
+    if (btnBusca) btnBusca.addEventListener("click", (e) => { e.stopPropagation(); abrirBusca(); });
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === "k") { e.preventDefault(); abrirBusca(); }
+    });
 
     const btnNotif = document.getElementById("btnNotificacoes");
     const dropNotif = document.getElementById("dropdownNotificacoes");
@@ -2416,6 +2546,20 @@
       }
     }
 
+    // alerta de preço: a cotação cruzou o valor escolhido no cadastro da ação
+    (d.acoes || []).forEach((a) => {
+      const preco = Number(a.precoAtual) || 0, acima = Number(a.alertaAcima) || 0, abaixo = Number(a.alertaAbaixo) || 0;
+      if (!(preco > 0)) return;
+      if (acima > 0 && preco >= acima) alertas.push({ tipo: "sucesso", rota: "acoes", idAviso: `preco|${a.ticker}|acima|${acima}`, titulo: "Alerta de preço",
+        texto: `${esc(a.ticker)} passou de ${brl(acima)}: está em ${brl(preco)}.` });
+      if (abaixo > 0 && preco <= abaixo) alertas.push({ tipo: "perigo", rota: "acoes", idAviso: `preco|${a.ticker}|abaixo|${abaixo}`, titulo: "Alerta de preço",
+        texto: `${esc(a.ticker)} caiu abaixo de ${brl(abaixo)}: está em ${brl(preco)}.` });
+    });
+
+    // vencimentos próximos: contas que vencem nos próximos 3 dias (o dia de hoje
+    // já tem o seu aviso) e títulos de renda fixa que vencem nos próximos 15 dias
+    alertasVencimentos(d).forEach((a) => alertas.push(a));
+
     // carteira de ações
     // metas cujo prazo passou sem atingir o objetivo
     const metasVencidas = (d.metas || []).filter((m) => m.prazo && F.diasEntre(m.prazo) < 0 && Number(m.atual || 0) < Number(m.objetivo || 0));
@@ -2433,6 +2577,29 @@
     }
 
     return alertas;
+  }
+
+  const DIAS_AVISO_CONTA = 3, DIAS_AVISO_TITULO = 15;
+  function alertasVencimentos(d) {
+    const res = [], hoje = new Date(); hoje.setHours(12, 0, 0, 0);
+    const iso = (dt) => isoLocal(dt);
+    const hojeIso = iso(hoje);
+    const ate = (n) => { const x = new Date(hoje); x.setDate(x.getDate() + n); return iso(x); };
+    const faltam = (data) => Math.round((new Date(data + "T12:00:00") - hoje) / 86400000);
+    const quando = (n) => n === 1 ? "amanhã" : `em ${n} dias`;
+    // contas: este mês e o próximo (o aviso pode cruzar a virada do mês)
+    const limConta = ate(DIAS_AVISO_CONTA);
+    const meses = [hojeIso.slice(0, 7), limConta.slice(0, 7)].filter((m, i, l) => l.indexOf(m) === i);
+    meses.forEach((mes) => listaDespesasTodasMes(d, mes)
+      .filter((x) => x.status !== "Pago" && x.data > hojeIso && x.data <= limConta)
+      .forEach((x) => { const n = faltam(x.data); res.push({ tipo: "aviso", rota: "despesas", idAviso: `vence|${x.id}|${x.data}`, titulo: "Conta perto de vencer",
+        texto: `Vence ${quando(n)} (${fmtDataCurta(x.data)}): ${emojiDe(x)} ${esc(x.descricao || "Conta")} — ${brl(x.valor)}.` }); }));
+    // títulos de renda fixa com data de vencimento
+    const limTitulo = ate(DIAS_AVISO_TITULO);
+    (d.investimentos || []).filter((i) => i.dataVencimento && i.dataVencimento >= hojeIso && i.dataVencimento <= limTitulo)
+      .forEach((i) => { const n = faltam(i.dataVencimento); res.push({ tipo: "info", rota: "investimentos", idAviso: `titulo|${i.id}|${i.dataVencimento}`, titulo: "Título perto de vencer",
+        texto: `${esc(nomeCurtoInvestimento(i.nome))} vence ${n === 0 ? "hoje" : quando(n)} (${fmtDataCurta(i.dataVencimento)}).` }); });
+    return res;
   }
 
   const ICONE_ALERTA = {
@@ -3092,7 +3259,7 @@
       const situacao = vencida ? `<span class="down">prazo vencido há ${plural(Math.abs(diasPrazo), "dia")}</span>` : esc(st.rotulo);
       return `<button class="meta-item clicavel st-${st.chave}" style="--meta-cor:${esc(m.cor || "var(--up)")}" data-acao="explicar-meta" data-id="${m.id}" title="Ver detalhes da meta">
         <div class="meta-topo meta-topo-linha"><span class="meta-bolinha st-${st.chave}" title="${esc(st.dica || st.rotulo)}"></span><span class="meta-nome">${nomeMeta(m)}</span><span class="meta-selos meta-selos-linha"><span class="meta-st meta-falta" title="Guardar por mês: ${Number(m.aporteMensal) > 0 ? brl(m.aporteMensal) : "não definido"}"><span class="meta-falta-ic">💰</span>${Number(m.aporteMensal) > 0 ? brl(m.aporteMensal).replace(/^R\$\s*/, "") : "—"}</span>${m.prazo ? `<span class="meta-st meta-falta" title="Data final da meta"><span class="meta-falta-ic">📅</span>${fmtData(m.prazo)}</span>` : ""}<span class="meta-st meta-falta" title="Objetivo: ${brl(objetivo)}"><span class="meta-falta-ic">🏁</span>${brl(objetivo).replace(/^R\$\s*/, "")}</span></span></div>
-        <div class="meta-barra meta-barra-grande"><i style="width:${p}%"></i><b class="meta-pct-dentro">${p.toFixed(0)}%</b></div>
+        <div class="meta-barra meta-barra-grande"${p >= 100 && !mesPass ? ` data-meta-batida="${esc(String(m.id))}"` : ""}><i style="width:${p}%"></i><b class="meta-pct-dentro">${p.toFixed(0)}%</b></div>
         <div class="meta-rodape meta-rodape-3"><span class="mv mv-guardado" title="Valor guardado">💵 ${brl(valor)}</span><span class="meta-situacao-meio" title="${esc(vencida ? `Prazo vencido há ${plural(Math.abs(diasPrazo), "dia")}` : st.dica || st.rotulo)}"><span class="sit-longo">${situacao}</span><span class="sit-curto">${vencida ? `<span class="down">vencida há ${plural(Math.abs(diasPrazo), "dia")}</span>` : corSituacaoMeta(esc(st.curto || st.rotulo))}</span></span><span class="meta-falta-valor mv mv-falta" title="Falta para o objetivo">${objetivo > valor ? `⏳ ${brl(objetivo - valor)}` : "✅ Concluída"}</span></div>
       </button>`;
     }
@@ -3119,17 +3286,17 @@
     if (!tape || !track) return;
     const lista = I.listaAcoesComCalculo(DADOS);
     if (!lista.length && !dolar && !cripto) { tape.style.display = "none"; return; }
-    const itemDolar = dolar ? `<span class="ticker-item clicavel" data-acao="ir-dolar" title="Ver histórico do dólar"><b>USD/BRL</b><span class="tp">${dolar.valor.toFixed(2).replace(".", ",")}</span><span class="tv ${dolar.variacaoPct >= 0 ? "up" : "down"}">${Math.abs(dolar.variacaoPct || 0).toFixed(2).replace(".", ",")}%</span></span>` : "";
+    const itemDolar = dolar ? `<span class="ticker-item clicavel" data-acao="ir-dolar" title="Ver histórico do dólar"><b>USD/BRL</b><span class="tp${piscaTicker("USD", dolar.valor)}">${dolar.valor.toFixed(2).replace(".", ",")}</span><span class="tv ${dolar.variacaoPct >= 0 ? "up" : "down"}">${Math.abs(dolar.variacaoPct || 0).toFixed(2).replace(".", ",")}%</span></span>` : "";
     // BTC e ETH logo depois do dólar; clicando, abrem a tela da moeda
     const itensCripto = Object.keys(CRIPTOS).map((m) => {
       const c = cripto && cripto[m];
       if (!c) return "";
       const v = c.variacaoPct || 0;
-      return `<span class="ticker-item clicavel" data-cripto="${m}" title="Ver histórico do ${CRIPTOS[m]}"><b>${m}/BRL</b><span class="tp">${c.valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span class="tv ${v >= 0 ? "up" : "down"}">${Math.abs(v).toFixed(2).replace(".", ",")}%</span></span>`;
+      return `<span class="ticker-item clicavel" data-cripto="${m}" title="Ver histórico do ${CRIPTOS[m]}"><b>${m}/BRL</b><span class="tp${piscaTicker(m, c.valor)}">${c.valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span class="tv ${v >= 0 ? "up" : "down"}">${Math.abs(v).toFixed(2).replace(".", ",")}%</span></span>`;
     }).join("");
     const itens = itemDolar + itensCripto + lista.map((a) => {
       const p = a.fontePreco === "auto" && a.variacaoDiaPct != null ? a.variacaoDiaPct : ((a.historicoPrecos || []).length < 2 ? a.rentabilidade : I.variacaoRecente(a).pct);
-      return `<span class="ticker-item clicavel" data-acao="ir-acao" data-id="${a.id}" title="Ver ${esc(a.ticker)}"><b>${esc(a.ticker)}</b><span class="tp">${a.precoAtual.toFixed(2).replace(".", ",")}</span><span class="tv ${p >= 0 ? "up" : "down"}">${Math.abs(p).toFixed(2).replace(".", ",")}%</span></span>`;
+      return `<span class="ticker-item clicavel" data-acao="ir-acao" data-id="${a.id}" title="Ver ${esc(a.ticker)}"><b>${esc(a.ticker)}</b><span class="tp${piscaTicker(a.ticker, a.precoAtual)}">${a.precoAtual.toFixed(2).replace(".", ",")}</span><span class="tv ${p >= 0 ? "up" : "down"}">${Math.abs(p).toFixed(2).replace(".", ",")}%</span></span>`;
     }).join("");
     track.innerHTML = itens + itens;
     tape.style.display = "";
@@ -3141,6 +3308,15 @@
     if (Math.abs((parseFloat(track.style.animationDuration) || 0) - dur) > 0.5) track.style.animationDuration = dur.toFixed(1) + "s";
   }
   const VEL_TICKER_EM = 2.3;
+  // preço que mudou desde o último desenho: pisca de leve em verde (subiu) ou
+  // vermelho (caiu). Vale para a faixa de cotações e para a tabela de Ações.
+  var precosVistos = new Map();
+  function piscaTicker(chave, preco) {
+    const v = Number(preco) || 0, ant = precosVistos.get(chave);
+    precosVistos.set(chave, v);
+    if (ant == null || !(v > 0) || Math.abs(ant - v) < 1e-9) return "";
+    return v > ant ? " pisca-leve-up" : " pisca-leve-down";
+  }
 
   // Linha do tempo do ano, logo abaixo da faixa de cotações: os 12 meses na
   // horizontal. Os que já passaram ficam cheios, o mês atual vai enchendo dia
@@ -8909,7 +9085,7 @@
         return `<tr data-acao="ir" data-secao="detalhe-acao" data-id="${a.id}">
           <td class="papel">${logoAcao(a.ticker)}${esc(a.ticker)}${nomeEmpresaAcao(a) ? `<span class="papel-empresa">${esc(nomeEmpresaAcao(a))}</span>` : ""}</td>
           <td class="r">${brl(a.valorInvestido)}</td>
-          <td class="r">${ultima}</td>
+          <td class="r${piscaTicker("acoes:" + a.ticker, a.precoAtual)}">${ultima}</td>
           <td class="r"><span class="${v.valor >= 0 ? "cel-up" : "cel-down"}">${v.valor >= 0 ? "+" : "−"}${brl(Math.abs(v.valor))}</span></td>
           <td class="r">${fp(v.pct)}</td>
           <td class="r">${fn(a.quantidade)}</td>
@@ -8975,6 +9151,11 @@
         <div class="campo"><label for="f_pa">Preço atual</label>${campoMoeda("f_pa", a ? a.precoAtual : "")}</div>
         <div class="campo"><label for="f_div">Dividendos recebidos</label>${campoMoeda("f_div", a ? a.dividendos || 0 : 0)}</div>
       </div>
+      <div class="par">
+        <div class="campo"><label for="f_alAc">Avisar quando passar de</label>${campoMoeda("f_alAc", a && a.alertaAcima ? a.alertaAcima : "")}</div>
+        <div class="campo"><label for="f_alAb">Avisar quando cair abaixo de</label>${campoMoeda("f_alAb", a && a.alertaAbaixo ? a.alertaAbaixo : "")}</div>
+      </div>
+      <p class="campo ajuda">Alerta de preço: quando a cotação cruzar um desses valores, o aviso aparece no sino (e no aparelho, com as notificações ligadas). Deixe vazio para não avisar.</p>
       <p class="campo ajuda">Com as cotações automáticas ligadas (Configurações), o preço atual é buscado na brapi.dev pelo ticker. Sem internet, vale o valor digitado aqui.</p>
       <div class="campo"><label for="f_obs">Observações</label><textarea id="f_obs" placeholder="Opcional">${a ? esc(a.obs || "") : ""}</textarea></div>
       <div class="modal-acoes">
@@ -8995,6 +9176,8 @@
         precoMedio: numIn(document.getElementById("f_pm").value),
         precoAtual,
         dividendos: numIn(document.getElementById("f_div").value),
+        alertaAcima: numIn(document.getElementById("f_alAc").value) || 0,
+        alertaAbaixo: numIn(document.getElementById("f_alAb").value) || 0,
         obs: document.getElementById("f_obs").value.trim(),
         atualizadoEm: hojeISO(),
         historicoPrecos: a ? adicionarPontoPreco(a.historicoPrecos, precoAtual) : [{ data: hojeISO(), preco: precoAtual }]
@@ -9491,6 +9674,114 @@
     return meses;
   }
 
+  // =========================================================================
+  // RELATÓRIO DO MÊS EM PDF (botão no topo da guia Relatórios)
+  // =========================================================================
+  function abrirExportarPdf() {
+    const mes = F.mesAtual();
+    abrirModal(`<h3>Relatório do mês em PDF</h3>
+      <div class="campo"><label for="f_mesPdf">Mês</label><input id="f_mesPdf" type="month" value="${mes}" max="${mes}"></div>
+      <p class="campo ajuda">O PDF traz o resumo do mês (receitas, despesas e saldo do que está Pago), as despesas por categoria, todos os lançamentos e o patrimônio de hoje. É gerado neste aparelho, sem internet.</p>
+      <div class="modal-acoes"><button class="btn primario salvar" id="btnGerarPdf">Gerar PDF</button></div>`);
+    document.getElementById("btnGerarPdf").onclick = () => {
+      const m = document.getElementById("f_mesPdf").value || mes;
+      try { baixarPdfMes(DADOS, m); fecharModal(); toast("PDF do relatório gerado."); }
+      catch (e) { console.error(e); toast("Não consegui gerar o PDF."); }
+    };
+  }
+  function baixarPdfMes(d, mes) {
+    const doc = PdfMes.novo();
+    const M = 40, DIR = doc.largura - M, FIM = doc.altura - 50;
+    const CINZA = [0.42, 0.46, 0.52], VERDE = [0.05, 0.55, 0.33], VERM = [0.80, 0.16, 0.25], AZUL = [0, 0.45, 0.62];
+    const limpo = (t) => textoPuro(String(t || "")).replace(/\s+/g, " ").trim();
+    const nomeMes = (() => { const t = new Date(mes + "-01T12:00:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" }); return t.charAt(0).toUpperCase() + t.slice(1); })();
+    let y = 0, pag = 1;
+    const rodape = () => {
+      doc.linha(M, doc.altura - 34, DIR, doc.altura - 34);
+      doc.texto(M, doc.altura - 22, `${nomeApp()} · Relatório de ${nomeMes}`, { tam: 8, cor: CINZA });
+      doc.texto(DIR, doc.altura - 22, `Página ${pag}`, { tam: 8, cor: CINZA, alinha: "dir" });
+    };
+    const quebra = (precisa) => { if (y + precisa > FIM) { rodape(); doc.novaPagina(); pag++; y = 50; } };
+    const titulo = (t) => { quebra(46); y += 22; doc.texto(M, y, t, { tam: 12.5, negrito: true, cor: AZUL }); y += 6; doc.linha(M, y, DIR, y, { cor: [0.75, 0.85, 0.9], larg: 0.8 }); y += 14; };
+
+    // cabeçalho
+    y = 58;
+    doc.texto(M, y, `Relatório de ${nomeMes}`, { tam: 20, negrito: true });
+    doc.texto(DIR, y, nomeApp(), { tam: 10, negrito: true, cor: AZUL, alinha: "dir" });
+    y += 16;
+    doc.texto(M, y, `Gerado em ${new Date().toLocaleDateString("pt-BR")} às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · totais contam só o que está Pago`, { tam: 8.5, cor: CINZA });
+    y += 18;
+
+    // resumo em quatro caixas
+    const rec = totalEntradasEfetivas(d, mes), desp = totalDespesasPagasMes(d, mes), saldo = rec - desp;
+    const itensPat = itensPatrimonio(d), dividas = F.totalDividas(d);
+    const patrimonio = itensPat.reduce((t, i) => t + i.valor, 0) - dividas;
+    const caixas = [["Receitas", "+" + brl(rec), VERDE], ["Despesas", "−" + brl(desp), VERM], ["Saldo do mês", brlSinal(saldo), saldo >= 0 ? VERDE : VERM], ["Patrimônio líquido hoje", brlSinal(patrimonio), AZUL]];
+    const lc = (DIR - M - 3 * 8) / 4;
+    caixas.forEach(([rot, val, cor], i) => {
+      const x = M + i * (lc + 8);
+      doc.retangulo(x, y, lc, 46, { preench: [0.95, 0.96, 0.97] });
+      doc.texto(x + 9, y + 16, rot.toUpperCase(), { tam: 7.5, negrito: true, cor: CINZA });
+      doc.texto(x + 9, y + 35, doc.caber(val, lc - 16, 12.5, true), { tam: 12.5, negrito: true, cor });
+    });
+    y += 46;
+
+    // despesas por categoria
+    const cats = despesasPorCategoriaPagas(d, mes).slice().sort((a, b) => b.valor - a.valor);
+    titulo("Despesas por categoria");
+    if (!cats.length) { doc.texto(M, y, "Nenhuma despesa paga no mês.", { tam: 9.5, cor: CINZA }); y += 14; }
+    cats.forEach((c) => {
+      quebra(16);
+      const p = desp > 0 ? (c.valor / desp) * 100 : 0;
+      doc.texto(M, y, doc.caber(limpo(c.categoria), 200, 9.5), { tam: 9.5 });
+      doc.retangulo(M + 210, y - 7, 200, 7, { preench: [0.92, 0.93, 0.95] });
+      doc.retangulo(M + 210, y - 7, Math.max(1, 200 * p / 100), 7, { preench: [0.98, 0.55, 0.35] });
+      doc.texto(M + 448, y, p.toFixed(1).replace(".", ",") + "%", { tam: 9, cor: CINZA, alinha: "dir" });
+      doc.texto(DIR, y, brl(c.valor), { tam: 9.5, negrito: true, alinha: "dir" });
+      y += 15;
+    });
+
+    // lançamentos do mês
+    const lancs = [...listaEntradasTodasMes(d, mes).map((x) => ({ ...x, ent: true })), ...listaDespesasTodasMes(d, mes)]
+      .sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
+    titulo(`Lançamentos do mês (${lancs.length})`);
+    const col = { data: M, desc: M + 44, cat: M + 228, st: M + 330, banco: M + 380 };
+    const cab = () => {
+      [["DATA", col.data], ["DESCRIÇÃO", col.desc], ["CATEGORIA", col.cat], ["STATUS", col.st], ["BANCO", col.banco]].forEach(([t, x]) => doc.texto(x, y, t, { tam: 7.5, negrito: true, cor: CINZA }));
+      doc.texto(DIR, y, "VALOR", { tam: 7.5, negrito: true, cor: CINZA, alinha: "dir" });
+      y += 6; doc.linha(M, y, DIR, y); y += 12;
+    };
+    cab();
+    if (!lancs.length) { doc.texto(M, y, "Nenhum lançamento no mês.", { tam: 9.5, cor: CINZA }); y += 14; }
+    lancs.forEach((x, i) => {
+      if (y + 15 > FIM) { quebra(100); cab(); }
+      if (i % 2 === 1) doc.retangulo(M - 4, y - 10, DIR - M + 8, 14, { preench: [0.975, 0.98, 0.985] });
+      doc.texto(col.data, y, x.data ? `${x.data.slice(8, 10)}/${x.data.slice(5, 7)}` : "—", { tam: 8.5, cor: CINZA });
+      doc.texto(col.desc, y, doc.caber(limpo(x.descricao) || (x.ent ? "Receita" : "Despesa"), col.cat - col.desc - 8, 9), { tam: 9 });
+      doc.texto(col.cat, y, doc.caber(limpo(x.categoria), col.st - col.cat - 8, 8.5), { tam: 8.5, cor: CINZA });
+      doc.texto(col.st, y, x.status === "Pago" ? "Pago" : "Previsto", { tam: 8.5, cor: x.status === "Pago" ? VERDE : CINZA });
+      doc.texto(col.banco, y, doc.caber(limpo(x.banco && x.banco !== "—" ? x.banco : ""), DIR - 70 - col.banco, 8.5), { tam: 8.5, cor: CINZA });
+      doc.texto(DIR, y, (x.ent ? "+" : "−") + brl(x.valor), { tam: 9, negrito: true, cor: x.ent ? VERDE : VERM, alinha: "dir" });
+      y += 14;
+    });
+
+    // patrimônio de hoje
+    titulo("Patrimônio hoje");
+    itensPat.forEach((i) => { quebra(15); doc.texto(M, y, limpo(i.rotulo), { tam: 9.5 }); doc.texto(DIR, y, brl(i.valor), { tam: 9.5, alinha: "dir" }); y += 14; });
+    if (dividas > 0) { quebra(15); doc.texto(M, y, "Dívidas (contas em aberto e parcelas a pagar)", { tam: 9.5 }); doc.texto(DIR, y, "−" + brl(dividas), { tam: 9.5, cor: VERM, alinha: "dir" }); y += 14; }
+    quebra(20); doc.linha(M, y - 8, DIR, y - 8); y += 4;
+    doc.texto(M, y, "Patrimônio líquido", { tam: 10.5, negrito: true }); doc.texto(DIR, y, brlSinal(patrimonio), { tam: 10.5, negrito: true, cor: AZUL, alinha: "dir" });
+    rodape();
+
+    const blob = doc.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `relatorio-${mes}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return blob;
+  }
+
   function renderRelatorios(d) {
     if (!anoRelA) anoRelA = String(new Date().getFullYear());
     if (!anoRelB) anoRelB = String(new Date().getFullYear());
@@ -9509,6 +9800,7 @@
     const rotuloPeriodo = rotulo(mesesRelA, anoRelA);
 
     return `
+      <div class="rel-topo-acoes"><button class="btn btn-com-icone" data-acao="exportar-pdf-mes" title="Baixar o relatório de um mês em PDF"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9"/><polyline points="6,8.5 10,12.5 14,8.5"/><path d="M4 14v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2"/></svg>Relatório do mês em PDF</button></div>
       <div class="grid g-top rel-kpis">
         <div class="c3">${metricCard("Rentabilidade", pct(I.rentabilidadeCarteiraAcoes(d)), I.rentabilidadeCarteiraAcoes(d) < 0 ? '<polyline points="3,7 10,14 14,10 21,17"/><polyline points="15,17 21,17 21,11"/>' : '<polyline points="3,17 10,10 14,14 21,7"/><polyline points="15,7 21,7 21,13"/>', "#A66BFF", ilustraRel("rentabilidade", I.rentabilidadeCarteiraAcoes(d), "Rentabilidade da carteira: " + pct(I.rentabilidadeCarteiraAcoes(d))), "Acumulada · Preço Médio", null, "0 0 24 24", "rel-rentabilidade")}</div>
         <div class="c3">${metricCard("Receitas", "+" + brl(entradasP), '<path d="M12 3v11"/><polyline points="7.5,9.5 12,14 16.5,9.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', "#2EE59D", ilustraRel("receitas", entradasP, "Receitas: +" + brl(entradasP)), rotuloPeriodo, null, "0 0 24 24", "rel-receitas")}</div>
@@ -10252,6 +10544,7 @@
         case "explicar-kpi": explicarKPI(b.dataset.kpi); break;
         case "leg-graf": alternarLegendaGraf(b); break;
         case "depositar-banco": abrirModalValorBanco(); break;
+        case "exportar-pdf-mes": abrirExportarPdf(); break;
         case "explicar-periodo-evo": explicarPeriodoEvo(Number(b.dataset.meses) || 0, b.dataset.ano, b.dataset.anotodo === "1"); break;
         // textos de baixo dos quadros do topo do Dashboard: cada um abre o seu quadro
         case "kpi-sub":

@@ -146,6 +146,7 @@ financas/
 │   ├── bloqueio.js         # senha e Face ID / Touch ID
 │   ├── avatar.js           # perfil e avatar
 │   ├── emojis.js           # emojis das categorias
+│   ├── pdfmes.js           # gera o PDF do relatório do mês (sem biblioteca)
 │   └── vendor/             # Chart.js, PDF.js, QR code (incluídos para uso offline)
 ├── assets/                 # ícones, logos dos bancos e imagens
 └── desktop/                # programa para Windows (Electron)
