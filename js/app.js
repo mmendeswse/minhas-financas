@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.802";
+  const VERSAO_APP = "3.6.803";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -8069,7 +8069,7 @@
     const fecha = () => { if (grupo) grupo.hidden = filtrando && !vis; };
     for (const tr of corpo.rows) {
       if (tr.classList.contains("prof-grupo")) { fecha(); grupo = tr; vis = 0; continue; }
-      if (tr.classList.contains("prof-pend")) continue;
+      if (tr.classList.contains("prof-pend")) { tr.hidden = filtrando; continue; }   // "carregando N ativos…" some ao filtrar
       const d = tr.dataset;
       const okRapido = filtroRapido === "todos" || (filtroRapido === "cart" && d.cart) || (filtroRapido === "fav" && d.fav)
         || (filtroRapido === "alta" && d.sinal === "1") || (filtroRapido === "queda" && d.sinal === "-1");
@@ -8140,7 +8140,10 @@
       if (!marca) { fila.shift(); return setTimeout(passo, 0); }
       const lote = g.itens.splice(0, 250);
       marca.insertAdjacentHTML("beforebegin", lote.map(g.linha).join(""));
-      if (filtroCot) aplicarFiltroCot();
+      // as linhas que chegam depois passam pelo mesmo filtro: a busca e também os
+      // chips (Carteira, Favoritos, Em alta, Em queda) — antes só a busca valia aqui,
+      // e com "Carteira" escolhida a lista completa aparecia embaixo das ações da carteira
+      if (filtroCot || filtroRapido !== "todos") aplicarFiltroCot();
       encurtarNomesCot(true); observarSemHistorico();
       if (rolagemCotDesejada != null) {
         const l = document.querySelector(".prof-cot .term-rolar");
