@@ -39,8 +39,8 @@
     { tema: "natal", titulo: "Natal", part: [["arvore", ["#1E7A46"], 0.03], ["papainoel", ["#E0283C"], 0.03], ["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
   ];
   // mês sem feriado: mês de trabalho do começo ao fim — a folhinha com os dias úteis passando um a um
-  // (nenhum em vermelho, e a lupa não acha feriado) e a mesa de trabalho do dia a dia
-  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["folhinha", ["#F4F6F8"], 0.05], ["escritorio", ["#2B3A4C"], 0.05]] };
+  // (nenhum em vermelho, e a lupa não acha feriado) e o cofrinho enchendo de moedas
+  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["folhinha", ["#F4F6F8"], 0.05], ["cofrinho", ["#EE9AB2"], 0.05]] };
   var TEMAS = {};
   MESES.forEach(function (m, i) { m.mes = i; TEMAS[m.tema] = m; });
 
@@ -1075,7 +1075,7 @@
 
     // mês sem feriado: a folhinha do mês com os dias passando um a um (todos comuns, nenhum em
     // vermelho) e a lupa procurando um feriado que não aparece
-    folhinha: { r: [20, 22], a: [0.9, 1], anda: [0, 0], gira: false, u: [-30, -32, 30, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
+    folhinha: { r: [17, 18], a: [0.9, 1], anda: [0, 0], gira: false, u: [-30, -32, 30, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
       var s = p.r * 2 / 50; ctx.scale(s, s);
       var c = ((t * 0.08 + p.fase) % 1), dias = Math.floor(c * 30);
       ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 26, 2.5, 0, 0, 6.29); ctx.fill();
@@ -1099,36 +1099,46 @@
       ctx.restore();
     } },
 
-    // mês sem feriado: a mesa de trabalho do dia a dia — computador com o texto sendo digitado,
-    // a caneca de café soltando fumaça e a plantinha
-    escritorio: { r: [20, 22], a: [0.9, 1], anda: [0, 0], gira: false, u: [-40, -30, 40, 30], tam: function (p) { return p.r * 2; }, d: function (p, t) {
+    // mês sem feriado: mês inteiro de trabalho, sem folga — o cofrinho vai recebendo as moedas
+    // uma a uma e dá um pulinho a cada moeda que cai
+    cofrinho: { r: [17, 18], a: [0.9, 1], anda: [0, 0], gira: false, u: [-31, -30, 31, 32], tam: function (p) { return p.r * 2; }, d: function (p, t) {
       var s = p.r * 2 / 50; ctx.scale(s, s);
-      ctx.fillStyle = "#8A5A30"; ctx.fillRect(-40, 20, 80, 4); ctx.fillStyle = "#6B4426"; ctx.fillRect(-36, 24, 4, 8); ctx.fillRect(32, 24, 4, 8);
-      // computador: tela com as linhas aparecendo e o cursor piscando
-      ctx.fillStyle = "#2B3A4C"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-24, -24, 36, 25, 2); else ctx.rect(-24, -24, 36, 25); ctx.fill();
-      ctx.fillStyle = "#0E2A3A"; ctx.fillRect(-21.5, -21.5, 31, 20);
-      var c = ((t * 0.12 + p.fase) % 1), letras = Math.floor(c * 60);
-      ctx.fillStyle = "#7FD3FF";
-      for (var l = 0; l < 5; l++) { var w = Math.max(0, Math.min(26, letras - l * 12) * 1); if (w > 0) ctx.fillRect(-19.5, -18.5 + l * 3.6, w * (l === 4 ? 0.6 : 1), 1.6); }
-      var lin = Math.min(4, Math.floor(letras / 12)), cx = -19.5 + Math.min(26, letras - lin * 12);
-      if (Math.sin(t * 8) > 0) { ctx.fillStyle = "#FFFFFF"; ctx.fillRect(cx + 0.5, -19 + lin * 3.6, 1, 2.6); }
-      ctx.fillStyle = "#5F6E7A"; ctx.fillRect(-8.5, 1, 5, 6); ctx.fillRect(-14, 7, 16, 2);
-      // teclado com as teclas sendo apertadas
-      ctx.fillStyle = "#C9CED3"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-22, 13, 32, 6, 1.5); else ctx.rect(-22, 13, 32, 6); ctx.fill();
-      for (var k = 0; k < 12; k++) { var aperta = (Math.floor(t * 9) * 7 + k * 5) % 12 === 0; ctx.fillStyle = aperta ? "#7FD3FF" : "#E8EEF2"; ctx.fillRect(-20.5 + k * 2.5, 14.4, 1.8, 1.4); ctx.fillStyle = "#E8EEF2"; ctx.fillRect(-20.5 + k * 2.5, 16.6, 1.8, 1.4); }
-      // caneca de café com fumaça subindo
-      ctx.fillStyle = "#E0283C"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(17, 7, 10, 13, 2); else ctx.rect(17, 7, 10, 13); ctx.fill();
-      ctx.strokeStyle = "#E0283C"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(27, 13, 3.4, -1.3, 1.3); ctx.stroke();
-      ctx.fillStyle = "#5A3A26"; ctx.fillRect(18, 7.5, 8, 1.6);
-      for (var f = 0; f < 3; f++) {
-        var u = (t * 0.5 + f / 3) % 1;
-        ctx.strokeStyle = "rgba(232,238,243," + (0.8 * Math.sin(u * Math.PI)) + ")"; ctx.lineWidth = 1; ctx.lineCap = "round";
-        ctx.beginPath(); var fx = 19.5 + f * 2.5; ctx.moveTo(fx, 5 - u * 10); ctx.quadraticCurveTo(fx - 1.8, 2 - u * 10, fx, -1 - u * 10); ctx.quadraticCurveTo(fx + 1.8, -4 - u * 10, fx, -7 - u * 10); ctx.stroke();
+      var ciclo = (t * 0.55 + p.fase) % 1, pulo = ciclo > 0.62 && ciclo < 0.8 ? Math.sin((ciclo - 0.62) / 0.18 * Math.PI) : 0;
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 24 - pulo * 3, 2.5, 0, 0, 6.29); ctx.fill();
+      ctx.save(); ctx.translate(0, -pulo * 2.2);
+      // perninhas
+      ctx.fillStyle = "#D9849C";
+      [-15, -6, 7, 15].forEach(function (x) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - 3, 20, 6, 10, 2); else ctx.rect(x - 3, 20, 6, 10); ctx.fill(); });
+      // rabinho enrolado
+      ctx.strokeStyle = "#E89AB0"; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-23, 6); ctx.bezierCurveTo(-30, 4, -30, -2, -26, -1); ctx.bezierCurveTo(-23, 0, -25, 4, -28, 2); ctx.stroke();
+      // corpo com brilho
+      var g = ctx.createRadialGradient(-6, -2, 3, 0, 8, 26); g.addColorStop(0, "#FFD3DF"); g.addColorStop(1, "#EE9AB2");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 8, 24, 16, 0, 0, 6.29); ctx.fill();
+      // orelha
+      ctx.fillStyle = "#E58AA4"; ctx.beginPath(); ctx.moveTo(8, -5); ctx.lineTo(13, -14); ctx.lineTo(17, -3); ctx.closePath(); ctx.fill();
+      // focinho, olho e bochecha
+      ctx.fillStyle = "#E88CA6"; ctx.beginPath(); ctx.ellipse(24, 9, 5, 6, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#B85A78"; ctx.beginPath(); ctx.ellipse(23.4, 7.4, 0.9, 1.4, 0, 0, 6.29); ctx.ellipse(25.6, 10.6, 0.9, 1.4, 0, 0, 6.29); ctx.fill();
+      var pisca = Math.sin(t * 1.7 + p.fase) > 0.96;
+      ctx.fillStyle = "#2B1E28"; ctx.beginPath(); if (pisca) ctx.rect(13, 3.4, 4, 0.9); else ctx.arc(15, 3.5, 1.8, 0, 6.29); ctx.fill();
+      if (!pisca) { ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(15.6, 2.9, 0.6, 0, 6.29); ctx.fill(); }
+      ctx.fillStyle = "rgba(255,120,150,0.45)"; ctx.beginPath(); ctx.ellipse(16, 10, 3, 2, 0, 0, 6.29); ctx.fill();
+      // a fenda das moedas
+      ctx.fillStyle = "#7A3A52"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-7, -8.6, 14, 2.6, 1.3); else ctx.rect(-7, -8.6, 14, 2.6); ctx.fill();
+      ctx.restore();
+      // a moeda caindo, girando, e entrando na fenda
+      if (ciclo < 0.66) {
+        var u = ciclo / 0.66, y = -26 + u * u * 19, larg = Math.abs(Math.cos(t * 6 + p.fase)) * 5 + 0.8;
+        ctx.save(); ctx.beginPath(); ctx.rect(-30, -40, 60, 32.6); ctx.clip();   // some ao passar pela fenda
+        ctx.fillStyle = "#E8B43A"; ctx.beginPath(); ctx.ellipse(0, y, larg, 5.4, 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#FFD45C"; ctx.beginPath(); ctx.ellipse(0, y, larg * 0.75, 4.2, 0, 0, 6.29); ctx.fill();
+        if (larg > 3.5) { ctx.fillStyle = "#B07A1A"; ctx.font = "800 5px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("$", 0, y + 0.3); }
+        ctx.restore();
+      } else if (ciclo < 0.86) {   // brilhinho quando a moeda entra
+        var v = (ciclo - 0.66) / 0.2;
+        ctx.strokeStyle = "rgba(255,212,92," + (1 - v) + ")"; ctx.lineWidth = 1.1; ctx.lineCap = "round";
+        for (var k = 0; k < 5; k++) { var an = -Math.PI / 2 + (k - 2) * 0.55, r1 = 5 + v * 4, r2 = 8 + v * 7; ctx.beginPath(); ctx.moveTo(Math.cos(an) * r1, -9 + Math.sin(an) * r1); ctx.lineTo(Math.cos(an) * r2, -9 + Math.sin(an) * r2); ctx.stroke(); }
       }
-      // plantinha no vaso
-      ctx.fillStyle = "#B07A45"; ctx.beginPath(); ctx.moveTo(29, 20); ctx.lineTo(39, 20); ctx.lineTo(38, 12); ctx.lineTo(30, 12); ctx.fill();
-      ctx.fillStyle = "#3E7B45";
-      [[-0.6, 9], [0, 11], [0.6, 9], [-0.25, 7], [0.3, 8]].forEach(function (f2, i) { ctx.save(); ctx.translate(34, 12); ctx.rotate(f2[0] + Math.sin(t * 1.2 + i) * 0.06); ctx.beginPath(); ctx.ellipse(0, -f2[1] / 2, 1.8, f2[1] / 2, 0, 0, 6.29); ctx.fill(); ctx.restore(); });
     } }
   };
 
