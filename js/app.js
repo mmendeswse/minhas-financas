@@ -9445,11 +9445,13 @@
   function renderDetalheAcao(d, id) {
     const a = achar(d.acoes, id);
     if (!a) return `<div class="empty">Ativo não encontrado. <button class="link-acao" data-acao="ir" data-secao="acoes">Voltar para Ações</button></div>`;
-    // o gráfico ocupa a tela inteira (sem o quadro de resumo ao lado)
+    // o gráfico ocupa a tela inteira (sem o quadro de resumo ao lado).
+    // Selo do tipo no título: AÇÃO sempre em verde (não fica vermelho com o
+    // mercado fechado, como os selos da lista); FII e ETF nas cores deles
     return `
       <button class="voltar" data-acao="ir" data-secao="acoes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES.voltar}</svg>Voltar para Ações</button>
       <div class="grid g-top">
-        <div class="c12">${card("", `${esc(a.ticker)} <span class="selo-tag ${classeSelo(a.categoria || "Ação")}">${esc(a.categoria || "Ação")}</span>`, esc(a.empresa),
+        <div class="c12">${card("", `${esc(a.ticker)} <span class="selo-tag ${classeSelo(a.categoria || "Ação").replace(" selo-mercado", "")}">${esc(a.categoria || "Ação")}</span>`, esc(a.empresa),
           `${botoesIndicadores()}${abasPeriodo(true)}<button class="btn primario btn-icone" data-acao="editar-acao" data-id="${a.id}" title="Editar ação" aria-label="Editar ação"><span class="rot-oculto">Editar</span></button>`,
           `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-preco-acao"></canvas></div>`)}</div>
       </div>
@@ -10384,9 +10386,9 @@
         // valor máximo do período (a maior máxima das velas do período escolhido): linha
         // tracejada igual à do valor atual, com o pontilhado da diferença entre os dois.
         // A legenda usa os rótulos da tela de Ações, por extenso: Preço Atual,
-        // Preço Compra (nesta linha, o valor máximo do período) e Resultado
+        // Preço Máximo (o valor máximo do período, no lugar do Preço Compra) e Resultado
         const maxCripto = Math.max(0, ...vc.velas.slice(-vc.visiveis).map((p) => Number(p.maxima) || 0));
-        if (velasDolar && vc.velas.length >= 2) G.renderVelas("graf-cripto", vc.velas, { visiveis: vc.visiveis, casas: 2, linhaAtual: atual, corAtual: "#FFD633", rotuloAtual: "Preço Atual", linhaCompra: maxCripto, corCompra: "#FF8A3D", tracoCompra: [3, 4], quantidade: 0, sobreposicoes: sobreposicoesAcao(vc.velas), ...indicadoresVelas(), aoClicar: alternar, aoMudarJanela: marcarPeriodoDoZoom });
+        if (velasDolar && vc.velas.length >= 2) G.renderVelas("graf-cripto", vc.velas, { visiveis: vc.visiveis, casas: 2, linhaAtual: atual, corAtual: "#FFD633", rotuloAtual: "Preço Atual", linhaCompra: maxCripto, corCompra: "#FF8A3D", tracoCompra: [3, 4], rotuloCompra: "Preço Máximo", curtoCompra: "Máx.", quantidade: 0, sobreposicoes: sobreposicoesAcao(vc.velas), ...indicadoresVelas(), aoClicar: alternar, aoMudarJanela: marcarPeriodoDoZoom });
         else if (serie.length >= 2) G.renderPrecoAcao("graf-cripto", serie, 0, 0, { linhaAtual: atual, rotuloAtual: "Preço Atual", aoClicar: alternar });
         noticiasDaCripto(m, true);
         break;
