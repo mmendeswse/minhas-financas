@@ -4193,15 +4193,17 @@
     abrirModal(`
       <h3 class="extrato-cab-banco"><span>${h.titulo}</span><b class="${corSinal(h.total)}${classe === "dividas" ? " cab-divida" : ""}">${brlSinal(h.total)}</b></h3>
       ${h.html}
-      <div class="modal-acoes">
+      ${classe === "dividas" ? "" : `<div class="modal-acoes">
         <button class="btn primario salvar" id="btnIrPainel">Abrir</button>
         <button class="btn" id="btnVoltarPainel">Voltar</button>
         <button class="btn" id="btnFecharPainel">Fechar</button>
-      </div>`);
+      </div>`}`);   // Dívidas: sem os botões de baixo (fecha tocando fora do quadro ou com Esc)
     document.getElementById("modal").classList.add("modal-extrato", classe === "bancos" ? "modal-bancos" : classe === "dividas" ? "modal-dividas" : "modal-classe");
-    document.getElementById("btnIrPainel").onclick = () => { fecharModal(); navegarPara(secao); };
-    document.getElementById("btnVoltarPainel").onclick = () => explicarKPI(origemHistorico || "patrimonio");
-    document.getElementById("btnFecharPainel").onclick = fecharModal;
+    if (classe !== "dividas") {
+      document.getElementById("btnIrPainel").onclick = () => { fecharModal(); navegarPara(secao); };
+      document.getElementById("btnVoltarPainel").onclick = () => explicarKPI(origemHistorico || "patrimonio");
+      document.getElementById("btnFecharPainel").onclick = fecharModal;
+    }
     const ext = document.querySelector("#modal .extrato-banco");
     if (ext) ext.scrollTop = 0;   // abre sempre no primeiro item da tabela
     ajustarLarguraHistorico();
