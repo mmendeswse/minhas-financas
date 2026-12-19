@@ -2854,10 +2854,17 @@
     return f;
   }
   let fontesKpiPedidas = false;
+  // um brilho curto que sai do começo do anel e corre até onde o valor chega, e some
+  function gaugeCometa(svg, pct, t) {
+    const p = Math.max(0, Math.min(100, pct || 0));
+    if (p < 4) return svg;
+    const r = t / 2 - 8, c = 2 * Math.PI * r, fim = -(p / 100 * c - 5);
+    return svg.replace("</svg>", `<circle class="gauge-cometa" cx="${t / 2}" cy="${t / 2}" r="${r}" stroke-width="8" stroke-dasharray="5 ${c.toFixed(1)}" style="--fim:${fim.toFixed(1)}"></circle></svg>`);
+  }
   function kpiCard(rotulo, valor, gaugePct, cor, deltaHtml, sub, chave, subChave) {
     const clicavel = chave ? ` data-acao="explicar-kpi" data-kpi="${chave}" title="Ver como este percentual é calculado"` : "";
     const gauge = gaugePct == null ? "" :
-      `<button class="kpi-gauge${chave ? " clicavel" : ""}"${clicavel}>${gaugeSVG(gaugePct, cor, 66)}<span class="kpi-gauge-txt${Math.round(Math.max(0, Math.min(100, gaugePct))) >= 100 ? " txt-cem" : ""}">${Math.round(Math.max(0, Math.min(100, gaugePct)))}%</span></button>`;
+      `<button class="kpi-gauge${chave ? " clicavel" : ""}"${clicavel}>${gaugeCometa(gaugeSVG(gaugePct, cor, 66), gaugePct, 66)}<span class="kpi-gauge-txt${Math.round(Math.max(0, Math.min(100, gaugePct))) >= 100 ? " txt-cem" : ""}">${Math.round(Math.max(0, Math.min(100, gaugePct)))}%</span></button>`;
     return `<div class="kpi">
       <div class="kpi-rotulo">${emojiKpi(rotulo) ? `<span class="kpi-emoji">${emojiKpi(rotulo)}</span>` : ""}<span class="kpi-rotulo-txt">${rotulo}</span></div>
       <div class="kpi-corpo">${gauge}<div class="kpi-info">
@@ -3328,8 +3335,8 @@
       if (fase === "futuro") {
         // com feriado, o mês futuro abre a lista dos feriados
         return fers.length
-          ? `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${esc(`${nome} de ${ano}${dicaFer}`)}"><span class="la-num" aria-hidden="true">${i + 1}</span>${enf(i)}<span class="la-rot">${rot}${selo}</span><span class="la-barra">${marcas}</span><span class="la-val">—</span></button>`
-          : `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${nome} de ${ano}"><span class="la-num" aria-hidden="true">${i + 1}</span>${enf(i)}<span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></button>`;
+          ? `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${esc(`${nome} de ${ano}${dicaFer}`)}"><span class="la-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${enf(i)}<span class="la-rot">${rot}${selo}</span><span class="la-barra">${marcas}</span><span class="la-val">—</span></button>`
+          : `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${nome} de ${ano}"><span class="la-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${enf(i)}<span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></button>`;
       }
       const sobra = s.entradas - s.despesas;
       const pct = fase === "atual" ? (dia / diasMes) * 100 : 100;
@@ -3340,7 +3347,7 @@
       const nomeRot = fase === "passado"
         ? `<span class="la-longo">${nome.charAt(0).toUpperCase() + nome.slice(1)}</span><span class="la-curto">${rot}</span>`
         : rot;
-      return `<button type="button" class="la-mes ${fase}${saldo}${sel(i)}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}><span class="la-num" aria-hidden="true">${i + 1}</span>${enf(i)}
+      return `<button type="button" class="la-mes ${fase}${saldo}${sel(i)}" data-mes="${s.mes}" title="${esc(dica)}"${fase === "atual" ? ' aria-current="date"' : ""}><span class="la-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${enf(i)}
         <span class="la-rot">${fase === "passado" ? '<span class="la-ok" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3.2 6.3l1.9 1.9 3.7-4"/></svg></span>' : ""}<span class="la-nome">${nomeRot}</span>${fase === "atual" ? `<small>${agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}<span class="la-ano">/${ano}</span></small>` : ""}${selo}</span>
         <span class="la-barra"><i style="width:${pct.toFixed(1)}%"></i>${marcas}</span>
         <span class="la-val">${brlSinal(sobra).replace(/R\$\s?/, () => '<span class="la-rs">R$\u00a0</span>')}</span>
