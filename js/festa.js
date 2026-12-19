@@ -39,8 +39,8 @@
     { tema: "natal", titulo: "Natal", part: [["arvore", ["#1E7A46"], 0.03], ["papainoel", ["#E0283C"], 0.03], ["neve", ["#FFFFFF"], 1]], enf: "luzes", enfCores: C.natal }
   ];
   // mês sem feriado: mês de trabalho do começo ao fim — a folhinha com os dias úteis passando um a um
-  // (nenhum em vermelho, e a lupa não acha feriado) e a xícara de café fumegando da rotina de trabalho
-  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["folhinha", ["#F4F6F8"], 0.05], ["cafe", ["#E0A848"], 0.05]] };
+  // (nenhum em vermelho, e a lupa não acha feriado) e o notebook com a planilha do mês crescendo, dia de trabalho após dia
+  var SEM_FERIADO = { tema: "semferiado", titulo: "Sem feriado", part: [["folhinha", ["#F4F6F8"], 0.05], ["notebook", ["#38B6FF"], 0.05]] };
   var TEMAS = {};
   MESES.forEach(function (m, i) { m.mes = i; TEMAS[m.tema] = m; });
 
@@ -1370,46 +1370,48 @@
       ctx.restore();
     } },
 
-    // mês sem feriado: a xícara de café da rotina de trabalho — o café fumega em fios que sobem e
-    // somem, num pires com uma colherzinha, e de vez em quando ela dá um "gole" (o nível baixa e volta)
-    cafe: { r: [17, 18], a: [0.9, 1], anda: [0, 0], gira: false, u: [-26, -30, 26, 34], tam: function (p) { return p.r * 2; }, d: function (p, t) {
+    // mês sem feriado: o notebook do trabalho — na tela, a planilha do mês: as barras crescem dia a
+    // dia, a linha amarela sobe junto, o cursor pisca e as teclas acendem como quem está digitando
+    notebook: { r: [17, 18], a: [0.9, 1], anda: [0, 0], gira: false, u: [-31, -27, 31, 31], tam: function (p) { return p.r * 2; }, d: function (p, t) {
       var s = p.r * 2 / 50; ctx.scale(s, s);
       ctx.lineJoin = "round"; ctx.lineCap = "round";
-      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 31, 24, 2.5, 0, 0, 6.29); ctx.fill();
-      // o pires
-      var gp = ctx.createLinearGradient(0, 24, 0, 30); gp.addColorStop(0, "#F4F6F8"); gp.addColorStop(1, "#B9C3CC");
-      ctx.fillStyle = gp; ctx.beginPath(); ctx.ellipse(0, 27, 23, 4.2, 0, 0, 6.29); ctx.fill();
-      ctx.strokeStyle = "rgba(95,110,122,0.6)"; ctx.lineWidth = 0.7; ctx.stroke();
-      ctx.fillStyle = "#DDE3E8"; ctx.beginPath(); ctx.ellipse(0, 26.2, 14, 2.2, 0, 0, 6.29); ctx.fill();
-      // a colherzinha encostada no pires
-      ctx.strokeStyle = "#9AA8B4"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(15, 25.5); ctx.lineTo(22, 22.5); ctx.stroke();
-      ctx.fillStyle = "#9AA8B4"; ctx.beginPath(); ctx.ellipse(13.5, 26.2, 2.4, 1.3, -0.4, 0, 6.29); ctx.fill();
-      // a asa da xícara
-      ctx.strokeStyle = "#E9EEF2"; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.ellipse(15, 11, 5.5, 6, 0, -1.3, 1.4); ctx.stroke();
-      ctx.strokeStyle = "rgba(95,110,122,0.5)"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.ellipse(15, 11, 7.2, 7.7, 0, -1.25, 1.35); ctx.stroke();
-      // o corpo da xícara, com uma faixa azul e um coraçãozinho
-      ctx.beginPath(); ctx.moveTo(-15, 1); ctx.lineTo(15, 1); ctx.bezierCurveTo(15, 16, 10, 25, 0, 25); ctx.bezierCurveTo(-10, 25, -15, 16, -15, 1); ctx.closePath();
-      var gx = ctx.createLinearGradient(-15, 0, 15, 0); gx.addColorStop(0, "#DDE3E8"); gx.addColorStop(0.35, "#FFFFFF"); gx.addColorStop(1, "#C9D2DA");
-      ctx.fillStyle = gx; ctx.fill(); ctx.strokeStyle = "rgba(95,110,122,0.6)"; ctx.lineWidth = 0.7; ctx.stroke();
-      ctx.save(); ctx.clip(); ctx.fillStyle = "#5B8FD9"; ctx.fillRect(-16, 7, 32, 3); ctx.restore();
-      ctx.fillStyle = "#FF8AA6"; ctx.beginPath(); ctx.moveTo(0, 18.5); ctx.bezierCurveTo(-3.6, 15.5, -2.2, 12.6, 0, 14.2); ctx.bezierCurveTo(2.2, 12.6, 3.6, 15.5, 0, 18.5); ctx.fill();
-      // a boca da xícara com o café (o nível baixa num gole e volta)
-      var c = (t * 0.12 + p.fase) % 1, gole = c > 0.85 ? Math.sin((c - 0.85) / 0.15 * Math.PI) : 0;
-      ctx.fillStyle = "#F4F6F8"; ctx.beginPath(); ctx.ellipse(0, 1, 15, 3.4, 0, 0, 6.29); ctx.fill(); ctx.stroke();
-      var gcf = ctx.createRadialGradient(-3, 1, 0.5, 0, 1.4, 13); gcf.addColorStop(0, "#A8703F"); gcf.addColorStop(1, "#5A3418");
-      ctx.fillStyle = gcf; ctx.beginPath(); ctx.ellipse(0, 1.4 + gole * 0.8, 13 - gole * 0.8, 2.6 - gole * 0.3, 0, 0, 6.29); ctx.fill();
-      ctx.fillStyle = "rgba(255,240,220,0.5)"; ctx.beginPath(); ctx.ellipse(-4, 0.9 + gole * 0.8, 3, 0.7, 0, 0, 6.29); ctx.fill();
-      // a fumaça: três fios ondulados que sobem, abrem e somem
-      for (var f = 0; f < 3; f++) {
-        var v = (t * 0.35 + f / 3 + p.fase) % 1, x0 = (f - 1) * 5.5;
-        ctx.globalAlpha = Math.sin(v * Math.PI) * 0.7; ctx.strokeStyle = "#E9EEF2"; ctx.lineWidth = 1.6 - v * 0.6;
-        ctx.beginPath(); ctx.moveTo(x0, -2 - v * 6);
-        for (var k = 1; k <= 8; k++) { var yy = -2 - v * 6 - k * 2.6; ctx.lineTo(x0 + Math.sin(k * 0.9 + t * 2.5 + f * 2) * (1.2 + k * 0.35), yy); }
-        ctx.stroke();
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, 28, 29, 2.5, 0, 0, 6.29); ctx.fill();
+      // a tampa com a tela
+      var gt = ctx.createLinearGradient(0, -26, 0, 18); gt.addColorStop(0, "#B9C3CC"); gt.addColorStop(1, "#7E8B96");
+      ctx.fillStyle = gt; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-24, -26, 48, 44, 3); else ctx.rect(-24, -26, 48, 44); ctx.fill();
+      ctx.strokeStyle = "rgba(40,50,60,0.6)"; ctx.lineWidth = 0.7; ctx.stroke();
+      var gs = ctx.createLinearGradient(0, -23, 0, 15); gs.addColorStop(0, "#132433"); gs.addColorStop(1, "#0B1620");
+      ctx.fillStyle = gs; ctx.fillRect(-21, -23, 42, 38);
+      ctx.fillStyle = "#2A3A48"; ctx.beginPath(); ctx.arc(0, -24.5, 0.7, 0, 6.29); ctx.fill();
+      // na tela: a planilha do mês — barras que crescem dia a dia, uma linha subindo e o cursor piscando
+      ctx.save(); ctx.beginPath(); ctx.rect(-21, -23, 42, 38); ctx.clip();
+      ctx.fillStyle = "#1E3242"; ctx.fillRect(-21, -23, 42, 5);
+      ["#FF5F57", "#FEBC2E", "#28C840"].forEach(function (c, i) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(-18 + i * 3, -20.5, 0.9, 0, 6.29); ctx.fill(); });
+      ctx.strokeStyle = "rgba(154,168,180,0.18)"; ctx.lineWidth = 0.4;
+      for (var g = 0; g < 4; g++) { ctx.beginPath(); ctx.moveTo(-18, -12 + g * 6.5); ctx.lineTo(18, -12 + g * 6.5); ctx.stroke(); }
+      var c = (t * 0.1 + p.fase) % 1, alt = [7, 10, 8, 13, 11, 16, 19], cores = ["#2EE59D", "#38B6FF"];
+      for (var b = 0; b < alt.length; b++) {
+        var cr = Math.max(0, Math.min(1, c * 9 - b * 0.9)), h = alt[b] * cr * (0.92 + 0.08 * Math.sin(t * 2 + b));
+        ctx.fillStyle = cores[b % 2]; ctx.globalAlpha = 0.85; ctx.fillRect(-17 + b * 5, 11 - h, 3.4, h);
       }
-      ctx.globalAlpha = 1;
-      // reflexo na porcelana
-      ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.beginPath(); ctx.ellipse(-9.5, 12, 1.2, 4.5, 0.15, 0, 6.29); ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = "#FFD45C"; ctx.lineWidth = 1.1; ctx.beginPath();
+      var nl = Math.max(1, Math.min(alt.length, Math.floor(c * 9)));
+      for (var q = 0; q < nl; q++) { var lx = -15.3 + q * 5, ly = 11 - alt[q] - 2.5; if (q) ctx.lineTo(lx, ly); else ctx.moveTo(lx, ly); }
+      ctx.stroke();
+      if (Math.sin(t * 6) > 0) { ctx.fillStyle = "#E9EEF2"; ctx.fillRect(14, -16, 0.9, 3.6); }
+      ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.beginPath(); ctx.moveTo(-21, -23); ctx.lineTo(-4, -23); ctx.lineTo(-21, 6); ctx.fill();
+      ctx.restore();
+      // a base com o teclado e o touchpad
+      var gb = ctx.createLinearGradient(0, 18, 0, 27); gb.addColorStop(0, "#C9D2DA"); gb.addColorStop(1, "#8C98A4");
+      ctx.fillStyle = gb; ctx.beginPath(); ctx.moveTo(-26, 18); ctx.lineTo(26, 18); ctx.lineTo(30, 25); ctx.quadraticCurveTo(30, 27, 28, 27); ctx.lineTo(-28, 27); ctx.quadraticCurveTo(-30, 27, -30, 25); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(40,50,60,0.6)"; ctx.lineWidth = 0.7; ctx.stroke();
+      ctx.fillStyle = "#5F6E7A";
+      for (var lk = 0; lk < 2; lk++) for (var tk = 0; tk < 11; tk++) {
+        var tec = (Math.floor(t * 7 + p.fase * 10) % 22) === lk * 11 + tk;
+        ctx.globalAlpha = tec ? 1 : 0.6; ctx.fillStyle = tec ? "#E9EEF2" : "#5F6E7A";
+        ctx.fillRect(-22.5 + tk * 4.1 + lk * 1.2, 19.4 + lk * 2.2, 3.2, 1.5);
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = "#A9B4BE"; ctx.fillRect(-5, 24.4, 10, 1.6);
     } }
   };
 
