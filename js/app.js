@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.798";
+  const VERSAO_APP = "3.6.799";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1516,20 +1516,26 @@
   setTimeout(() => verificarVersaoNova(), 4000);
 
   function ligarPuxarParaAtualizar() {
-    const ehApp = window.navigator.standalone === true ||
-      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    // vale no app instalado e também no navegador do iPad/iPhone (lá o gesto do
+    // próprio Safari fica desligado pelo overscroll-behavior do body)
     const shell = document.querySelector(".shell");
-    if (!ehApp || !("ontouchstart" in window) || !shell) return;
+    if (!("ontouchstart" in window) || !shell) return;
+    // voltou de um "puxar para atualizar": avisa que o app foi recarregado
+    try { if (sessionStorage.getItem("mm-puxou")) { sessionStorage.removeItem("mm-puxou"); setTimeout(() => toast("Aplicativo atualizado."), 400); } } catch (e) {}
 
-    // Modelo clássico: a TELA inteira desce junto com o dedo, revelando o
-    // ícone acima dela — como no Mail, Twitter etc. Ao soltar, tudo sobe de
-    // volta ao lugar; o ícone só some quando essa subida termina.
+    // Igual aos apps do iPad (Mail, Ajustes...): a TELA inteira desce junto com
+    // o dedo e, no espaço que abre em cima, aparece a rodinha cinza do iOS — os
+    // 12 raios vão surgindo um a um conforme puxa; ao passar do ponto, ela gira.
+    // Ao soltar, sincroniza e recarrega o aplicativo (pega a versão nova, se houver).
     const ind = document.createElement("div");
     ind.id = "puxarAtualizar";
     ind.setAttribute("aria-hidden", "true");
-    ind.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>`;
+    let raios = "";
+    for (let i = 0; i < 12; i++) raios += `<line x1="12" y1="3" x2="12" y2="7.4" transform="rotate(${i * 30} 12 12)" opacity="${(0.25 + 0.75 * ((12 - i) % 12) / 12).toFixed(2)}"/>`;
+    ind.innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">${raios}</svg>`;
     document.body.appendChild(ind);
     const svg = ind.querySelector("svg");
+    const linhas = Array.from(svg.querySelectorAll("line"));
 
     const LIMITE = 70, MAXIMO = 110, REPOUSO_CARREGANDO = 58;
     let inicioY = null, puxado = 0, atualizando = false, travaSeguranca = null;
@@ -1545,8 +1551,10 @@
 
     const posicionar = (dist, pronto) => {
       shell.style.transform = `translateY(${Math.min(dist, MAXIMO)}px)`;
-      ind.style.opacity = Math.min(1, dist / LIMITE);
-      svg.style.transform = `rotate(${Math.min(dist, MAXIMO) * 3}deg)`;
+      ind.style.opacity = dist > 22 ? "1" : "0";   // só depois que abriu espaço para ela
+      // os raios aparecem um a um, em sentido horário, até completar a rodinha no ponto de soltar
+      const n = Math.ceil(Math.min(1, dist / LIMITE) * 12);
+      linhas.forEach((l, i) => { l.style.visibility = i < n ? "" : "hidden"; });
       ind.classList.toggle("pronto", pronto);
     };
 
@@ -1560,7 +1568,7 @@
       shell.style.transform = "";
       ind.classList.remove("girando", "pronto");
       ind.style.opacity = "0";
-      svg.style.transform = "";
+      linhas.forEach((l) => { l.style.visibility = ""; });
     };
 
     document.addEventListener("touchstart", (e) => {
@@ -1574,9 +1582,9 @@
     document.addEventListener("touchmove", (e) => {
       if (inicioY === null || atualizando) return;
       // dois dedos (pinça no gráfico de velas): não é "puxar para atualizar"
-      if (e.touches.length > 1) { puxado = 0; inicioY = null; comTransicao(); shell.style.transform = ""; ind.style.opacity = "0"; svg.style.transform = ""; ind.classList.remove("pronto"); return; }
+      if (e.touches.length > 1) { puxado = 0; inicioY = null; comTransicao(); shell.style.transform = ""; ind.style.opacity = "0"; ind.classList.remove("pronto"); return; }
       const dy = e.touches[0].clientY - inicioY;
-      if (dy <= 0 || !noTopo()) { puxado = 0; inicioY = null; comTransicao(); shell.style.transform = ""; ind.style.opacity = "0"; svg.style.transform = ""; ind.classList.remove("pronto"); return; }
+      if (dy <= 0 || !noTopo()) { puxado = 0; inicioY = null; comTransicao(); shell.style.transform = ""; ind.style.opacity = "0"; ind.classList.remove("pronto"); return; }
       puxado = dy * 0.55;                       // resistência, como no iOS
       if (e.cancelable) e.preventDefault();
       posicionar(puxado, puxado >= LIMITE);
@@ -1586,25 +1594,32 @@
       if (inicioY === null || atualizando) { inicioY = null; return; }
       inicioY = null;
       comTransicao();                            // a partir daqui, tudo anima suavemente
-      if (puxado < LIMITE) { shell.style.transform = ""; ind.classList.remove("pronto"); ind.style.opacity = "0"; svg.style.transform = ""; return; }
+      if (puxado < LIMITE) { shell.style.transform = ""; ind.classList.remove("pronto"); ind.style.opacity = "0"; return; }
       atualizando = true;
       // a tela para num respiro menor, só o suficiente para mostrar o ícone
       // girando, em vez de ficar no ponto máximo onde o dedo soltou
       shell.style.transform = `translateY(${REPOUSO_CARREGANDO}px)`;
       ind.style.opacity = "1";
+      linhas.forEach((l) => { l.style.visibility = ""; });
       ind.classList.add("girando");
-      verificarVersaoNova();
-      const antes = DADOS.atualizadoEm;
-      const tarefa = cfgSync().token
-        ? sincronizar(true).then(() => { if (DADOS.atualizadoEm === antes) toast("Tudo atualizado."); })
-        : Promise.resolve().then(() => { renderRota(); toast("Sincronização desligada — ligue em Configurações."); });
+      // primeiro traz os dados da nuvem (se a sincronização estiver ligada), depois
+      // recarrega o aplicativo inteiro: a página vem sempre da rede (sw.js), então
+      // uma versão nova do código entra já nesta atualização
+      const tarefa = cfgSync().token ? sincronizar(true).catch(() => {}) : Promise.resolve();
       const minimo = new Promise((ok) => setTimeout(ok, 700));   // tempo mínimo para o giro ser visível
+      const sw = (navigator.serviceWorker && navigator.serviceWorker.getRegistration)
+        ? navigator.serviceWorker.getRegistration().then((reg) => reg && reg.update()).catch(() => {}) : Promise.resolve();
       // se a sincronização travar (rede lenta, wi-fi cativo), o gesto se
       // libera sozinho depois de um tempo — sem isso, um travamento aqui
       // impediria o gesto de funcionar de novo nas próximas vezes
       travaSeguranca = setTimeout(resetar, 8000);
-      Promise.race([Promise.all([tarefa, minimo]), new Promise((ok) => setTimeout(ok, 8000))])
-        .then(resetar, resetar);
+      Promise.race([Promise.all([tarefa, minimo, sw]), new Promise((ok) => setTimeout(ok, 6000))])
+        .then(() => {
+          if (!navigator.onLine) { toast("Sem internet — o app não foi recarregado."); renderRota(); resetar(); return; }
+          clearTimeout(travaSeguranca);
+          try { sessionStorage.setItem("mm-puxou", "1"); } catch (e) {}
+          location.reload();
+        }, resetar);
     };
     document.addEventListener("touchend", soltar, { passive: true });
     document.addEventListener("touchcancel", () => { if (!atualizando) resetar(); }, { passive: true });
