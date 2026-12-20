@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.816";
+  const VERSAO_APP = "3.6.817";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -9691,9 +9691,15 @@
     const podeCompartilhar = (() => { try { return !!(navigator.share && navigator.canShare && typeof File === "function" && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })); } catch (e) { return false; } })();
     const comDrive = !!(window.Drive && Drive.disponivel());
     const op = (id, icone, titulo, texto) => `<button class="imp-opcao" id="${id}"><span class="imp-ic">${icone}</span><span><b>${titulo}</b><small>${texto}</small></span></button>`;
+    // mês numa lista (os últimos 24): o campo de mês do iPad passava da borda da janela
+    const [anoM, mesM] = mes.split("-").map(Number);
+    const opcoesMes = Array.from({ length: 24 }, (_, i) => {
+      const dt = new Date(anoM, mesM - 1 - i, 1), v = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+      const t = dt.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      return `<option value="${v}">${t.charAt(0).toUpperCase() + t.slice(1)}</option>`;
+    }).join("");
     abrirModal(`<h3>Relatório do mês em PDF</h3>
-      <div class="campo"><label for="f_mesPdf">Mês</label><input id="f_mesPdf" type="month" value="${mes}" max="${mes}"></div>
-      <p class="campo ajuda">O PDF traz o resumo do mês (receitas, despesas e saldo do que está Pago), as despesas por categoria, todos os lançamentos e o patrimônio de hoje.</p>
+      <div class="campo pdf-mes"><label for="f_mesPdf">Mês</label><select id="f_mesPdf">${opcoesMes}</select></div>
       <div class="imp-opcoes">
         ${op("pdf_email", "✉️", "Enviar por e-mail", podeCompartilhar ? "abre a janela de compartilhar do aparelho com o PDF anexado (Mail, Gmail…)" : "baixa o PDF e abre um e-mail novo para você anexar o arquivo")}
         ${comDrive ? op("pdf_drive", "☁️", "Salvar no Google Drive", textoPastaDrive()) : op("pdf_baixar", "💾", "Baixar PDF", "salva o arquivo neste aparelho")}
