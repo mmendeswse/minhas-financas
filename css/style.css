@@ -764,7 +764,9 @@ input, select, textarea,
 /* o nome do app ao lado do ícone fica até o último nível (7): antes de escondê-lo,
    os nomes das guias são abreviados (INVESTIMENTOS → INVEST.) */
 
-.sidebar[data-compacta="6"] .nav button { padding-left: 3px; padding-right: 3px; font-size: 9px; letter-spacing: 0; }
+/* nível 6: a letra das guias continua do tamanho do nível 5 (9,5px), como era
+   antes de o nome do app ficar no topo; quem encolhe é o espaço entre elas */
+.sidebar[data-compacta="6"] .nav button { padding-left: 1px; padding-right: 1px; font-size: 9.5px; letter-spacing: 0; }
 .sidebar[data-compacta="6"] .nav button svg { display: none; }
 .sidebar[data-compacta="6"] .data-topbar { display: none; }
 .sidebar[data-compacta="6"] .status-vivo { padding-left: 8px; padding-right: 8px; }
@@ -2271,10 +2273,17 @@ table.terminal.tab-mercado td.papel small { display: block; margin-left: 0; colo
 .cfg-grid .cfg-acoes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .cfg-grid .cfg-acoes .btn { justify-content: center; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cfg-grid .cfg-acoes .btn { padding-left: 10px; padding-right: 10px; }
-/* o Backup (4 botões) passa a 2 × 2 quando o quadro fica estreito para os textos */
+/* o Backup com 4 botões (programa do Windows) passa a 2 × 2 quando o quadro fica
+   estreito; com 3 (Exportar, Importar, PDF) eles ficam sempre na mesma linha */
 .cfg-grid .cfg-backup .card > .body { container-type: inline-size; }   /* no corpo: no .card a contenção quebraria a numeração (A), (B)… */
 @container (max-width: 700px) {
-  .cfg-grid .cfg-backup .cfg-acoes { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cfg-grid .cfg-backup .cfg-acoes:has(> .btn:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cfg-grid .cfg-backup .cfg-acoes:not(:has(> .btn:nth-child(4))) { gap: 6px; }
+  .cfg-grid .cfg-backup .cfg-acoes:not(:has(> .btn:nth-child(4))) .btn { padding-left: 6px; padding-right: 6px; }
+}
+/* quadro bem estreito (tablet em pé): os três botões sem o ícone, para os nomes caberem */
+@container (max-width: 340px) {
+  .cfg-grid .cfg-backup .cfg-acoes:not(:has(> .btn:nth-child(4))) .btn .ic-auto { display: none; }
 }
 
 /* relatório ICL na guia Bolsa: quadros no padrão da guia Ações */
@@ -3888,7 +3897,6 @@ button.la-mes.futuro { cursor: pointer; }
 .busca-vazio { padding: 14px 4px; font-size: 13px; }
 
 /* guia Relatórios: botão do relatório do mês em PDF, acima dos quadros */
-.rel-topo-acoes { display: flex; justify-content: flex-end; margin: 0 0 10px; }
 
 /* conta em atraso: a linha inteira em vermelho, no mesmo estilo do selo
    "Atrasado" (fundo vermelho suave, borda e texto vermelhos). Vale para a

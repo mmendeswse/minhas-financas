@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.812";
+  const VERSAO_APP = "3.6.813";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1875,9 +1875,10 @@
     festejarMetas(cont);
     // abrir o Dashboard começa a contagem; um redesenho logo depois (dados
     // chegando, cotações) continua a mesma contagem em vez de cortar no fim
-    if (ROTA.secao === "dashboard" && (!mesmaTela || performance.now() - inicioContagem < DUR_CONTAGEM)) {
+    // (vale também para os saldos da guia Bancos e os números do topo de Relatórios)
+    if (SELETOR_CONTAGEM[ROTA.secao] && (!mesmaTela || performance.now() - inicioContagem < DUR_CONTAGEM)) {
       if (!mesmaTela) inicioContagem = performance.now();
-      contarNumeros(cont, inicioContagem);
+      contarNumeros(cont, inicioContagem, SELETOR_CONTAGEM[ROTA.secao]);
     }
   }
 
@@ -1928,9 +1929,11 @@
   // (Patrimônio Líquido, Saldo Bancário...) sobem contando até o valor
   var inicioContagem = -1e9;
   var DUR_CONTAGEM = 900;
-  function contarNumeros(raiz, t0) {
+  // quais números contam em cada guia
+  var SELETOR_CONTAGEM = { dashboard: ".kpi-valor", bancos: ".cartao-item .saldo", relatorios: ".rel-kpis .metric .valor" };
+  function contarNumeros(raiz, t0, seletor) {
     if (poucoMovimento()) return;
-    raiz.querySelectorAll(".kpi-valor").forEach((el) => {
+    raiz.querySelectorAll(seletor || ".kpi-valor").forEach((el) => {
       const txt = el.textContent.trim();
       const m = /^([^\d]*)([\d.]+(?:,\d+)?)(.*)$/.exec(txt);
       if (!m || el.children.length) return;   // só texto simples ("+R$ 112.351,65")
@@ -9677,21 +9680,66 @@
   }
 
   // =========================================================================
-  // RELATÓRIO DO MÊS EM PDF (botão no topo da guia Relatórios)
+  // RELATÓRIO DO MÊS EM PDF (botão PDF no quadro Backup Dados, em Configurações)
   // =========================================================================
   function abrirExportarPdf() {
     const mes = F.mesAtual();
+    if (window.Drive) Drive.preparar();
+    const nomeArq = (m) => `relatorio-${m}.pdf`;
+    const arquivoPdf = (m) => { const blob = gerarPdfMes(DADOS, m); return { blob, nome: nomeArq(m), arquivo: typeof File === "function" ? new File([blob], nomeArq(m), { type: "application/pdf" }) : null }; };
+    // e-mail: a janela de compartilhar do aparelho (Mail, Gmail, Outlook…) com o PDF anexado
+    const podeCompartilhar = (() => { try { return !!(navigator.share && navigator.canShare && typeof File === "function" && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })); } catch (e) { return false; } })();
+    const comDrive = !!(window.Drive && Drive.disponivel());
+    const op = (id, icone, titulo, texto) => `<button class="imp-opcao" id="${id}"><span class="imp-ic">${icone}</span><span><b>${titulo}</b><small>${texto}</small></span></button>`;
     abrirModal(`<h3>Relatório do mês em PDF</h3>
       <div class="campo"><label for="f_mesPdf">Mês</label><input id="f_mesPdf" type="month" value="${mes}" max="${mes}"></div>
-      <p class="campo ajuda">O PDF traz o resumo do mês (receitas, despesas e saldo do que está Pago), as despesas por categoria, todos os lançamentos e o patrimônio de hoje. É gerado neste aparelho, sem internet.</p>
-      <div class="modal-acoes"><button class="btn primario salvar" id="btnGerarPdf">Gerar PDF</button></div>`);
-    document.getElementById("btnGerarPdf").onclick = () => {
-      const m = document.getElementById("f_mesPdf").value || mes;
-      try { baixarPdfMes(DADOS, m); fecharModal(); toast("PDF do relatório gerado."); }
-      catch (e) { console.error(e); toast("Não consegui gerar o PDF."); }
+      <p class="campo ajuda">O PDF traz o resumo do mês (receitas, despesas e saldo do que está Pago), as despesas por categoria, todos os lançamentos e o patrimônio de hoje.</p>
+      <div class="imp-opcoes">
+        ${comDrive ? op("pdf_drive", "☁️", "Salvar no Google Drive", textoPastaDrive()) : ""}
+        ${podeCompartilhar ? op("pdf_email", "✉️", "Enviar por e-mail", "abre a janela de compartilhar do aparelho com o PDF anexado (Mail, Gmail…)") : ""}
+        ${op("pdf_baixar", "💾", "Baixar PDF", "salva o arquivo neste aparelho")}
+      </div>
+      <p class="sy-erro" role="alert"></p>
+      <div class="modal-acoes"><button class="btn" id="pdf_cancelar">Cancelar</button></div>`);
+    const m = document.getElementById("modal"), err = m.querySelector(".sy-erro");
+    const mesEscolhido = () => m.querySelector("#f_mesPdf").value || mes;
+    m.querySelector("#pdf_cancelar").onclick = fecharModal;
+    m.querySelector("#pdf_baixar").onclick = () => {
+      try { const a = arquivoPdf(mesEscolhido()); baixarBlob(a.blob, a.nome); fecharModal(); toast("PDF do relatório gerado."); }
+      catch (e) { console.error(e); err.textContent = "Não consegui gerar o PDF."; }
+    };
+    const bEmail = m.querySelector("#pdf_email");
+    if (bEmail) bEmail.onclick = () => {
+      let a; try { a = arquivoPdf(mesEscolhido()); } catch (e) { console.error(e); err.textContent = "Não consegui gerar o PDF."; return; }
+      navigator.share({ files: [a.arquivo], title: a.nome.replace(".pdf", ""), text: `Relatório do mês (${nomeApp()})` })
+        .then(() => fecharModal())
+        .catch((e) => { if (e && e.name !== "AbortError") err.textContent = "Não deu certo abrir o envio. Use Baixar PDF e anexe o arquivo no e-mail."; });
+    };
+    const bDrive = m.querySelector("#pdf_drive");
+    if (bDrive) bDrive.onclick = () => {
+      if (bDrive.disabled) return;
+      let a; try { a = arquivoPdf(mesEscolhido()); } catch (e) { console.error(e); err.textContent = "Não consegui gerar o PDF."; return; }
+      bDrive.disabled = true; err.textContent = "";
+      const titulo = bDrive.querySelector("b"), antes = titulo.textContent;
+      titulo.textContent = "Salvando no Google Drive…";
+      Drive.salvarPdf(a.nome, a.blob).then((r) => {
+        fecharModal();
+        mostrarSucesso("PDF salvo no Google Drive", `O relatório foi salvo no seu Google Drive, na pasta <b>${esc(r.pasta)}</b>${r.nome ? ` (arquivo <b>${esc(r.nome)}</b>)` : ""}.`);
+      }).catch((e) => {
+        bDrive.disabled = false; titulo.textContent = antes;
+        err.textContent = e.message || "Não deu certo salvar no Google Drive.";
+        if (e.linkAtivar) err.insertAdjacentHTML("beforeend", ` <a href="${esc(e.linkAtivar)}" target="_blank" rel="noopener">Abrir a página para ativar</a>`);
+      });
     };
   }
-  function baixarPdfMes(d, mes) {
+  function baixarBlob(blob, nome) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  function gerarPdfMes(d, mes) {
     const doc = PdfMes.novo();
     const M = 40, DIR = doc.largura - M, FIM = doc.altura - 50;
     const CINZA = [0.42, 0.46, 0.52], VERDE = [0.05, 0.55, 0.33], VERM = [0.80, 0.16, 0.25], AZUL = [0, 0.45, 0.62];
@@ -9775,13 +9823,7 @@
     doc.texto(M, y, "Patrimônio líquido", { tam: 10.5, negrito: true }); doc.texto(DIR, y, brlSinal(patrimonio), { tam: 10.5, negrito: true, cor: AZUL, alinha: "dir" });
     rodape();
 
-    const blob = doc.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = `relatorio-${mes}.pdf`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    return blob;
+    return doc.blob();
   }
 
   function renderRelatorios(d) {
@@ -9802,7 +9844,6 @@
     const rotuloPeriodo = rotulo(mesesRelA, anoRelA);
 
     return `
-      <div class="rel-topo-acoes"><button class="btn btn-com-icone" data-acao="exportar-pdf-mes" title="Baixar o relatório de um mês em PDF"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9"/><polyline points="6,8.5 10,12.5 14,8.5"/><path d="M4 14v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2"/></svg>Relatório do mês em PDF</button></div>
       <div class="grid g-top rel-kpis">
         <div class="c3">${metricCard("Rentabilidade", pct(I.rentabilidadeCarteiraAcoes(d)), I.rentabilidadeCarteiraAcoes(d) < 0 ? '<polyline points="3,7 10,14 14,10 21,17"/><polyline points="15,17 21,17 21,11"/>' : '<polyline points="3,17 10,10 14,14 21,7"/><polyline points="15,7 21,7 21,13"/>', "#A66BFF", ilustraRel("rentabilidade", I.rentabilidadeCarteiraAcoes(d), "Rentabilidade da carteira: " + pct(I.rentabilidadeCarteiraAcoes(d))), "Acumulada · Preço Médio", null, "0 0 24 24", "rel-rentabilidade")}</div>
         <div class="c3">${metricCard("Receitas", "+" + brl(entradasP), '<path d="M12 3v11"/><polyline points="7.5,9.5 12,14 16.5,9.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', "#2EE59D", ilustraRel("receitas", entradasP, "Receitas: +" + brl(entradasP)), rotuloPeriodo, null, "0 0 24 24", "rel-receitas")}</div>
@@ -9849,12 +9890,14 @@
               ["<b>Exportar</b> salva um arquivo <b>.json</b> com todos os dados: no aparelho ou direto no seu <b>Google Drive</b>.", 6],
               ["<b>Importar → Backup</b> ou <b>Google Drive</b> substitui todos os dados atuais pelos do backup — o sistema pede confirmação antes.", 1],
               ["<b>Importar → Nubank</b> lê o Extrato de Custódia do Nubank e traz os investimentos e as ações (nada é enviado para a internet).", 5],
+              ["<b>PDF</b> gera o relatório de um mês: salva no seu <b>Google Drive</b>, envia por <b>e-mail</b> ou baixa o arquivo.", 2],
               ["<b>Importar → ICL</b> lê o relatório do Instituto Conhecimento Liberta (PDF) e atualiza toda a guia Nasdaq: cotações, altas e quedas, CDI, IPCA, resumo e análises.", 3]
             ])}
             <p class="cfg-info"${opc(2)}>Último backup exportado: <b>${ultimoBackup || "nenhum ainda"}</b></p>
             ${acoes(`${A.ehDesktop ? `<button class="btn" data-acao="abrir-pasta-banco">Abrir pasta</button>` : ""}
               <button class="btn primario" data-acao="exportar-backup">Exportar</button>
-              <button class="btn primario" data-acao="importar-escolher">Importar</button>`)}
+              <button class="btn primario" data-acao="importar-escolher">Importar</button>
+              <button class="btn primario" data-acao="exportar-pdf-mes" title="Relatório de um mês em PDF: salvar no Google Drive, enviar por e-mail ou baixar">PDF</button>`)}
           </div>`)}</div>
         <div class="cfg-senha">${card("", "Senha Acesso", "protege sistema", "", `
           <div class="body pad">

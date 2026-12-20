@@ -201,6 +201,26 @@
     }));
   }
 
+  // relatório em PDF na mesma pasta dos backups (mesma permissão drive.file):
+  // se já existe um PDF com o mesmo nome (mesmo mês), ele é atualizado
+  function salvarPdf(nome, blob) {
+    return pedirToken().then((token) => pasta(token).then((idPasta) => {
+      const q = encodeURIComponent(`'${idPasta}' in parents and trashed=false and mimeType='application/pdf' and name='${nome.replace(/'/g, "\\'")}'`);
+      return api(token, `https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=1&fields=files(id)&spaces=drive`)
+        .then((j) => {
+          const existente = j && j.files && j.files[0] ? j.files[0].id : null;
+          const limite = "mm" + Math.random().toString(36).slice(2);
+          const meta = existente ? { name: nome, mimeType: "application/pdf" } : { name: nome, mimeType: "application/pdf", parents: [idPasta] };
+          const corpo = new Blob([`--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${limite}\r\nContent-Type: application/pdf\r\n\r\n`, blob, `\r\n--${limite}--`]);
+          const url = existente
+            ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existente)}?uploadType=multipart&fields=id,name,webViewLink`
+            : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink";
+          return api(token, url, { method: existente ? "PATCH" : "POST", headers: { "Content-Type": `multipart/related; boundary=${limite}` }, body: corpo })
+            .then((r) => ({ nome: r.name, link: r.webViewLink, pasta: nomePasta(), substituido: !!existente }));
+        });
+    }));
+  }
+
   // backups na pasta do sistema (os mais novos primeiro)
   function listarBackups() {
     return pedirToken().then((token) => pasta(token).then((idPasta) => {
@@ -215,5 +235,5 @@
       .then((obj) => JSON.stringify(obj));
   }
 
-  global.Drive = { configurar, disponivel, preparar, salvarArquivo, listarBackups, baixarBackup, escolherPasta, nomePasta, usaSeletor, pastaEscolhida, NOME_PASTA };
+  global.Drive = { configurar, disponivel, preparar, salvarArquivo, salvarPdf, listarBackups, baixarBackup, escolherPasta, nomePasta, usaSeletor, pastaEscolhida, NOME_PASTA };
 })(window);
