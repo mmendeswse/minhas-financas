@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.813";
+  const VERSAO_APP = "3.6.814";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -9695,22 +9695,31 @@
       <div class="campo"><label for="f_mesPdf">Mês</label><input id="f_mesPdf" type="month" value="${mes}" max="${mes}"></div>
       <p class="campo ajuda">O PDF traz o resumo do mês (receitas, despesas e saldo do que está Pago), as despesas por categoria, todos os lançamentos e o patrimônio de hoje.</p>
       <div class="imp-opcoes">
-        ${comDrive ? op("pdf_drive", "☁️", "Salvar no Google Drive", textoPastaDrive()) : ""}
-        ${podeCompartilhar ? op("pdf_email", "✉️", "Enviar por e-mail", "abre a janela de compartilhar do aparelho com o PDF anexado (Mail, Gmail…)") : ""}
-        ${op("pdf_baixar", "💾", "Baixar PDF", "salva o arquivo neste aparelho")}
+        ${op("pdf_email", "✉️", "Enviar por e-mail", podeCompartilhar ? "abre a janela de compartilhar do aparelho com o PDF anexado (Mail, Gmail…)" : "baixa o PDF e abre um e-mail novo para você anexar o arquivo")}
+        ${comDrive ? op("pdf_drive", "☁️", "Salvar no Google Drive", textoPastaDrive()) : op("pdf_baixar", "💾", "Baixar PDF", "salva o arquivo neste aparelho")}
       </div>
+      ${comDrive ? linhaPastaDrive("pdf_trocar") : ""}
       <p class="sy-erro" role="alert"></p>
       <div class="modal-acoes"><button class="btn" id="pdf_cancelar">Cancelar</button></div>`);
     const m = document.getElementById("modal"), err = m.querySelector(".sy-erro");
     const mesEscolhido = () => m.querySelector("#f_mesPdf").value || mes;
     m.querySelector("#pdf_cancelar").onclick = fecharModal;
-    m.querySelector("#pdf_baixar").onclick = () => {
+    const bTrocar = m.querySelector("#pdf_trocar");
+    if (bTrocar) bTrocar.onclick = () => trocarPastaDrive(err, abrirExportarPdf);
+    const bBaixar = m.querySelector("#pdf_baixar");
+    if (bBaixar) bBaixar.onclick = () => {
       try { const a = arquivoPdf(mesEscolhido()); baixarBlob(a.blob, a.nome); fecharModal(); toast("PDF do relatório gerado."); }
       catch (e) { console.error(e); err.textContent = "Não consegui gerar o PDF."; }
     };
     const bEmail = m.querySelector("#pdf_email");
     if (bEmail) bEmail.onclick = () => {
       let a; try { a = arquivoPdf(mesEscolhido()); } catch (e) { console.error(e); err.textContent = "Não consegui gerar o PDF."; return; }
+      // navegador sem compartilhar arquivos (computador): baixa o PDF e abre um e-mail novo
+      if (!podeCompartilhar) {
+        baixarBlob(a.blob, a.nome); fecharModal();
+        location.href = `mailto:?subject=${encodeURIComponent(`Relatório do mês ${mesEscolhido()} (${nomeApp()})`)}&body=${encodeURIComponent(`Segue em anexo o relatório (${a.nome}, na pasta de downloads).`)}`;
+        return;
+      }
       navigator.share({ files: [a.arquivo], title: a.nome.replace(".pdf", ""), text: `Relatório do mês (${nomeApp()})` })
         .then(() => fecharModal())
         .catch((e) => { if (e && e.name !== "AbortError") err.textContent = "Não deu certo abrir o envio. Use Baixar PDF e anexe o arquivo no e-mail."; });
