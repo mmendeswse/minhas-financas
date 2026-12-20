@@ -3911,3 +3911,7 @@ button.la-mes.futuro { cursor: pointer; }
 .kv.linha-atrasada > span, .kv.linha-atrasada .col-valor,
 .extrato-linha.linha-atrasada > span:not(.status):not(.banco), .extrato-linha.linha-atrasada > b { color: var(--down) !important; }
 .kv.linha-atrasada .dp-nm, .kv.linha-atrasada .dp-data-col { color: var(--down) !important; }
+/* janela do PDF: mesmo padrão das janelas Exportar/Importar; a lista do mês
+   ocupa a largura da janela e nunca passa da borda */
+#modal .pdf-mes { margin: 0 0 10px; }
+#modal .pdf-mes select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
