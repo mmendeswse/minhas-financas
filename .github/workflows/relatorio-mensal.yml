@@ -1,0 +1,44 @@
+name: Relatório mensal por e-mail
+
+# No último dia de cada mês, às 21h de Brasília, gera o relatório do mês em
+# PDF com os dados da conta de sincronização e envia para o e-mail do
+# segredo MF_EMAIL. O cron roda nos dias 28 a 31 e o script só envia quando
+# amanhã já é outro mês (fuso de São Paulo).
+on:
+  schedule:
+    - cron: "7 0 29-31,1 * *"
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: "Mês do relatório (AAAA-MM). Vazio = mês atual, enviado na hora."
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relatorio-mensal
+  cancel-in-progress: false
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar o navegador e o envio de e-mail
+        run: |
+          npm install --no-save playwright@1.47.2 nodemailer@6.9.16
+          npx playwright install --with-deps chromium
+      - name: Gerar e enviar o PDF
+        env:
+          TZ: America/Sao_Paulo
+          MF_CODIGO_CONTA: ${{ secrets.MF_CODIGO_CONTA }}
+          MF_EMAIL: ${{ secrets.MF_EMAIL }}
+          MF_GMAIL_SENHA: ${{ secrets.MF_GMAIL_SENHA }}
+          MF_MES: ${{ github.event.inputs.mes }}
+          MF_FORCAR: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: node scripts/enviar-pdf-mes.js

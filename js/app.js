@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.810";
+  const VERSAO_APP = "3.6.815";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -1875,9 +1875,10 @@
     festejarMetas(cont);
     // abrir o Dashboard começa a contagem; um redesenho logo depois (dados
     // chegando, cotações) continua a mesma contagem em vez de cortar no fim
-    if (ROTA.secao === "dashboard" && (!mesmaTela || performance.now() - inicioContagem < DUR_CONTAGEM)) {
+    // (vale também para os saldos da guia Bancos e os números do topo de Relatórios)
+    if (SELETOR_CONTAGEM[ROTA.secao] && (!mesmaTela || performance.now() - inicioContagem < DUR_CONTAGEM)) {
       if (!mesmaTela) inicioContagem = performance.now();
-      contarNumeros(cont, inicioContagem);
+      contarNumeros(cont, inicioContagem, SELETOR_CONTAGEM[ROTA.secao]);
     }
   }
 
@@ -1928,9 +1929,11 @@
   // (Patrimônio Líquido, Saldo Bancário...) sobem contando até o valor
   var inicioContagem = -1e9;
   var DUR_CONTAGEM = 900;
-  function contarNumeros(raiz, t0) {
+  // quais números contam em cada guia
+  var SELETOR_CONTAGEM = { dashboard: ".kpi-valor", bancos: ".cartao-item .saldo", relatorios: ".rel-kpis .metric .valor" };
+  function contarNumeros(raiz, t0, seletor) {
     if (poucoMovimento()) return;
-    raiz.querySelectorAll(".kpi-valor").forEach((el) => {
+    raiz.querySelectorAll(seletor || ".kpi-valor").forEach((el) => {
       const txt = el.textContent.trim();
       const m = /^([^\d]*)([\d.]+(?:,\d+)?)(.*)$/.exec(txt);
       if (!m || el.children.length) return;   // só texto simples ("+R$ 112.351,65")
@@ -3427,7 +3430,7 @@
     const saldo = totE - totD;
     return `<div class="fer-lista"><h4>Entradas e despesas</h4>${itens.length
       // tocar na linha leva ao lançamento na guia Entradas/Despesas
-      ? itens.map((it) => `<div class="kv${it.id ? ` kv-editavel" data-ir-secao="${it.secao}" data-ir-id="${esc(String(it.id))}" data-ir-data="${esc(String(it.data || ""))}" title="Ver na guia ${it.secao === "entradas" ? "Entradas" : "Despesas"}` : ""}"><span class="dim"><span class="lm-dot ${it.cor}"></span><span class="lm-emoji">${emojiDe(it)}</span>${dm(it.data)} · ${esc(it.descricao || "")}</span><b>${it.sinal}${brl(it.valor)}</b></div>`).join("")
+      ? itens.map((it) => `<div class="kv${it.status === "Atrasado" ? " linha-atrasada" : ""}${it.id ? ` kv-editavel" data-ir-secao="${it.secao}" data-ir-id="${esc(String(it.id))}" data-ir-data="${esc(String(it.data || ""))}" title="Ver na guia ${it.secao === "entradas" ? "Entradas" : "Despesas"}` : ""}"><span class="dim"><span class="lm-dot ${it.cor}"></span><span class="lm-emoji">${emojiDe(it)}</span>${dm(it.data)} · ${esc(it.descricao || "")}</span><b>${it.sinal}${brl(it.valor)}</b></div>`).join("")
       : '<div class="kv"><span class="dim">Nenhum lançamento no mês</span><b>—</b></div>'}
       <div class="kv lm-tot lm-tot1"><span>Total entradas</span><b class="up">+${brl(totE)}</b></div>
       <div class="kv lm-tot"><span>Total despesas</span><b class="down">−${brl(totD)}</b></div>
@@ -4260,7 +4263,7 @@
     const selo = (dt) => String(dt) < hoje ? `<span class="selo-tag selo-atrasado">Vencida</span>` : `<span class="selo-tag selo-pendente">Pendente</span>`;
     // banco de cada dívida: o do mês (se foi trocado), o da conta ou o do cartão
     const bancoDe = (x, data) => { const nome = bancoDoLancamento(d, { ...x, bancoId: bancoDoMes(x, String(data).slice(0, 7)) }); return nome && nome !== "—" ? nome : ""; };
-    const add = (x, data, valor, status, tipo) => itens.push({ data, desc: descEmoji(x, x.categoria || "Conta"), status, valor: -Number(valor || 0),
+    const add = (x, data, valor, status, tipo) => itens.push({ data, desc: descEmoji(x, x.categoria || "Conta"), status, valor: -Number(valor || 0), atrasada: String(data) < hoje,
       ref: { secao: "despesas", id: x.id, data }, tipo: tipo || "conta", banco: bancoDe(x, data) });
     // contas em aberto vencidas ou do mês atual (as mesmas de F.totalDividas)
     (d.contasPagar || []).filter((c) => c.status !== "Pago" && !(ehPers(c) && Number(regraDe(c).parcelas) > 0) && String(c.vencimento || "").slice(0, 7) <= F.mesAtual())
@@ -4346,7 +4349,7 @@
     // a coluna Recorrência só em Bancos (em Dívidas o Status já mostra a parcela)
     const comBanco = classe === "bancos" || classe === "dividas", comRep = classe === "bancos";
     const linha = (i) => `
-      <div class="extrato-linha${i.ref || i.tela ? " clicavel" : ""}"${i.ref ? ` data-ir-secao="${i.ref.secao}" data-ir-id="${esc(String(i.ref.id))}" data-ir-data="${esc(String(i.ref.data || ""))}" title="Ver na guia ${i.ref.secao === "entradas" ? "Entradas" : "Despesas"}"` : ""}${i.tela ? ` data-ir-tela="${i.tela.secao}" data-ir-param="${esc(String(i.tela.id))}" title="Abrir ${i.tela.nome}"` : ""}>
+      <div class="extrato-linha${i.ref || i.tela ? " clicavel" : ""}${i.atrasada ? " linha-atrasada" : ""}"${i.ref ? ` data-ir-secao="${i.ref.secao}" data-ir-id="${esc(String(i.ref.id))}" data-ir-data="${esc(String(i.ref.data || ""))}" title="Ver na guia ${i.ref.secao === "entradas" ? "Entradas" : "Despesas"}"` : ""}${i.tela ? ` data-ir-tela="${i.tela.secao}" data-ir-param="${esc(String(i.tela.id))}" title="Abrir ${i.tela.nome}"` : ""}>
         <span class="dim">${i.data ? fmtDataCurta(i.data) : "—"}</span>
         <span class="desc"${i.banco ? ` title="${esc(i.banco)}"` : ""}>${i.desc}</span>
         ${comRep ? `<span class="rep">${celRep(i.rep)}</span>` : ""}
@@ -5906,8 +5909,10 @@
     return html.replace('<div class="kv">', `<div class="kv kv-editavel" data-abrir-banco="${esc(id)}" title="Abrir o banco">`);
   }
   function linhaEditavel(item, html) {
+    // conta em atraso: a linha inteira fica em vermelho, no estilo do selo Atrasado
+    if (item && item.status === "Atrasado") html = html.replace('<div class="kv">', '<div class="kv linha-atrasada">');
     if (!item || !item.acaoEditar) return html;
-    return html.replace('<div class="kv">', `<div class="kv kv-editavel" data-acao-editar="${item.acaoEditar}" data-id="${esc(item.id)}" data-data="${item.data || ""}" title="Abrir para editar">`);
+    return html.replace(/<div class="kv( linha-atrasada)?">/, (m, a) => `<div class="kv kv-editavel${a || ""}" data-acao-editar="${item.acaoEditar}" data-id="${esc(item.id)}" data-data="${item.data || ""}" title="Abrir para editar">`);
   }
 
   function linhaTotalPainel(qtd, valor, rotulo) {
@@ -6661,7 +6666,7 @@
     } else {
       corpo = `<div class="hd" style="${gridD}">${thOrdem("ordenar-despesas", "data", "Data", ordemDespesas)}${thOrdem("ordenar-despesas", "descricao", "Descrição", ordemDespesas)}<i>Recorrência</i>${thOrdem("ordenar-despesas", "status", "Status", ordemDespesas)}${thOrdem("ordenar-despesas", "pagoCom", "Banco", ordemDespesas)}${thOrdem("ordenar-despesas", "valor", "Valor", ordemDespesas, "hd-valor")}</div>` +
         listaTabela.map((x) => `
-        <div class="rw clicavel${x.prevista ? " linha-prevista" : ""}" style="${gridD}" data-acao="${x.prevista ? (x.origem === "conta" ? "editar-previsao-conta" : "editar-previsao") : (x.origem === "despesa" ? "editar-despesa" : "editar-conta")}" data-id="${x.id}" data-data="${x.data}" data-lista="despesas" data-mes="${mesDespesas}" data-chave="${esc(chaveLinha(x, "despesas"))}" title="${x.prevista ? "Abre este mês para edição (o valor muda só aqui)" : "Abrir para editar"}">
+        <div class="rw clicavel${x.prevista ? " linha-prevista" : ""}${x.status === "Atrasado" ? " linha-atrasada" : ""}" style="${gridD}" data-acao="${x.prevista ? (x.origem === "conta" ? "editar-previsao-conta" : "editar-previsao") : (x.origem === "despesa" ? "editar-despesa" : "editar-conta")}" data-id="${x.id}" data-data="${x.data}" data-lista="despesas" data-mes="${mesDespesas}" data-chave="${esc(chaveLinha(x, "despesas"))}" title="${x.prevista ? "Abre este mês para edição (o valor muda só aqui)" : "Abrir para editar"}">
           <div class="dim cel-data" style="font-size:12px">${fmtData(x.data)}</div>
           <div><div class="nm">${descEmoji(x)}</div><div class="sub">${esc(x.categoria || "—")} · ${esc(x.tipo || "Variável")}</div></div>
           <div class="cel-rep">${celRep(seloFreq({ ...(registrosSerie("despesa").find((y) => y.id === x.id) || {}), recorrencia: x.recorrencia, data: x.data }, true), true)}</div>
@@ -9445,11 +9450,13 @@
   function renderDetalheAcao(d, id) {
     const a = achar(d.acoes, id);
     if (!a) return `<div class="empty">Ativo não encontrado. <button class="link-acao" data-acao="ir" data-secao="acoes">Voltar para Ações</button></div>`;
-    // o gráfico ocupa a tela inteira (sem o quadro de resumo ao lado)
+    // o gráfico ocupa a tela inteira (sem o quadro de resumo ao lado).
+    // Selo do tipo no título: AÇÃO sempre em verde (não fica vermelho com o
+    // mercado fechado, como os selos da lista); FII e ETF nas cores deles
     return `
       <button class="voltar" data-acao="ir" data-secao="acoes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES.voltar}</svg>Voltar para Ações</button>
       <div class="grid g-top">
-        <div class="c12">${card("", `${esc(a.ticker)} <span class="selo-tag ${classeSelo(a.categoria || "Ação")}">${esc(a.categoria || "Ação")}</span>`, esc(a.empresa),
+        <div class="c12">${card("", `${esc(a.ticker)} <span class="selo-tag ${classeSelo(a.categoria || "Ação").replace(" selo-mercado", "")}">${esc(a.categoria || "Ação")}</span>`, esc(a.empresa),
           `${botoesIndicadores()}${abasPeriodo(true)}<button class="btn primario btn-icone" data-acao="editar-acao" data-id="${a.id}" title="Editar ação" aria-label="Editar ação"><span class="rot-oculto">Editar</span></button>`,
           `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-preco-acao"></canvas></div>`)}</div>
       </div>
@@ -9673,21 +9680,78 @@
   }
 
   // =========================================================================
-  // RELATÓRIO DO MÊS EM PDF (botão no topo da guia Relatórios)
+  // RELATÓRIO DO MÊS EM PDF (botão PDF no quadro Backup Dados, em Configurações)
   // =========================================================================
   function abrirExportarPdf() {
     const mes = F.mesAtual();
+    if (window.Drive) Drive.preparar();
+    const nomeArq = (m) => `relatorio-${m}.pdf`;
+    const arquivoPdf = (m) => { const blob = gerarPdfMes(DADOS, m); return { blob, nome: nomeArq(m), arquivo: typeof File === "function" ? new File([blob], nomeArq(m), { type: "application/pdf" }) : null }; };
+    // e-mail: a janela de compartilhar do aparelho (Mail, Gmail, Outlook…) com o PDF anexado
+    const podeCompartilhar = (() => { try { return !!(navigator.share && navigator.canShare && typeof File === "function" && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })); } catch (e) { return false; } })();
+    const comDrive = !!(window.Drive && Drive.disponivel());
+    const op = (id, icone, titulo, texto) => `<button class="imp-opcao" id="${id}"><span class="imp-ic">${icone}</span><span><b>${titulo}</b><small>${texto}</small></span></button>`;
     abrirModal(`<h3>Relatório do mês em PDF</h3>
       <div class="campo"><label for="f_mesPdf">Mês</label><input id="f_mesPdf" type="month" value="${mes}" max="${mes}"></div>
-      <p class="campo ajuda">O PDF traz o resumo do mês (receitas, despesas e saldo do que está Pago), as despesas por categoria, todos os lançamentos e o patrimônio de hoje. É gerado neste aparelho, sem internet.</p>
-      <div class="modal-acoes"><button class="btn primario salvar" id="btnGerarPdf">Gerar PDF</button></div>`);
-    document.getElementById("btnGerarPdf").onclick = () => {
-      const m = document.getElementById("f_mesPdf").value || mes;
-      try { baixarPdfMes(DADOS, m); fecharModal(); toast("PDF do relatório gerado."); }
-      catch (e) { console.error(e); toast("Não consegui gerar o PDF."); }
+      <p class="campo ajuda">O PDF traz o resumo do mês (receitas, despesas e saldo do que está Pago), as despesas por categoria, todos os lançamentos e o patrimônio de hoje.</p>
+      <div class="imp-opcoes">
+        ${op("pdf_email", "✉️", "Enviar por e-mail", podeCompartilhar ? "abre a janela de compartilhar do aparelho com o PDF anexado (Mail, Gmail…)" : "baixa o PDF e abre um e-mail novo para você anexar o arquivo")}
+        ${comDrive ? op("pdf_drive", "☁️", "Salvar no Google Drive", textoPastaDrive()) : op("pdf_baixar", "💾", "Baixar PDF", "salva o arquivo neste aparelho")}
+      </div>
+      ${comDrive ? linhaPastaDrive("pdf_trocar") : ""}
+      <p class="sy-erro" role="alert"></p>
+      <div class="modal-acoes"><button class="btn" id="pdf_cancelar">Cancelar</button></div>`);
+    const m = document.getElementById("modal"), err = m.querySelector(".sy-erro");
+    const mesEscolhido = () => m.querySelector("#f_mesPdf").value || mes;
+    m.querySelector("#pdf_cancelar").onclick = fecharModal;
+    const bTrocar = m.querySelector("#pdf_trocar");
+    if (bTrocar) bTrocar.onclick = () => trocarPastaDrive(err, abrirExportarPdf);
+    const bBaixar = m.querySelector("#pdf_baixar");
+    if (bBaixar) bBaixar.onclick = () => {
+      try { const a = arquivoPdf(mesEscolhido()); baixarBlob(a.blob, a.nome); fecharModal(); toast("PDF do relatório gerado."); }
+      catch (e) { console.error(e); err.textContent = "Não consegui gerar o PDF."; }
+    };
+    const bEmail = m.querySelector("#pdf_email");
+    if (bEmail) bEmail.onclick = () => {
+      let a; try { a = arquivoPdf(mesEscolhido()); } catch (e) { console.error(e); err.textContent = "Não consegui gerar o PDF."; return; }
+      // navegador sem compartilhar arquivos (computador): baixa o PDF e abre um e-mail novo
+      if (!podeCompartilhar) {
+        baixarBlob(a.blob, a.nome); fecharModal();
+        location.href = `mailto:?subject=${encodeURIComponent(`Relatório do mês ${mesEscolhido()} (${nomeApp()})`)}&body=${encodeURIComponent(`Segue em anexo o relatório (${a.nome}, na pasta de downloads).`)}`;
+        return;
+      }
+      navigator.share({ files: [a.arquivo], title: a.nome.replace(".pdf", ""), text: `Relatório do mês (${nomeApp()})` })
+        .then(() => fecharModal())
+        .catch((e) => { if (e && e.name !== "AbortError") err.textContent = "Não deu certo abrir o envio. Use Baixar PDF e anexe o arquivo no e-mail."; });
+    };
+    const bDrive = m.querySelector("#pdf_drive");
+    if (bDrive) bDrive.onclick = () => {
+      if (bDrive.disabled) return;
+      let a; try { a = arquivoPdf(mesEscolhido()); } catch (e) { console.error(e); err.textContent = "Não consegui gerar o PDF."; return; }
+      bDrive.disabled = true; err.textContent = "";
+      const titulo = bDrive.querySelector("b"), antes = titulo.textContent;
+      titulo.textContent = "Salvando no Google Drive…";
+      Drive.salvarPdf(a.nome, a.blob).then((r) => {
+        fecharModal();
+        mostrarSucesso("PDF salvo no Google Drive", `O relatório foi salvo no seu Google Drive, na pasta <b>${esc(r.pasta)}</b>${r.nome ? ` (arquivo <b>${esc(r.nome)}</b>)` : ""}.`);
+      }).catch((e) => {
+        bDrive.disabled = false; titulo.textContent = antes;
+        err.textContent = e.message || "Não deu certo salvar no Google Drive.";
+        if (e.linkAtivar) err.insertAdjacentHTML("beforeend", ` <a href="${esc(e.linkAtivar)}" target="_blank" rel="noopener">Abrir a página para ativar</a>`);
+      });
     };
   }
-  function baixarPdfMes(d, mes) {
+  function baixarBlob(blob, nome) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  // usado pelo envio automático do fim do mês (GitHub Actions abre o app num
+  // navegador sem tela, com os dados da conta, e pede o PDF por aqui)
+  window.MM_pdfDoMes = (mes) => gerarPdfMes(DADOS, mes || F.mesAtual());
+  function gerarPdfMes(d, mes) {
     const doc = PdfMes.novo();
     const M = 40, DIR = doc.largura - M, FIM = doc.altura - 50;
     const CINZA = [0.42, 0.46, 0.52], VERDE = [0.05, 0.55, 0.33], VERM = [0.80, 0.16, 0.25], AZUL = [0, 0.45, 0.62];
@@ -9771,13 +9835,7 @@
     doc.texto(M, y, "Patrimônio líquido", { tam: 10.5, negrito: true }); doc.texto(DIR, y, brlSinal(patrimonio), { tam: 10.5, negrito: true, cor: AZUL, alinha: "dir" });
     rodape();
 
-    const blob = doc.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = `relatorio-${mes}.pdf`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    return blob;
+    return doc.blob();
   }
 
   function renderRelatorios(d) {
@@ -9798,7 +9856,6 @@
     const rotuloPeriodo = rotulo(mesesRelA, anoRelA);
 
     return `
-      <div class="rel-topo-acoes"><button class="btn btn-com-icone" data-acao="exportar-pdf-mes" title="Baixar o relatório de um mês em PDF"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9"/><polyline points="6,8.5 10,12.5 14,8.5"/><path d="M4 14v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2"/></svg>Relatório do mês em PDF</button></div>
       <div class="grid g-top rel-kpis">
         <div class="c3">${metricCard("Rentabilidade", pct(I.rentabilidadeCarteiraAcoes(d)), I.rentabilidadeCarteiraAcoes(d) < 0 ? '<polyline points="3,7 10,14 14,10 21,17"/><polyline points="15,17 21,17 21,11"/>' : '<polyline points="3,17 10,10 14,14 21,7"/><polyline points="15,7 21,7 21,13"/>', "#A66BFF", ilustraRel("rentabilidade", I.rentabilidadeCarteiraAcoes(d), "Rentabilidade da carteira: " + pct(I.rentabilidadeCarteiraAcoes(d))), "Acumulada · Preço Médio", null, "0 0 24 24", "rel-rentabilidade")}</div>
         <div class="c3">${metricCard("Receitas", "+" + brl(entradasP), '<path d="M12 3v11"/><polyline points="7.5,9.5 12,14 16.5,9.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', "#2EE59D", ilustraRel("receitas", entradasP, "Receitas: +" + brl(entradasP)), rotuloPeriodo, null, "0 0 24 24", "rel-receitas")}</div>
@@ -9845,12 +9902,14 @@
               ["<b>Exportar</b> salva um arquivo <b>.json</b> com todos os dados: no aparelho ou direto no seu <b>Google Drive</b>.", 6],
               ["<b>Importar → Backup</b> ou <b>Google Drive</b> substitui todos os dados atuais pelos do backup — o sistema pede confirmação antes.", 1],
               ["<b>Importar → Nubank</b> lê o Extrato de Custódia do Nubank e traz os investimentos e as ações (nada é enviado para a internet).", 5],
+              ["<b>PDF</b> gera o relatório de um mês: salva no seu <b>Google Drive</b>, envia por <b>e-mail</b> ou baixa o arquivo.", 2],
               ["<b>Importar → ICL</b> lê o relatório do Instituto Conhecimento Liberta (PDF) e atualiza toda a guia Nasdaq: cotações, altas e quedas, CDI, IPCA, resumo e análises.", 3]
             ])}
             <p class="cfg-info"${opc(2)}>Último backup exportado: <b>${ultimoBackup || "nenhum ainda"}</b></p>
             ${acoes(`${A.ehDesktop ? `<button class="btn" data-acao="abrir-pasta-banco">Abrir pasta</button>` : ""}
               <button class="btn primario" data-acao="exportar-backup">Exportar</button>
-              <button class="btn primario" data-acao="importar-escolher">Importar</button>`)}
+              <button class="btn primario" data-acao="importar-escolher">Importar</button>
+              <button class="btn primario" data-acao="exportar-pdf-mes" title="Relatório de um mês em PDF: salvar no Google Drive, enviar por e-mail ou baixar">PDF</button>`)}
           </div>`)}</div>
         <div class="cfg-senha">${card("", "Senha Acesso", "protege sistema", "", `
           <div class="body pad">
@@ -10384,9 +10443,9 @@
         // valor máximo do período (a maior máxima das velas do período escolhido): linha
         // tracejada igual à do valor atual, com o pontilhado da diferença entre os dois.
         // A legenda usa os rótulos da tela de Ações, por extenso: Preço Atual,
-        // Preço Compra (nesta linha, o valor máximo do período) e Resultado
+        // Preço Máximo (o valor máximo do período, no lugar do Preço Compra) e Resultado
         const maxCripto = Math.max(0, ...vc.velas.slice(-vc.visiveis).map((p) => Number(p.maxima) || 0));
-        if (velasDolar && vc.velas.length >= 2) G.renderVelas("graf-cripto", vc.velas, { visiveis: vc.visiveis, casas: 2, linhaAtual: atual, corAtual: "#FFD633", rotuloAtual: "Preço Atual", linhaCompra: maxCripto, corCompra: "#FF8A3D", tracoCompra: [3, 4], quantidade: 0, sobreposicoes: sobreposicoesAcao(vc.velas), ...indicadoresVelas(), aoClicar: alternar, aoMudarJanela: marcarPeriodoDoZoom });
+        if (velasDolar && vc.velas.length >= 2) G.renderVelas("graf-cripto", vc.velas, { visiveis: vc.visiveis, casas: 2, linhaAtual: atual, corAtual: "#FFD633", rotuloAtual: "Preço Atual", linhaCompra: maxCripto, corCompra: "#FF8A3D", tracoCompra: [3, 4], rotuloCompra: "Preço Máximo", curtoCompra: "Máx.", quantidade: 0, sobreposicoes: sobreposicoesAcao(vc.velas), ...indicadoresVelas(), aoClicar: alternar, aoMudarJanela: marcarPeriodoDoZoom });
         else if (serie.length >= 2) G.renderPrecoAcao("graf-cripto", serie, 0, 0, { linhaAtual: atual, rotuloAtual: "Preço Atual", aoClicar: alternar });
         noticiasDaCripto(m, true);
         break;
