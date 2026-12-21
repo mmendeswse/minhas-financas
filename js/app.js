@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.824";
+  const VERSAO_APP = "3.6.825";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -7170,14 +7170,16 @@
   const subComTipo = (txt) => { const i = String(txt || "").indexOf(" · "); const tipo = i >= 0 ? txt.slice(0, i) : txt, resto = i >= 0 ? txt.slice(i + 3) : "";
     return tipo ? `<span class="chip-tipo" style="--c:${corTipoInvestimento(tipo)}">${esc(tipo)}${resto ? '<i class="chip-ponto" aria-hidden="true"></i>' + esc(resto) : ""}</span>` : ""; };
   // uma cor para cada tipo de investimento (o mesmo tipo tem sempre a mesma cor)
+  // cor de cada tipo na coluna Tipo (e onde mais o tipo aparece): nenhuma
+  // verde, que é só das ações; todas diferentes entre si (Tesouro em roxos)
   const CORES_TIPO_INV = [
-    [/^tesouro selic/i, "#2EE59D"], [/^tesouro prefixado/i, "#7CE38B"], [/^tesouro ipca/i, "#B5E655"], [/^tesouro/i, "#2EE59D"],
-    [/^cdb/i, "#38B6FF"], [/^rdb/i, "#FF6B6B"], [/^lci/i, "#FFB020"], [/^lca/i, "#FFD54F"], [/^lc$/i, "#4DD0E1"],
-    [/^cri/i, "#FF8A65"], [/^cra/i, "#F06292"], [/^deb[eê]nture/i, "#FF7043"],
-    [/^poupan/i, "#FFCA28"], [/^fundo di/i, "#64B5F6"], [/^fundo multi/i, "#F48FB1"], [/^fundo imob|^fii/i, "#4DB6AC"], [/^fundo/i, "#7986CB"],
-    [/^cripto/i, "#FF9800"], [/^renda fixa/i, "#38B6FF"]
+    [/^tesouro selic/i, "#B388FF"], [/^tesouro prefixado/i, "#7C4DFF"], [/^tesouro ipca/i, "#E040FB"], [/^tesouro/i, "#B388FF"],
+    [/^cdb/i, "#38B6FF"], [/^rdb/i, "#FF6B6B"], [/^lci/i, "#FFA000"], [/^lca/i, "#FFEA00"], [/^lc$/i, "#4DD0E1"],
+    [/^cri/i, "#FFAB91"], [/^cra/i, "#F06292"], [/^deb[eê]nture/i, "#A1887F"],
+    [/^poupan/i, "#ECEFF1"], [/^fundo di/i, "#536DFE"], [/^fundo multi/i, "#F8BBD0"], [/^fundo imob|^fii/i, "#18FFFF"], [/^fundo/i, "#9FA8DA"],
+    [/^cripto/i, "#FF6D00"], [/^renda fixa/i, "#38B6FF"]
   ];
-  const corTipoInvestimento = (tipo) => (CORES_TIPO_INV.find(([re]) => re.test(String(tipo).trim())) || [0, "#A0AEC0"])[1];
+  const corTipoInvestimento = (tipo) => (CORES_TIPO_INV.find(([re]) => re.test(String(tipo).trim())) || [0, "#78909C"])[1];
   const nomeCurtoInvestimento = (nome) => String(nome || "").replace(/\s*\([^)]*\)/g, "").replace(/\s{2,}/g, " ").trim() || String(nome || "");
   function renderInvestimentos(d) {
     const lista = I.listaInvestimentosComCalculo(d);
