@@ -774,7 +774,9 @@
     var sn = function (v) { return sinal + n(Math.abs(v)); };
     var q = conta && conta.qtd > 0 ? conta.qtd : 0;
     var qTxt = q ? (Number.isInteger(q) ? String(q) : q.toLocaleString("pt-BR", { maximumFractionDigits: 4 })) : "";
-    var cab = ["", (conta && conta.rotCompra) || "Compra", "Hoje", "Resultado " + sinal + Math.abs(pctDif).toFixed(1).replace(".", ",") + "%"];
+    // ícone no canto da caixa (ações e investimentos com ícones diferentes)
+    var icone = conta && conta.icone ? conta.icone(dif >= 0) : (dif >= 0 ? "📈" : "📉");
+    var cab = [icone, (conta && conta.rotCompra) || "Compra", "Hoje", "Resultado " + sinal + Math.abs(pctDif).toFixed(1).replace(".", ",") + "%"];
     var linhas = [];
     if (qtdDif > 0) {
       // ações: preços por ação; a 2ª linha multiplica pela quantidade
@@ -789,15 +791,21 @@
     }
     return { cab: cab, linhas: linhas };
   }
+  // ações: saco de dinheiro (lucro) / dinheiro voando (prejuízo); investimentos: 📈 / 📉
+  var ICONE_ACAO = function (lucro) { return lucro ? "💰" : "💸"; };
   var FONTE_RES = "600 9.5px 'Segoe UI', Roboto, sans-serif", FONTE_RES_F = "800 10.5px 'Segoe UI', Roboto, sans-serif",
-    FONTE_RES_CAB = "600 8.5px 'Segoe UI', Roboto, sans-serif", ALT_LINHA = 13, ESP_COL = 10;
+    FONTE_RES_CAB = "600 8.5px 'Segoe UI', Roboto, sans-serif", ALT_LINHA = 13, ESP_COL = 10,
+    FONTE_ICONE = "13px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
   // a última linha (a quantidade toda) vai em negrito; o cabeçalho, pequeno
   function fonteLinha(t, i) { return i < 0 ? FONTE_RES_CAB : (i === t.linhas.length - 1 ? FONTE_RES_F : FONTE_RES); }
   function medirLinhas(c, t) {
     var cols = [0, 0, 0, 0];
     [t.cab].concat(t.linhas).forEach(function (l, i) {
       c.font = fonteLinha(t, i - 1);
-      l.forEach(function (x, k) { cols[k] = Math.max(cols[k], c.measureText(x).width); });
+      l.forEach(function (x, k) {
+        if (i === 0 && k === 0) { c.font = FONTE_ICONE; cols[0] = Math.max(cols[0], c.measureText(x).width); c.font = fonteLinha(t, -1); return; }
+        cols[k] = Math.max(cols[k], c.measureText(x).width);
+      });
     });
     t.cols = cols;
     return { larg: cols.reduce(function (a, b) { return a + b; }, 0) + ESP_COL * 3 + 16, alt: (t.linhas.length + 1) * ALT_LINHA + 6 };
@@ -809,8 +817,17 @@
     todas.forEach(function (l, i) {
       var y = y0 + i * ALT_LINHA + 0.5, x = xb + 8;
       c.font = fonteLinha(t, i - 1);
-      c.globalAlpha = i === 0 ? 0.7 : (i === todas.length - 1 ? 1 : 0.9);
-      l.forEach(function (txt, k) { x += t.cols[k] + (k ? ESP_COL : 0); c.fillText(txt, x, y); });
+      l.forEach(function (txt, k) {
+        x += t.cols[k] + (k ? ESP_COL : 0);
+        // o ícone (1ª coluna do cabeçalho) sai inteiro, sem transparência
+        if (i === 0 && k === 0) {
+          // ícone maior, no canto de cima à esquerda, inteiro (sem transparência)
+          c.save(); c.font = FONTE_ICONE; c.globalAlpha = 1; c.textAlign = "left"; c.fillText(txt, xb + 8, y + 1); c.restore();
+          return;
+        }
+        c.globalAlpha = i === 0 ? 0.7 : (i === todas.length - 1 ? 1 : 0.9);
+        c.fillText(txt, x, y);
+      });
     });
     c.globalAlpha = 1;
   }
@@ -982,7 +999,7 @@
         // caixa com a diferença entre o preço atual e o valor de compra,
         // entre as duas linhas tracejadas, ligada a elas por um traço vertical
         id: "diferencaCompra",
-        afterDatasetsDraw: function (grafico) { desenharDiferencaCompra(grafico, precoAtual, precoMedio, Number(opcoes.quantidade) || 0, false, null, { qtd: Number(opcoes.quantidade) || 0, compra: precoMedio, atual: precoAtual }); }
+        afterDatasetsDraw: function (grafico) { desenharDiferencaCompra(grafico, precoAtual, precoMedio, Number(opcoes.quantidade) || 0, false, null, { qtd: Number(opcoes.quantidade) || 0, compra: precoMedio, atual: precoAtual, icone: ICONE_ACAO }); }
       }] : []).concat(precoAtual > 0 ? [{
         id: "rotuloAtual",
         afterDatasetsDraw: function (grafico) {
@@ -1314,7 +1331,7 @@
               obst.push({ x1: barra.x - 8, x2: barra.x + 8, y1: yn - 8, y2: yn + 8 });
             }
           });
-          desenharDiferencaCompra(g, opcoes.linhaAtual, opcoes.linhaCompra, Number(opcoes.quantidade) || 0, true, obst, { qtd: Number(opcoes.quantidade) || 0, compra: opcoes.linhaCompra, atual: opcoes.linhaAtual });
+          desenharDiferencaCompra(g, opcoes.linhaAtual, opcoes.linhaCompra, Number(opcoes.quantidade) || 0, true, obst, { qtd: Number(opcoes.quantidade) || 0, compra: opcoes.linhaCompra, atual: opcoes.linhaAtual, icone: ICONE_ACAO });
         }
       } : { id: "semDiferenca" },
       {
