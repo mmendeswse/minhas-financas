@@ -3443,6 +3443,9 @@ select.sel-banco-nativo { display: none !important; }
   .card > header .acoes, .card > header .filtro-mes { flex-wrap: wrap; max-width: 100%; min-width: 0; }
   .card > header .abas-periodo:not(.abas-mes) { flex-wrap: wrap; max-width: 100%; }
   .card > header .abas-mes { flex-wrap: nowrap; }
+  /* as 6 opções de período dos gráficos (7 dias … Tudo) cabem numa linha só */
+  .card > header .abas-periodo:has([data-acao="periodo-grafico"]) { flex-wrap: nowrap; }
+  .card > header .abas-periodo:has([data-acao="periodo-grafico"]) button { padding-left: 5px; padding-right: 5px; font-size: 11px; white-space: nowrap; flex: 1 1 auto; }
   /* tabelas largas (Entradas, Despesas…): rolam para o lado dentro do quadro, em vez de cortar as colunas */
   .card > .body:has(> .hd) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
@@ -3915,3 +3918,5 @@ button.la-mes.futuro { cursor: pointer; }
    ocupa a largura da janela e nunca passa da borda */
 #modal .pdf-mes { margin: 0 0 10px; }
 #modal .pdf-mes select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+/* patrimônio no período logo depois do seletor de período (Receitas x despesas do Dashboard) */
+.card header .pill-periodo.pill-depois { margin: 0 0 0 8px; }

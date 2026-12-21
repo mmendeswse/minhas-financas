@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.818";
+  const VERSAO_APP = "3.6.822";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3242,11 +3242,32 @@
 
   // uma meta como no quadro Metas do Dashboard (usado também nos quadros da guia Metas)
   // sempreAtual: na guia Metas (sem filtro de período) mostra sempre o valor de hoje
+  // valor guardado que o bloco da meta mostra (o mesmo usado no total do quadro Metas)
+  function valorMetaMostrado(m, sempreAtual, mesPass) {
+    // fora de "Atual", os valores e a barra mostram como a meta estava no começo do período escolhido
+    const naHoje = sempreAtual === true || ((periodoMetas === 12 || periodoMetas === 0) && dataRefAnoMetas() === hojeISO());
+    return mesPass ? valorMetaEm(m, fimDoMes(mesPass)) : naHoje ? Number(m.atual || 0) : valorMetaEm(m, dataInicioPeriodoMetas(m));
+  }
+  // total guardado em todas as metas, no cabeçalho do quadro Metas do Dashboard
+  // (no mesmo estilo do total de Saldo bancos e Composição patrimônio)
+  function pillTotalMetas(d, mes) {
+    if (!d.metas.length) return "";
+    const total = d.metas.reduce((t, m) => t + valorMetaMostrado(m, false, mes), 0);
+    return `<button class="pill-periodo clicavel ${corSinal(total)}" data-acao="explicar-total-metas" data-mes="${esc(mes || "")}" title="Ver quanto está guardado em cada meta">${brlSinal(total)}</button>`;
+  }
+  function explicarTotalMetas(mes) {
+    const d = DADOS;
+    if (!d.metas.length) return;
+    const itens = d.metas.map((m) => ({ m, v: valorMetaMostrado(m, false, mes || null) }));
+    const total = itens.reduce((t, x) => t + x.v, 0), objetivo = d.metas.reduce((t, m) => t + Number(m.objetivo || 0), 0);
+    const linha = (r, v, c) => `<div class="kv"><span class="dim">${r}</span><b class="${c || ""}">${v}</b></div>`;
+    const linhas = itens.map((x) => linha(nomeMeta(x.m), brl(x.v))).join("") + linha("Total guardado", brlSinal(total), corSinal(total));
+    painelSimples(`Total guardado nas metas${mes ? " · " + rotMes(mes) : ""}`, objetivo ? (total / objetivo) * 100 : 0,
+      "do objetivo de todas as metas juntas", "soma do valor guardado em cada meta", linhas, "metas");
+  }
   function itemMetaHtml(m, sempreAtual, mesPass) {
     {
-      // fora de "Atual", os valores e a barra mostram como a meta estava no começo do período escolhido
-      const naHoje = sempreAtual === true || ((periodoMetas === 12 || periodoMetas === 0) && dataRefAnoMetas() === hojeISO());
-      const valor = mesPass ? valorMetaEm(m, fimDoMes(mesPass)) : naHoje ? Number(m.atual || 0) : valorMetaEm(m, dataInicioPeriodoMetas(m));
+      const valor = valorMetaMostrado(m, sempreAtual, mesPass);
       const objetivo = Number(m.objetivo || 0);
       const p = objetivo > 0 ? Math.min(100, (valor / objetivo) * 100) : 0;
       const st = mesPass ? situacaoMetaMes(m, mesPass) : situacaoMeta(m);
@@ -4850,13 +4871,13 @@
             </div>
             <div class="legenda">${legendaComp}</div>
           </div>`)}</div>
-        <div class="c4 dash-metas">${card("", "Metas", resumoMetas(d, mesPassado ? mesDash : null), "", metasMini(d, mesPassado ? mesDash : null))}</div>
+        <div class="c4 dash-metas">${card("", "Metas", resumoMetas(d, mesPassado ? mesDash : null), pillTotalMetas(d, mesPassado ? mesDash : null), metasMini(d, mesPassado ? mesDash : null))}</div>
       </div>
 
       <!-- Receitas x despesas na largura toda -->
       <div class="grid">
         <div class="c12">${card("", "Receitas x despesas", mesDash && mesDash.slice(0, 4) === String(anoRD) && +mesDash.slice(5, 7) < mesesRD ? `até ${rotMes(mesDash)} de ${anoRD}` : `${mesesRD} ${mesesRD === 1 ? "mês" : "meses"} de ${anoRD}`,
-          `<div class="filtro-mes">${LEGENDA_RD}${abasMeses("periodo-rd", mesesRD, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}</div>`, `<div class="grafico-cheio" style="padding:8px 14px 12px;height:280px;flex:none"><div class="grafico-cheio-area"><canvas id="graf-receitas-despesas"></canvas></div></div>`)}</div>
+          `<div class="filtro-mes">${LEGENDA_RD}${abasMeses("periodo-rd", mesesRD, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}${pillPeriodoEvo(histEvolucao(d, mesesGraficoRD(), anoRD, false), mesesGraficoRD(), anoRD, false, "pill-depois")}</div>`, `<div class="grafico-cheio" style="padding:8px 14px 12px;height:280px;flex:none"><div class="grafico-cheio-area"><canvas id="graf-receitas-despesas"></canvas></div></div>`)}</div>
       </div>
 
       ${stripKpis([
@@ -7421,7 +7442,7 @@
       <div class="grid g-top">
         <div class="c12">${card("", `<span title="${esc(inv.nome)}">${esc(nomeCurtoInvestimento(inv.nome))}</span>${seloTipoInvestimento(inv)}`,
           `${esc(inv.emissor || "emissor não informado")}${inv.indexador ? " · " + esc(inv.indexador) + (inv.taxaContratada ? " " + f2(inv.taxaContratada) + "%" : "") : ""}`,
-          `${abasPeriodo(true)}<button class="btn primario btn-icone" data-acao="editar-investimento" data-id="${inv.id}" title="Editar investimento" aria-label="Editar investimento"><span class="rot-oculto">Editar</span></button>`,
+          `${abasPeriodo()}<button class="btn primario btn-icone" data-acao="editar-investimento" data-id="${inv.id}" title="Editar investimento" aria-label="Editar investimento"><span class="rot-oculto">Editar</span></button>`,
           hist.length >= 2
             ? `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-valor-investimento"></canvas></div>`
             : `<div class="empty">Ainda não há histórico suficiente para o gráfico.<br>Cada importação do extrato (ou edição do valor atual) acrescenta um ponto na linha.</div>`)}</div>
@@ -9262,13 +9283,14 @@
   }
 
   // anos com dados, para os seletores dos quadros do dashboard
+  // meses que o gráfico Receitas x despesas mostra: o período escolhido, mas se
+  // houver um mês escolhido na linha dos meses (no ano do gráfico), vai só até ele
+  function mesesGraficoRD() {
+    return mesDash && mesDash.slice(0, 4) === String(anoRD) ? Math.min(mesesRD, +mesDash.slice(5, 7)) : mesesRD;
+  }
   function serieRD(d) {
     const fx = intervaloAnoMeses(anoRD, mesesRD);
-    // mês escolhido na linha dos meses, no ano do gráfico: o gráfico vai até ele
-    if (mesDash && mesDash.slice(0, 4) === String(anoRD)) {
-      const ult = Math.min(mesesRD, +mesDash.slice(5, 7));
-      fx.fim = isoLocal(new Date(+anoRD, ult, 0));
-    }
+    if (mesesGraficoRD() !== mesesRD) fx.fim = isoLocal(new Date(+anoRD, mesesGraficoRD(), 0));
     return serieMensalPeriodo(d, fx.ini, fx.fim);
   }
 
@@ -9336,13 +9358,20 @@
     const fx = intervaloAnoMeses(ano, meses);
     return h.filter((x) => x.data >= fx.ini && x.data <= fx.fim);
   }
+  // valor do patrimônio no período (quanto mudou do começo ao fim), clicável:
+  // abre o detalhe mês a mês. Usado na Evolução patrimonial e no Receitas x
+  // despesas do Dashboard (com o período escolhido em cada quadro)
+  function pillPeriodoEvo(hist, meses, ano, anoTodo, classeExtra) {
+    if (hist.length < 2) return "";
+    const varPer = hist[hist.length - 1].valor - hist[0].valor;
+    return `<button class="pill-periodo clicavel ${corSinal(varPer)}${classeExtra ? " " + classeExtra : ""}" data-acao="explicar-periodo-evo" data-meses="${meses || 0}" data-ano="${esc(String(ano || ""))}" data-anotodo="${anoTodo ? 1 : 0}" title="Ver como o patrimônio mudou no período">${brlSinal(varPer)}</button>`;
+  }
   // sem cfg.idAno (Dashboard) o quadro não tem seletor de ano: usa sempre o ano atual
   function cardEvolucaoPatrimonial(d, cfg) {
     const hist = histEvolucao(d, cfg.meses, cfg.ano, !!cfg.idAno);
-    const varPer = hist.length >= 2 ? hist[hist.length - 1].valor - hist[0].valor : 0;
     const periodo = cfg.meses ? cfg.meses + " meses de " + cfg.ano : cfg.idAno ? "ano inteiro de " + cfg.ano : "todo histórico";
     return card("", "Evolução patrimonial", `patrimônio líquido · ${periodo}`,
-      (hist.length >= 2 ? `<button class="pill-periodo clicavel ${corSinal(varPer)}" data-acao="explicar-periodo-evo" data-meses="${cfg.meses || 0}" data-ano="${esc(String(cfg.ano || ""))}" data-anotodo="${cfg.idAno ? 1 : 0}" title="Ver como o patrimônio mudou no período">${brlSinal(varPer)}</button>` : "") +
+      pillPeriodoEvo(hist, cfg.meses, cfg.ano, !!cfg.idAno) +
       `<div class="filtro-mes">${cfg.idAno ? seletorAnoDash(cfg.idAno, cfg.ano, anosDashboard(d)) : ""}${abasMeses(cfg.acao, cfg.meses, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}</div>`,
       hist.length >= 2
         ? `<div${cfg.classe ? ` class="${cfg.classe}"` : ""} style="padding:8px 16px 12px;height:280px"><canvas id="${cfg.canvas}"></canvas></div>`
@@ -9435,9 +9464,9 @@
     if (indAcao.mm21) sob.push({ valores: IND.mms(fech, 21), cor: COR_IND.mm21, rotulo: "MMA 21" });
     return sob;
   }
-  // semLongos: sem "6 meses" (detalhe das ações e dos investimentos)
-  function abasPeriodo(semLongos) {
-    return `<div class="abas abas-periodo">${PERIODOS_GRAFICO.filter((op) => !semLongos || op.chave !== "180d").map((op) =>
+  // detalhe das ações e dos investimentos têm as mesmas 6 opções da aba Ações
+  function abasPeriodo() {
+    return `<div class="abas abas-periodo">${PERIODOS_GRAFICO.map((op) =>
       `<button class="${periodoGrafico === op.chave ? "ativo" : ""}" data-acao="periodo-grafico" data-periodo="${op.chave}">${op.rotulo}</button>`).join("")}</div>`;
   }
 
@@ -9451,7 +9480,7 @@
       <button class="voltar" data-acao="ir" data-secao="acoes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES.voltar}</svg>Voltar para Ações</button>
       <div class="grid g-top">
         <div class="c12">${card("", `${esc(a.ticker)} <span class="selo-tag ${classeSelo(a.categoria || "Ação").replace(" selo-mercado", "")}">${esc(a.categoria || "Ação")}</span>`, esc(a.empresa),
-          `${botoesIndicadores()}${abasPeriodo(true)}<button class="btn primario btn-icone" data-acao="editar-acao" data-id="${a.id}" title="Editar ação" aria-label="Editar ação"><span class="rot-oculto">Editar</span></button>`,
+          `${botoesIndicadores()}${abasPeriodo()}<button class="btn primario btn-icone" data-acao="editar-acao" data-id="${a.id}" title="Editar ação" aria-label="Editar ação"><span class="rot-oculto">Editar</span></button>`,
           `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-preco-acao"></canvas></div>`)}</div>
       </div>
     `;
@@ -9746,6 +9775,10 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
+  // usado pelo salvamento automático do fim do mês no Google Drive (GitHub
+  // Actions abre o app num navegador sem tela, com os dados da conta, e pede o
+  // PDF por aqui)
+  window.MM_pdfDoMes = (mes) => gerarPdfMes(DADOS, mes || F.mesAtual());
   function gerarPdfMes(d, mes) {
     const doc = PdfMes.novo();
     const M = 40, DIR = doc.largura - M, FIM = doc.altura - 50;
@@ -10597,6 +10630,7 @@
         case "leg-graf": alternarLegendaGraf(b); break;
         case "depositar-banco": abrirModalValorBanco(); break;
         case "exportar-pdf-mes": abrirExportarPdf(); break;
+        case "explicar-total-metas": explicarTotalMetas(b.dataset.mes || null); break;
         case "explicar-periodo-evo": explicarPeriodoEvo(Number(b.dataset.meses) || 0, b.dataset.ano, b.dataset.anotodo === "1"); break;
         // textos de baixo dos quadros do topo do Dashboard: cada um abre o seu quadro
         case "kpi-sub":

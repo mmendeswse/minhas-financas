@@ -1,0 +1,46 @@
+name: Relatório mensal no Google Drive
+
+# No último dia de cada mês, às 21h de Brasília, gera o relatório do mês em
+# PDF com os dados da conta de sincronização e salva na pasta do Google Drive
+# escolhida no app (a mesma dos backups), com o nome "Relatório AAAA-MM.pdf".
+# O cron roda nos dias 28 a 31 (horário de Brasília) e o script só salva
+# quando amanhã já é outro mês.
+on:
+  schedule:
+    - cron: "7 0 29-31,1 * *"
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: "Mês do relatório (AAAA-MM). Vazio = mês atual, salvo na hora."
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relatorio-mensal-drive
+  cancel-in-progress: false
+
+jobs:
+  salvar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar o navegador
+        run: |
+          npm install --no-save playwright@1.47.2
+          npx playwright install --with-deps chromium
+      - name: Gerar o PDF e salvar no Drive
+        env:
+          TZ: America/Sao_Paulo
+          MF_CODIGO_CONTA: ${{ secrets.MF_CODIGO_CONTA }}
+          MF_GOOGLE_CLIENT_ID: ${{ secrets.MF_GOOGLE_CLIENT_ID }}
+          MF_GOOGLE_CLIENT_SECRET: ${{ secrets.MF_GOOGLE_CLIENT_SECRET }}
+          MF_GOOGLE_REFRESH_TOKEN: ${{ secrets.MF_GOOGLE_REFRESH_TOKEN }}
+          MF_MES: ${{ github.event.inputs.mes }}
+          MF_FORCAR: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: node scripts/salvar-pdf-drive.js
