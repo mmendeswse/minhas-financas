@@ -761,7 +761,16 @@
   // Preço Atual e Preço Compra no eixo (gráfico de velas)
   // obstaculos (velas): retângulos { x1, x2, y1, y2 } em pixels que a caixa não
   // pode cobrir — a posição do traço e da caixa é escolhida para evitá-los
-  function desenharDiferencaCompra(grafico, precoAtual, precoMedio, qtd, soTotal, obstaculos) {
+  // conta: { qtd, unit } → linha "quantidade × valor unitário = total" embaixo
+  // do resultado, dentro da caixa (ações: cotas × preço atual; investimentos:
+  // cotas × valor da cota)
+  function textoConta(conta, ponto) {
+    if (!conta || !(conta.qtd > 0) || !(conta.unit > 0)) return "";
+    var n = function (v) { return ponto ? v.toFixed(2) : moeda(v); };
+    var q = Number.isInteger(conta.qtd) ? String(conta.qtd) : conta.qtd.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
+    return q + " × " + n(conta.unit) + " = " + n(conta.qtd * conta.unit);
+  }
+  function desenharDiferencaCompra(grafico, precoAtual, precoMedio, qtd, soTotal, obstaculos, conta) {
     var ca = grafico.chartArea, esc = grafico.scales.y;
     var yA = esc.getPixelForValue(precoAtual), yC = esc.getPixelForValue(precoMedio);
     var topo = Math.max(ca.top, Math.min(yA, yC)), base = Math.min(ca.bottom, Math.max(yA, yC));
@@ -774,6 +783,7 @@
     var icone = dif >= 0 ? "📈 " : "📉 ";
     var txt = icone + (qtd > 0 ? sinal + moeda(Math.abs(dif * qtd)) + pctTxt : sinal + moeda(Math.abs(dif)) + pctTxt);
     var txt2 = qtd > 0 ? sinal + moeda(Math.abs(dif)) + " por cota × " + qtd.toLocaleString("pt-BR") + (qtd === 1 ? " cota" : " cotas") : "";
+    var txt3 = textoConta(conta, soTotal);
     var c = grafico.ctx;
     if (soTotal) {
       // mesmo formato das etiquetas do eixo (ex.: "36.42"): sinal + número com ponto, sem "R$".
@@ -783,13 +793,16 @@
       c.save();
       c.font = "700 10.5px 'Segoe UI', Roboto, sans-serif";
       var lt = c.measureText(total).width + 10;
+      // com a conta embaixo, a caixa ganha uma 2ª linha (letra menor)
+      var altC = txt3 ? 32 : 18, meia = altC / 2;
+      if (txt3) { c.font = "600 9.5px 'Segoe UI', Roboto, sans-serif"; lt = Math.max(lt, c.measureText(txt3).width + 10); c.font = "700 10.5px 'Segoe UI', Roboto, sans-serif"; }
       xs = Math.round(ca.right - lt / 2 - 8) + 0.5;   // encostada na borda, sem entrar na coluna de valores
-      var yMeio = Math.min(ca.bottom - 9, Math.max(ca.top + 9, Math.round((topo + base) / 2)));
+      var yMeio = Math.min(ca.bottom - meia, Math.max(ca.top + meia, Math.round((topo + base) / 2)));
       var yt = yMeio;
       if (obstaculos && obstaculos.length) {
         // se ali a caixa cobrir uma vela (corpo ou pavio) ou um "N", procura o
         // ponto livre mais perto, preferindo o traço passando entre as velas
-        var yMin = Math.max(ca.top + 9, topo + 9), yMax = Math.min(ca.bottom - 9, base - 9);
+        var yMin = Math.max(ca.top + meia, topo + meia), yMax = Math.min(ca.bottom - meia, base - meia);
         if (yMax < yMin) { yMin = yMax = yMeio; }
         var melhor = null, folgaX = 3, folgaY = 3;
         for (var x = ca.left + lt / 2 + 2; x <= ca.right - lt / 2 - 2; x += 3) {
@@ -797,7 +810,7 @@
           for (var k = 0; k < obstaculos.length; k++) {
             var o = obstaculos[k];
             if (o.x2 + folgaX < x - lt / 2 || o.x1 - folgaX > x + lt / 2) continue;
-            bloq.push([o.y1 - 9 - folgaY, o.y2 + 9 + folgaY]);
+            bloq.push([o.y1 - meia - folgaY, o.y2 + meia + folgaY]);
             if (x >= o.x1 - 1 && x <= o.x2 + 1) cruza = true;
           }
           // o ponto livre (para o centro da caixa) mais perto do meio do traço
@@ -821,7 +834,7 @@
       // Com as linhas perto uma da outra a caixa cobria o pontilhado inteiro:
       // aí ele passa ao lado da caixa (à direita), sempre à vista
       var xl = xs;
-      if (base - topo < 26) {
+      if (base - topo < altC + 8) {
         xl = Math.round(xs + lt / 2 + 5) + 0.5;
         if (xl > ca.right - 2) { xl = Math.round(xs - lt / 2 - 5) + 0.5; }
       }
@@ -830,8 +843,12 @@
       c.fillStyle = cor;
       [topo, base].forEach(function (yy) { c.beginPath(); c.arc(xl, yy, 2.5, 0, Math.PI * 2); c.fill(); });
       // caixa cheia na cor do resultado, texto escuro (como "36.42" e "33.10" no eixo)
-      c.fillRect(Math.round(xs - lt / 2), yt - 9, lt, 18);
-      c.fillStyle = "#0B1420"; c.textBaseline = "middle"; c.textAlign = "center"; c.fillText(total, xs, yt + 0.5);
+      c.fillRect(Math.round(xs - lt / 2), yt - meia, lt, altC);
+      c.fillStyle = "#0B1420"; c.textBaseline = "middle"; c.textAlign = "center";
+      if (txt3) {
+        c.fillText(total, xs, yt - 6.5);
+        c.font = "600 9.5px 'Segoe UI', Roboto, sans-serif"; c.fillText(txt3, xs, yt + 7.5);
+      } else c.fillText(total, xs, yt + 0.5);
       c.restore();
       return;
     }
@@ -840,8 +857,11 @@
     var larg1 = c.measureText(txt).width;
     c.font = "600 9.5px 'Segoe UI', Roboto, sans-serif";
     var larg2 = txt2 ? c.measureText(txt2).width : 0;
-    var larg = Math.max(larg1, larg2) + 16, alt = txt2 ? 34 : 22;
+    var larg3 = txt3 ? c.measureText(txt3).width : 0;
+    var nLin = 1 + (txt2 ? 1 : 0) + (txt3 ? 1 : 0);
+    var larg = Math.max(larg1, larg2, larg3) + 16, alt = 22 + (nLin - 1) * 13;
     var xc = ca.left + ca.width * 0.62;
+    xc = Math.min(ca.right - larg / 2 - 4, Math.max(ca.left + larg / 2 + 4, xc));
     // traço vertical entre as linhas
     c.strokeStyle = cor; c.lineWidth = 1.2; c.setLineDash([3, 3]);
     c.beginPath(); c.moveTo(xc, topo); c.lineTo(xc, base); c.stroke(); c.setLineDash([]);
@@ -854,12 +874,12 @@
     c.fillStyle = dif >= 0 ? "rgba(34,227,154,0.14)" : "rgba(255,77,122,0.16)"; c.fillRect(xb, ym - alt / 2, larg, alt);
     c.strokeStyle = cor; c.lineWidth = 1; c.strokeRect(xb + 0.5, ym - alt / 2 + 0.5, larg - 1, alt - 1);
     c.fillStyle = cor; c.textBaseline = "middle"; c.textAlign = "center";
-    if (txt2) {
-      c.font = "700 11px 'Segoe UI', Roboto, sans-serif"; c.fillText(txt, xc, ym - 6);
-      c.font = "600 9.5px 'Segoe UI', Roboto, sans-serif"; c.globalAlpha = 0.85; c.fillText(txt2, xc, ym + 8); c.globalAlpha = 1;
-    } else {
-      c.font = "700 11px 'Segoe UI', Roboto, sans-serif"; c.fillText(txt, xc, ym + 0.5);
-    }
+    // linhas: resultado; diferença por cota (ações); quantidade × valor unitário = total
+    var y0 = ym - (nLin - 1) * 6.5;
+    c.font = "700 11px 'Segoe UI', Roboto, sans-serif"; c.fillText(txt, xc, y0 + 0.5);
+    c.font = "600 9.5px 'Segoe UI', Roboto, sans-serif"; c.globalAlpha = 0.85;
+    [txt2, txt3].filter(Boolean).forEach(function (t, i) { c.fillText(t, xc, y0 + 13 * (i + 1) + 1); });
+    c.globalAlpha = 1;
     c.restore();
   }
 
@@ -944,7 +964,7 @@
         // caixa com a diferença entre o preço atual e o valor de compra,
         // entre as duas linhas tracejadas, ligada a elas por um traço vertical
         id: "diferencaCompra",
-        afterDatasetsDraw: function (grafico) { desenharDiferencaCompra(grafico, precoAtual, precoMedio, Number(opcoes.quantidade) || 0); }
+        afterDatasetsDraw: function (grafico) { desenharDiferencaCompra(grafico, precoAtual, precoMedio, Number(opcoes.quantidade) || 0, false, null, { qtd: Number(opcoes.quantidade) || 0, unit: precoAtual }); }
       }] : []).concat(precoAtual > 0 ? [{
         id: "rotuloAtual",
         afterDatasetsDraw: function (grafico) {
@@ -1276,7 +1296,7 @@
               obst.push({ x1: barra.x - 8, x2: barra.x + 8, y1: yn - 8, y2: yn + 8 });
             }
           });
-          desenharDiferencaCompra(g, opcoes.linhaAtual, opcoes.linhaCompra, Number(opcoes.quantidade) || 0, true, obst);
+          desenharDiferencaCompra(g, opcoes.linhaAtual, opcoes.linhaCompra, Number(opcoes.quantidade) || 0, true, obst, { qtd: Number(opcoes.quantidade) || 0, unit: opcoes.linhaAtual });
         }
       } : { id: "semDiferenca" },
       {
@@ -1821,9 +1841,18 @@
         borderColor: CORES.laranja, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, fill: false
       });
     }
+    // caixa "Resultado" entre o Valor Aplicado e o valor atual (último ponto),
+    // como no gráfico das ações; com cotas, embaixo: cotas × valor da cota = total
+    var ultimo = historico.length ? Number(historico[historico.length - 1].valor) || 0 : 0;
+    var cotas = Number(opcoes.quantidade) || 0;
+    var plugResultado = referencia > 0 && ultimo > 0 ? [{
+      id: "resultadoInvestimento",
+      afterDatasetsDraw: function (g) { desenharDiferencaCompra(g, ultimo, referencia, 0, false, null, { qtd: cotas, unit: cotas > 0 ? ultimo / cotas : 0 }); }
+    }] : [];
     instancias[canvasId] = new Chart(ctx, {
       type: "line",
       data: { labels: historico.map(function (p) { return new Date(p.data + "T00:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }); }), datasets: datasets },
+      plugins: plugResultado,
       options: {
         responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
         onClick: function (evt, elementos) {
