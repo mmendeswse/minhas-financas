@@ -768,7 +768,8 @@
   //   300 ×  9.930,00 10.926,00    +996,00      ← a quantidade toda
   // (ações: por ação; investimentos: por cota, ou só os totais sem cotas)
   function linhasResultado(precoAtual, precoMedio, qtdDif, conta, ponto) {
-    var n = function (v) { return ponto ? v.toFixed(2) : moeda(v); };
+    // sempre em reais com o cifrão (R$ 33,10), também no gráfico de velas
+    var n = function (v) { return moeda(v); };
     var dif = precoAtual - precoMedio, pctDif = precoMedio ? (dif / precoMedio) * 100 : 0;
     var sinal = dif >= 0 ? "+" : "−";
     var sn = function (v) { return sinal + n(Math.abs(v)); };
@@ -857,6 +858,16 @@
     var c = grafico.ctx;
     c.save();
     var med = medirLinhas(c, linhas);
+    // tela estreita (celular): se a caixa não couber na largura do gráfico,
+    // tudo nela diminui na mesma proporção (letras, colunas e altura)
+    var red = Math.min(1, (ca.width - 8) / med.larg);
+    var escrever = function (x0, larg0, ym) {
+      if (red >= 1) { escreverLinhas(c, linhas, x0, larg0, ym); return; }
+      c.save(); c.translate(x0, ym); c.scale(red, red);
+      escreverLinhas(c, linhas, 0, larg0 / red, 0);
+      c.restore();
+    };
+    med = { larg: med.larg * red, alt: med.alt * red };
     if (soTotal) {
       // gráfico de velas: caixa cheia na cor do resultado, números com ponto
       // como as etiquetas do eixo (ex.: "36.42"), perto da borda direita,
@@ -911,7 +922,7 @@
       // caixa cheia na cor do resultado, texto escuro
       c.fillRect(Math.round(xs - lt / 2), yt - meia, lt, altC);
       c.fillStyle = "#0B1420";
-      escreverLinhas(c, linhas, Math.round(xs - lt / 2), lt, yt);
+      escrever(Math.round(xs - lt / 2), lt, yt);
       c.restore();
       return;
     }
@@ -930,7 +941,7 @@
     c.fillStyle = dif >= 0 ? "rgba(34,227,154,0.14)" : "rgba(255,77,122,0.16)"; c.fillRect(xb, ym - alt / 2, larg, alt);
     c.strokeStyle = cor; c.lineWidth = 1; c.strokeRect(xb + 0.5, ym - alt / 2 + 0.5, larg - 1, alt - 1);
     c.fillStyle = cor;
-    escreverLinhas(c, linhas, xb, larg, ym);
+    escrever(xb, larg, ym);
     c.restore();
   }
 
