@@ -800,16 +800,23 @@
     FONTE_ICONE = "11px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
   // a última linha (a quantidade toda) vai em negrito mais forte
   function fonteLinha(t, i) { return i < 0 ? FONTE_RES_CAB : (i === t.linhas.length - 1 ? FONTE_RES_F : FONTE_RES); }
+  // "+R$ 768,63" → ["+R$", "768,63"]: o cifrão vai numa coluna própria, para os
+  // R$ ficarem alinhados uns embaixo dos outros (o número continua à direita)
+  var RE_CIFRAO = /^([+\u2212-]?R\$)[\s\u00a0]*(.*)$/;
   function medirLinhas(c, t) {
-    var cols = [0, 0, 0, 0];
+    var cols = [0, 0, 0, 0], pre = [0, 0, 0, 0], num = [0, 0, 0, 0], gap = 0;
     [t.cab].concat(t.linhas).forEach(function (l, i) {
       c.font = fonteLinha(t, i - 1);
+      if (i && !gap) gap = c.measureText(" ").width;
       l.forEach(function (x, k) {
         if (i === 0 && k === 0) { c.font = FONTE_ICONE; cols[0] = Math.max(cols[0], c.measureText(x).width); c.font = fonteLinha(t, -1); return; }
-        cols[k] = Math.max(cols[k], c.measureText(x).width);
+        var m = i && k ? RE_CIFRAO.exec(x) : null;
+        if (m) { pre[k] = Math.max(pre[k], c.measureText(m[1]).width); num[k] = Math.max(num[k], c.measureText(m[2]).width); }
+        else cols[k] = Math.max(cols[k], c.measureText(x).width);
       });
     });
-    t.cols = cols;
+    for (var k = 1; k < 4; k++) if (pre[k]) cols[k] = Math.max(cols[k], pre[k] + gap + num[k]);
+    t.cols = cols; t.pre = pre; t.num = num; t.gap = gap;
     return { larg: cols.reduce(function (a, b) { return a + b; }, 0) + ESP_COL * 3 + 16, alt: (t.linhas.length + 1) * ALT_LINHA + 6 };
   }
   function escreverLinhas(c, t, xb, larg, ym) {
@@ -829,7 +836,13 @@
           return;
         }
         c.globalAlpha = i === 0 ? 0.7 : (i === todas.length - 1 ? 1 : 0.9);
-        c.fillText(txt, x, y);
+        var m = i && k && t.pre && t.pre[k] ? RE_CIFRAO.exec(txt) : null;
+        if (m) {
+          // "R$" (com o sinal na frente) logo antes do número mais largo da coluna,
+          // todos na mesma posição; o número alinhado à direita
+          c.fillText(m[1], x - t.num[k] - t.gap, y);
+          c.fillText(m[2], x, y);
+        } else c.fillText(txt, x, y);
       });
     });
     c.globalAlpha = 1;
