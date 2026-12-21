@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.828";
+  const VERSAO_APP = "3.6.830";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3260,10 +3260,29 @@
     if (!d.metas.length) return;
     const itens = d.metas.map((m) => ({ m, v: valorMetaMostrado(m, false, mes || null) }));
     const total = itens.reduce((t, x) => t + x.v, 0), objetivo = d.metas.reduce((t, m) => t + Number(m.objetivo || 0), 0);
-    const linha = (r, v, c) => `<div class="kv"><span class="dim">${r}</span><b class="${c || ""}">${v}</b></div>`;
-    const linhas = itens.map((x) => linha(nomeMeta(x.m), brl(x.v))).join("") + linha("Total guardado", brlSinal(total), corSinal(total));
+    // cada linha leva até a meta na guia Metas; o total leva à guia
+    const linha = (r, v, c, idMeta) => `<button type="button" class="kv kv-link" data-ir-meta="${idMeta == null ? "" : esc(String(idMeta))}" title="Ver na guia Metas"><span class="dim">${r}</span><b class="${c || ""}">${v}</b></button>`;
+    const linhas = itens.map((x) => linha(nomeMeta(x.m), brl(x.v), "", x.m.id)).join("") + linha("Total guardado", brlSinal(total), corSinal(total));
     painelSimples(`Total guardado nas metas${mes ? " · " + rotMes(mes) : ""}`, objetivo ? (total / objetivo) * 100 : 0,
-      "do objetivo de todas as metas juntas", "soma do valor guardado em cada meta", linhas, "metas");
+      "do objetivo de todas as metas juntas", "soma do valor guardado em cada meta", linhas, "metas", false);   // sem Abrir/Fechar
+    document.querySelectorAll("#modal [data-ir-meta]").forEach((el) => { el.onclick = () => irParaMeta(el.dataset.irMeta); });
+  }
+  // abre a guia Metas e destaca a meta tocada por um instante
+  function irParaMeta(id) {
+    fecharModal();
+    navegarPara("metas");
+    if (!id) return;
+    const alvo = document.querySelector(`#conteudo .meta-item[data-id="${CSS.escape(String(id))}"]`);
+    if (!alvo) return;
+    alvo.scrollIntoView({ behavior: "smooth", block: "center" });
+    alvo.classList.remove("meta-destaque"); void alvo.offsetWidth; alvo.classList.add("meta-destaque");
+    setTimeout(() => alvo.classList.remove("meta-destaque"), 2600);
+  }
+  // abre o Dashboard já no mês tocado (AAAA-MM)
+  function irParaMesDash(mes) {
+    fecharModal();
+    navegarPara("dashboard");
+    if (/^\d{4}-\d{2}$/.test(mes || "")) selecionarMesDash(mes);
   }
   function itemMetaHtml(m, sempreAtual, mesPass) {
     {
@@ -3491,8 +3510,13 @@
       <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span>${lista.some((f) => f.tipo === "recesso") ? '<span><i class="fer-ponto recesso"></i>Recesso</span>' : ""}<span><i class="fer-ponto mov-e"></i>Entrada</span><span><i class="fer-ponto mov-d"></i>Despesa</span></div>
       ${listaFeriadosHtml(lista, mi)}
       </div><div class="calf-col calf-col-lanc">${lancamentosMesHtml(mesIso)}</div></div>`, "calf");
-    // fundo do topo: efeitos leves do tema do mês (neve, confete, fogos...)
-    if (window.Festa && window.Festa.fundoAnimado) window.Festa.fundoAnimado(document.querySelector("#modal .calf-fundo"), mi, ano);
+    // fundo do topo: efeitos do tema do mês (neve, confete, fogos...) só no
+    // próprio dia do feriado ou do ponto facultativo (hoje é um deles e o
+    // calendário está no mês de hoje);
+    // nos outros dias o topo fica sem animação
+    const hojeEhFeriado = hoje.getFullYear() === ano && hoje.getMonth() === mi &&
+      lista.some((f) => (f.tipo === "feriado" || f.tipo === "ponto") && hoje.getDate() >= f.d1 && hoje.getDate() <= f.d2);
+    if (hojeEhFeriado && window.Festa && window.Festa.fundoAnimado) window.Festa.fundoAnimado(document.querySelector("#modal .calf-fundo"), mi, ano);
     document.querySelectorAll("#modal .calf-dia[data-dia]").forEach((c) => {
       c.onclick = (ev) => { ev.stopPropagation(); mostrarBalaoFeriado(c, itensDoDia(lista, +c.dataset.dia), mi, lancsDia(+c.dataset.dia)); };
     });
@@ -9386,17 +9410,21 @@
     const hist = histEvolucao(DADOS, meses, ano, anoTodo);
     if (hist.length < 2) return;
     const ini = hist[0], fim = hist[hist.length - 1], dif = fim.valor - ini.valor;
-    const linha = (r, v, c) => `<div class="kv"><span class="dim">${r}</span><b class="${c || ""}">${v}</b></div>`;
+    // as linhas dos meses abrem o Dashboard naquele mês
+    const linha = (r, v, c, mes) => mes ? `<button type="button" class="kv kv-link" data-ir-mes="${mes}" title="Abrir este mês no Dashboard"><span class="dim">${r}</span><b class="${c || ""}">${v}</b></button>`
+      : `<div class="kv"><span class="dim">${r}</span><b class="${c || ""}">${v}</b></div>`;
+    const mesDe = (h) => String(h.data).slice(0, 7);
     // só o nome do mês ("Fevereiro"); o ano aparece apenas se o período passar de um ano
     const umAno = new Set(hist.map((h) => String(h.data).slice(0, 4))).size === 1;
     const nome = (h) => { const t = new Date(String(h.data).slice(0, 10) + "T12:00:00").toLocaleDateString("pt-BR", umAno ? { month: "long" } : { month: "long", year: "numeric" }); return t.charAt(0).toUpperCase() + t.slice(1) + (h.hoje ? " (hoje)" : ""); };
-    const linhas = linha("Começo · " + fmtData(String(ini.data).slice(0, 10)), brlSinal(ini.valor)) +
-      hist.slice(1).map((h, i) => { const d1 = h.valor - hist[i].valor; return linha(`<span class="kv-rot-delta"><span>${nome(h)}</span><span class="delta-mes ${corSinal(d1)}"><span class="seta-delta">${d1 >= 0 ? "▲" : "▼"}</span><span class="col-delta">${brlSinal(d1)}</span></span></span>`, brlSinal(h.valor)); }).join("") +
+    const linhas = linha("Começo · " + fmtData(String(ini.data).slice(0, 10)), brlSinal(ini.valor), "", mesDe(ini)) +
+      hist.slice(1).map((h, i) => { const d1 = h.valor - hist[i].valor; return linha(`<span class="kv-rot-delta"><span>${nome(h)}</span><span class="delta-mes ${corSinal(d1)}"><span class="seta-delta">${d1 >= 0 ? "▲" : "▼"}</span><span class="col-delta">${brlSinal(d1)}</span></span></span>`, brlSinal(h.valor), "", mesDe(h)); }).join("") +
       linha("Variação no período", brlSinal(dif), corSinal(dif));
     const rot = meses ? `${meses} meses de ${ano}` : anoTodo ? `ano inteiro de ${ano}` : "todo histórico";
     painelSimples(`Patrimônio no período · ${rot}`, ini.valor ? (dif / Math.abs(ini.valor)) * 100 : 0,
       dif >= 0 ? "de crescimento do patrimônio no período" : "de queda do patrimônio no período", "patrimônio no fim − patrimônio no começo do período",
-      linhas, "relatorios");
+      linhas, "relatorios", false);   // sem os botões Abrir/Fechar: fecha tocando fora ou no Esc
+    document.querySelectorAll("#modal [data-ir-mes]").forEach((el) => { el.onclick = () => irParaMesDash(el.dataset.irMes); });
   }
 
 
