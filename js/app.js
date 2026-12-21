@@ -3510,8 +3510,12 @@
       <div class="calf-legenda"><span><i class="fer-ponto feriado"></i>Feriado</span><span><i class="fer-ponto ponto"></i>Ponto Facultativo</span>${lista.some((f) => f.tipo === "recesso") ? '<span><i class="fer-ponto recesso"></i>Recesso</span>' : ""}<span><i class="fer-ponto mov-e"></i>Entrada</span><span><i class="fer-ponto mov-d"></i>Despesa</span></div>
       ${listaFeriadosHtml(lista, mi)}
       </div><div class="calf-col calf-col-lanc">${lancamentosMesHtml(mesIso)}</div></div>`, "calf");
-    // fundo do topo: efeitos leves do tema do mês (neve, confete, fogos...)
-    if (window.Festa && window.Festa.fundoAnimado) window.Festa.fundoAnimado(document.querySelector("#modal .calf-fundo"), mi, ano);
+    // fundo do topo: efeitos do tema do mês (neve, confete, fogos...) só no
+    // próprio dia do feriado (hoje é feriado e o calendário está no mês de hoje);
+    // nos outros dias o topo fica sem animação
+    const hojeEhFeriado = hoje.getFullYear() === ano && hoje.getMonth() === mi &&
+      lista.some((f) => f.tipo === "feriado" && hoje.getDate() >= f.d1 && hoje.getDate() <= f.d2);
+    if (hojeEhFeriado && window.Festa && window.Festa.fundoAnimado) window.Festa.fundoAnimado(document.querySelector("#modal .calf-fundo"), mi, ano);
     document.querySelectorAll("#modal .calf-dia[data-dia]").forEach((c) => {
       c.onclick = (ev) => { ev.stopPropagation(); mostrarBalaoFeriado(c, itensDoDia(lista, +c.dataset.dia), mi, lancsDia(+c.dataset.dia)); };
     });
