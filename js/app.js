@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.828";
+  const VERSAO_APP = "3.6.829";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -9396,7 +9396,7 @@
     const rot = meses ? `${meses} meses de ${ano}` : anoTodo ? `ano inteiro de ${ano}` : "todo histórico";
     painelSimples(`Patrimônio no período · ${rot}`, ini.valor ? (dif / Math.abs(ini.valor)) * 100 : 0,
       dif >= 0 ? "de crescimento do patrimônio no período" : "de queda do patrimônio no período", "patrimônio no fim − patrimônio no começo do período",
-      linhas, "relatorios");
+      linhas, "relatorios", false);   // sem os botões Abrir/Fechar: fecha tocando fora ou no Esc
   }
 
 
