@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.825";
+  const VERSAO_APP = "3.6.827";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -10480,7 +10480,7 @@
         const inv = achar(d.investimentos, ROTA.param);
         const h = inv ? historicoGraficoInvestimento(inv) : [];
         if (h.length >= 2) G.renderEvolucaoValor("graf-valor-investimento", filtrarPeriodo(h, periodoGrafico).map((pt) => ({ ...pt, valor: liquidoInvestimentoEm(inv, pt.valor, pt.data) })), Number(inv.valorInvestido || 0), "Valor Aplicado",
-          { aoClicar: (ponto, idx, lista) => explicarPontoInvestimento(inv, ponto, idx, lista) });
+          { quantidade: Number(inv.quantidade) || 0, aoClicar: (ponto, idx, lista) => explicarPontoInvestimento(inv, ponto, idx, lista) });
         break;
       }
       case "detalhe-acao": {
