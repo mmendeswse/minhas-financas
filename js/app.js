@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.818";
+  const VERSAO_APP = "3.6.820";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3242,11 +3242,32 @@
 
   // uma meta como no quadro Metas do Dashboard (usado também nos quadros da guia Metas)
   // sempreAtual: na guia Metas (sem filtro de período) mostra sempre o valor de hoje
+  // valor guardado que o bloco da meta mostra (o mesmo usado no total do quadro Metas)
+  function valorMetaMostrado(m, sempreAtual, mesPass) {
+    // fora de "Atual", os valores e a barra mostram como a meta estava no começo do período escolhido
+    const naHoje = sempreAtual === true || ((periodoMetas === 12 || periodoMetas === 0) && dataRefAnoMetas() === hojeISO());
+    return mesPass ? valorMetaEm(m, fimDoMes(mesPass)) : naHoje ? Number(m.atual || 0) : valorMetaEm(m, dataInicioPeriodoMetas(m));
+  }
+  // total guardado em todas as metas, no cabeçalho do quadro Metas do Dashboard
+  // (no mesmo estilo do total de Saldo bancos e Composição patrimônio)
+  function pillTotalMetas(d, mes) {
+    if (!d.metas.length) return "";
+    const total = d.metas.reduce((t, m) => t + valorMetaMostrado(m, false, mes), 0);
+    return `<button class="pill-periodo clicavel ${corSinal(total)}" data-acao="explicar-total-metas" data-mes="${esc(mes || "")}" title="Ver quanto está guardado em cada meta">${brlSinal(total)}</button>`;
+  }
+  function explicarTotalMetas(mes) {
+    const d = DADOS;
+    if (!d.metas.length) return;
+    const itens = d.metas.map((m) => ({ m, v: valorMetaMostrado(m, false, mes || null) }));
+    const total = itens.reduce((t, x) => t + x.v, 0), objetivo = d.metas.reduce((t, m) => t + Number(m.objetivo || 0), 0);
+    const linha = (r, v, c) => `<div class="kv"><span class="dim">${r}</span><b class="${c || ""}">${v}</b></div>`;
+    const linhas = itens.map((x) => linha(nomeMeta(x.m), brl(x.v))).join("") + linha("Total guardado", brlSinal(total), corSinal(total));
+    painelSimples(`Total guardado nas metas${mes ? " · " + rotMes(mes) : ""}`, objetivo ? (total / objetivo) * 100 : 0,
+      "do objetivo de todas as metas juntas", "soma do valor guardado em cada meta", linhas, "metas");
+  }
   function itemMetaHtml(m, sempreAtual, mesPass) {
     {
-      // fora de "Atual", os valores e a barra mostram como a meta estava no começo do período escolhido
-      const naHoje = sempreAtual === true || ((periodoMetas === 12 || periodoMetas === 0) && dataRefAnoMetas() === hojeISO());
-      const valor = mesPass ? valorMetaEm(m, fimDoMes(mesPass)) : naHoje ? Number(m.atual || 0) : valorMetaEm(m, dataInicioPeriodoMetas(m));
+      const valor = valorMetaMostrado(m, sempreAtual, mesPass);
       const objetivo = Number(m.objetivo || 0);
       const p = objetivo > 0 ? Math.min(100, (valor / objetivo) * 100) : 0;
       const st = mesPass ? situacaoMetaMes(m, mesPass) : situacaoMeta(m);
@@ -4850,7 +4871,7 @@
             </div>
             <div class="legenda">${legendaComp}</div>
           </div>`)}</div>
-        <div class="c4 dash-metas">${card("", "Metas", resumoMetas(d, mesPassado ? mesDash : null), "", metasMini(d, mesPassado ? mesDash : null))}</div>
+        <div class="c4 dash-metas">${card("", "Metas", resumoMetas(d, mesPassado ? mesDash : null), pillTotalMetas(d, mesPassado ? mesDash : null), metasMini(d, mesPassado ? mesDash : null))}</div>
       </div>
 
       <!-- Receitas x despesas na largura toda -->
@@ -10597,6 +10618,7 @@
         case "leg-graf": alternarLegendaGraf(b); break;
         case "depositar-banco": abrirModalValorBanco(); break;
         case "exportar-pdf-mes": abrirExportarPdf(); break;
+        case "explicar-total-metas": explicarTotalMetas(b.dataset.mes || null); break;
         case "explicar-periodo-evo": explicarPeriodoEvo(Number(b.dataset.meses) || 0, b.dataset.ano, b.dataset.anotodo === "1"); break;
         // textos de baixo dos quadros do topo do Dashboard: cada um abre o seu quadro
         case "kpi-sub":
