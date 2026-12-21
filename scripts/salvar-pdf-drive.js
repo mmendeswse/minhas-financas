@@ -7,7 +7,7 @@
  *  3. abre o próprio app num navegador sem tela, com esses dados, e gera o
  *     PDF com a mesma função do botão PDF (Configurações › Backup Dados);
  *  4. salva o PDF na pasta do Drive escolhida no app (a mesma dos backups,
- *     que vem nos dados: config.drivePasta), com o nome "Relatório AAAA/MM.pdf".
+ *     que vem nos dados: config.drivePasta), com o nome "Relatório AAAA-MM.pdf".
  *     Se o arquivo do mês já existe na pasta, ele é atualizado.
  *
  * O acesso ao Drive é o mesmo tipo do backup (drive.file: só arquivos e
@@ -149,7 +149,9 @@ async function salvarNoDrive(pdf, nome, idPasta) {
     console.log(`Hoje (${hoje}) não é o último dia do mês: nada a salvar.`);
     return;
   }
-  const mes = /^\d{4}-\d{2}$/.test(process.env.MF_MES || "") ? process.env.MF_MES : hoje.slice(0, 7);
+  // mês pedido na mão ("2026-1" vira "2026-01"); sem pedido, o mês de hoje
+  const pedido = String(process.env.MF_MES || "").trim().match(/^(\d{4})[-/](\d{1,2})$/);
+  const mes = pedido && +pedido[2] >= 1 && +pedido[2] <= 12 ? `${pedido[1]}-${pedido[2].padStart(2, "0")}` : hoje.slice(0, 7);
   const conta = lerCodigo(process.env.MF_CODIGO_CONTA);
   if (!conta) falhar("O segredo MF_CODIGO_CONTA está vazio ou não é um código da conta (começa com MF1.).");
   const semEnvio = process.env.MF_SEM_ENVIO === "1";
@@ -159,7 +161,7 @@ async function salvarNoDrive(pdf, nome, idPasta) {
   if (!semEnvio && !(pasta && pasta.id)) falhar("Nenhuma pasta do Drive escolhida no app. Abra o app › Configurações › Backup Dados › PDF › Salvar no Google Drive e escolha a pasta.");
   const pdf = await gerarPdf(dados, mes);
   if (pdf.slice(0, 5).toString() !== "%PDF-") falhar("O PDF gerado veio inválido.");
-  const nome = `Relatório ${mes.slice(0, 4)}/${mes.slice(5, 7)}.pdf`;
+  const nome = `Relatório ${mes}.pdf`; // AAAA-MM, mês sempre com 2 dígitos (2026-01)
   console.log(`PDF de ${mes} gerado (${Math.round(pdf.length / 1024)} KB).`);
   if (semEnvio) { fs.writeFileSync(process.env.MF_SAIDA || `relatorio-${mes}.pdf`, pdf); console.log("Teste: nada enviado ao Drive."); return; }
   const atualizado = await salvarNoDrive(pdf, nome, pasta.id);

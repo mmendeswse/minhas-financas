@@ -2,7 +2,7 @@ name: Relatório mensal no Google Drive
 
 # No último dia de cada mês, às 21h de Brasília, gera o relatório do mês em
 # PDF com os dados da conta de sincronização e salva na pasta do Google Drive
-# escolhida no app (a mesma dos backups), com o nome "Relatório AAAA/MM.pdf".
+# escolhida no app (a mesma dos backups), com o nome "Relatório AAAA-MM.pdf".
 # O cron roda nos dias 28 a 31 (horário de Brasília) e o script só salva
 # quando amanhã já é outro mês.
 on:
