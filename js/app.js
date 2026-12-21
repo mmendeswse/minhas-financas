@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.830";
+  const VERSAO_APP = "3.6.831";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3262,8 +3262,8 @@
     const total = itens.reduce((t, x) => t + x.v, 0), objetivo = d.metas.reduce((t, m) => t + Number(m.objetivo || 0), 0);
     // cada linha leva até a meta na guia Metas; o total leva à guia
     const linha = (r, v, c, idMeta) => `<button type="button" class="kv kv-link" data-ir-meta="${idMeta == null ? "" : esc(String(idMeta))}" title="Ver na guia Metas"><span class="dim">${r}</span><b class="${c || ""}">${v}</b></button>`;
-    const linhas = itens.map((x) => linha(nomeMeta(x.m), brl(x.v), "", x.m.id)).join("") + linha("Total guardado", brlSinal(total), corSinal(total));
-    painelSimples(`Total guardado nas metas${mes ? " · " + rotMes(mes) : ""}`, objetivo ? (total / objetivo) * 100 : 0,
+    const linhas = itens.map((x) => linha(nomeMeta(x.m), brl(x.v), "", x.m.id)).join("") + linha("Total Guardado", brlSinal(total), corSinal(total));
+    painelSimples(`Total Guardado nas metas${mes ? " · " + rotMes(mes) : ""}`, objetivo ? (total / objetivo) * 100 : 0,
       "do objetivo de todas as metas juntas", "soma do valor guardado em cada meta", linhas, "metas", false);   // sem Abrir/Fechar
     document.querySelectorAll("#modal [data-ir-meta]").forEach((el) => { el.onclick = () => irParaMeta(el.dataset.irMeta); });
   }

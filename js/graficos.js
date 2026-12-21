@@ -797,7 +797,7 @@
   // (10,5px); a última continua em negrito mais forte
   var FONTE_RES = "700 10.5px 'Segoe UI', Roboto, sans-serif", FONTE_RES_F = "800 10.5px 'Segoe UI', Roboto, sans-serif",
     FONTE_RES_CAB = "700 10.5px 'Segoe UI', Roboto, sans-serif", ALT_LINHA = 14, ESP_COL = 10,
-    FONTE_ICONE = "14px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
+    FONTE_ICONE = "11px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
   // a última linha (a quantidade toda) vai em negrito mais forte
   function fonteLinha(t, i) { return i < 0 ? FONTE_RES_CAB : (i === t.linhas.length - 1 ? FONTE_RES_F : FONTE_RES); }
   function medirLinhas(c, t) {
@@ -823,8 +823,9 @@
         x += t.cols[k] + (k ? ESP_COL : 0);
         // o ícone (1ª coluna do cabeçalho) sai inteiro, sem transparência
         if (i === 0 && k === 0) {
-          // ícone maior, no canto de cima à esquerda, inteiro (sem transparência)
-          c.save(); c.font = FONTE_ICONE; c.globalAlpha = 1; c.textAlign = "left"; c.fillText(txt, xb + 8, y + 1); c.restore();
+          // ícone pequeno (do tamanho das letras), no canto de cima à esquerda, inteiro e
+          // sem invadir a linha de baixo
+          c.save(); c.font = FONTE_ICONE; c.globalAlpha = 1; c.textAlign = "left"; c.fillText(txt, xb + 8, y - 0.5); c.restore();
           return;
         }
         c.globalAlpha = i === 0 ? 0.7 : (i === todas.length - 1 ? 1 : 0.9);
