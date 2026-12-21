@@ -4877,7 +4877,7 @@
       <!-- Receitas x despesas na largura toda -->
       <div class="grid">
         <div class="c12">${card("", "Receitas x despesas", mesDash && mesDash.slice(0, 4) === String(anoRD) && +mesDash.slice(5, 7) < mesesRD ? `até ${rotMes(mesDash)} de ${anoRD}` : `${mesesRD} ${mesesRD === 1 ? "mês" : "meses"} de ${anoRD}`,
-          `<div class="filtro-mes">${LEGENDA_RD}${abasMeses("periodo-rd", mesesRD, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}${pillPeriodoEvo(histEvolucao(d, mesesGraficoRD(), anoRD, false), mesesGraficoRD(), anoRD, false, "pill-depois")}</div>`, `<div class="grafico-cheio" style="padding:8px 14px 12px;height:280px;flex:none"><div class="grafico-cheio-area"><canvas id="graf-receitas-despesas"></canvas></div></div>`)}</div>
+          `<div class="filtro-mes">${LEGENDA_RD}${pillPeriodoEvo(histEvolucao(d, mesesGraficoRD(), anoRD, false), mesesGraficoRD(), anoRD, false, "pill-rd")}${abasMeses("periodo-rd", mesesRD, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}</div>`, `<div class="grafico-cheio" style="padding:8px 14px 12px;height:280px;flex:none"><div class="grafico-cheio-area"><canvas id="graf-receitas-despesas"></canvas></div></div>`)}</div>
       </div>
 
       ${stripKpis([

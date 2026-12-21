@@ -3919,10 +3919,10 @@ button.la-mes.futuro { cursor: pointer; }
 #modal .pdf-mes { margin: 0 0 10px; }
 #modal .pdf-mes select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 /* patrimônio no período logo depois do seletor de período (Receitas x despesas do Dashboard) */
-.card header .pill-periodo.pill-depois { margin: 0 0 0 8px; }
-/* celular: o seletor de período desce para a linha de baixo (order 3); o valor
-   do patrimônio vai junto, logo depois dele, na mesma linha */
+/* Receitas x despesas: o valor do patrimônio do período vem antes do seletor
+   3m/6m/12m, que fica por último; no celular o seletor desce para a linha de
+   baixo (order 3) e o valor desce junto, à esquerda dele, na mesma linha */
 @media (max-width: 760px) {
-  .card header .filtro-mes:has(.pill-depois) .abas-periodo { width: auto; flex: 1 1 0; min-width: 0; }
-  .card header .pill-periodo.pill-depois { order: 4; margin: 6px 0 0 8px; align-self: center; }
+  .card header .filtro-mes:has(.pill-rd) .abas-periodo { width: auto; flex: 1 1 0; min-width: 0; }
+  .card header .pill-periodo.pill-rd { order: 3; margin: 6px 8px 0 0; align-self: center; }
 }
