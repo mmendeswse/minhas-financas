@@ -793,10 +793,12 @@
   }
   // ações: saco de dinheiro (lucro) / dinheiro voando (prejuízo); investimentos: 📈 / 📉
   var ICONE_ACAO = function (lucro) { return lucro ? "💰" : "💸"; };
-  var FONTE_RES = "600 9.5px 'Segoe UI', Roboto, sans-serif", FONTE_RES_F = "800 10.5px 'Segoe UI', Roboto, sans-serif",
-    FONTE_RES_CAB = "600 8.5px 'Segoe UI', Roboto, sans-serif", ALT_LINHA = 13, ESP_COL = 10,
-    FONTE_ICONE = "13px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
-  // a última linha (a quantidade toda) vai em negrito; o cabeçalho, pequeno
+  // cabeçalho, linha de 1 unidade e linha da quantidade toda no mesmo tamanho
+  // (10,5px); a última continua em negrito mais forte
+  var FONTE_RES = "700 10.5px 'Segoe UI', Roboto, sans-serif", FONTE_RES_F = "800 10.5px 'Segoe UI', Roboto, sans-serif",
+    FONTE_RES_CAB = "700 10.5px 'Segoe UI', Roboto, sans-serif", ALT_LINHA = 14, ESP_COL = 10,
+    FONTE_ICONE = "14px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
+  // a última linha (a quantidade toda) vai em negrito mais forte
   function fonteLinha(t, i) { return i < 0 ? FONTE_RES_CAB : (i === t.linhas.length - 1 ? FONTE_RES_F : FONTE_RES); }
   function medirLinhas(c, t) {
     var cols = [0, 0, 0, 0];

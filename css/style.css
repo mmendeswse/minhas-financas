@@ -3926,3 +3926,12 @@ button.la-mes.futuro { cursor: pointer; }
   .card header .filtro-mes:has(.pill-rd) .abas-periodo { width: auto; flex: 1 1 0; min-width: 0; }
   .card header .pill-periodo.pill-rd { order: 3; margin: 6px 8px 0 0; align-self: center; }
 }
+
+/* janelas "Total guardado nas metas" e "Patrimônio no período": a linha é um
+   botão que leva à meta (guia Metas) ou ao mês (Dashboard) */
+button.kv.kv-link { width: 100%; background: none; border: 0; border-top: 1px solid var(--linha); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.kv.kv-link:first-child { border-top: none; }
+button.kv.kv-link:hover, button.kv.kv-link:focus-visible { background: var(--painel-2); }
+/* meta aberta a partir do total guardado: destaque por um instante */
+@keyframes destaque-meta { 0%, 60% { box-shadow: 0 0 0 2px var(--cy), 0 0 18px rgba(0,229,255,.35); } 100% { box-shadow: none; } }
+.meta-item.meta-destaque { animation: destaque-meta 2.6s ease-out; }
