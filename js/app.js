@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.821";
+  const VERSAO_APP = "3.6.822";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -7442,7 +7442,7 @@
       <div class="grid g-top">
         <div class="c12">${card("", `<span title="${esc(inv.nome)}">${esc(nomeCurtoInvestimento(inv.nome))}</span>${seloTipoInvestimento(inv)}`,
           `${esc(inv.emissor || "emissor não informado")}${inv.indexador ? " · " + esc(inv.indexador) + (inv.taxaContratada ? " " + f2(inv.taxaContratada) + "%" : "") : ""}`,
-          `${abasPeriodo(true)}<button class="btn primario btn-icone" data-acao="editar-investimento" data-id="${inv.id}" title="Editar investimento" aria-label="Editar investimento"><span class="rot-oculto">Editar</span></button>`,
+          `${abasPeriodo()}<button class="btn primario btn-icone" data-acao="editar-investimento" data-id="${inv.id}" title="Editar investimento" aria-label="Editar investimento"><span class="rot-oculto">Editar</span></button>`,
           hist.length >= 2
             ? `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-valor-investimento"></canvas></div>`
             : `<div class="empty">Ainda não há histórico suficiente para o gráfico.<br>Cada importação do extrato (ou edição do valor atual) acrescenta um ponto na linha.</div>`)}</div>
@@ -9464,9 +9464,9 @@
     if (indAcao.mm21) sob.push({ valores: IND.mms(fech, 21), cor: COR_IND.mm21, rotulo: "MMA 21" });
     return sob;
   }
-  // semLongos: sem "6 meses" (detalhe das ações e dos investimentos)
-  function abasPeriodo(semLongos) {
-    return `<div class="abas abas-periodo">${PERIODOS_GRAFICO.filter((op) => !semLongos || op.chave !== "180d").map((op) =>
+  // detalhe das ações e dos investimentos têm as mesmas 6 opções da aba Ações
+  function abasPeriodo() {
+    return `<div class="abas abas-periodo">${PERIODOS_GRAFICO.map((op) =>
       `<button class="${periodoGrafico === op.chave ? "ativo" : ""}" data-acao="periodo-grafico" data-periodo="${op.chave}">${op.rotulo}</button>`).join("")}</div>`;
   }
 
@@ -9480,7 +9480,7 @@
       <button class="voltar" data-acao="ir" data-secao="acoes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES.voltar}</svg>Voltar para Ações</button>
       <div class="grid g-top">
         <div class="c12">${card("", `${esc(a.ticker)} <span class="selo-tag ${classeSelo(a.categoria || "Ação").replace(" selo-mercado", "")}">${esc(a.categoria || "Ação")}</span>`, esc(a.empresa),
-          `${botoesIndicadores()}${abasPeriodo(true)}<button class="btn primario btn-icone" data-acao="editar-acao" data-id="${a.id}" title="Editar ação" aria-label="Editar ação"><span class="rot-oculto">Editar</span></button>`,
+          `${botoesIndicadores()}${abasPeriodo()}<button class="btn primario btn-icone" data-acao="editar-acao" data-id="${a.id}" title="Editar ação" aria-label="Editar ação"><span class="rot-oculto">Editar</span></button>`,
           `<div class="grafico-acao-area grafico-tela-cheia"><canvas id="graf-preco-acao"></canvas></div>`)}</div>
       </div>
     `;
