@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.817";
+  const VERSAO_APP = "3.6.818";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -2007,10 +2007,8 @@
         ${op("exp_arquivo", "💾", "Baixar arquivo", "salva o arquivo .json neste aparelho")}
       </div>
       ${linhaPastaDrive("exp_trocar")}
-      <p class="sy-erro" role="alert"></p>
-      <div class="modal-acoes"><button class="btn" id="exp_cancelar">Cancelar</button></div>`);
+      <p class="sy-erro" role="alert"></p>`);
     const m = document.getElementById("modal"), err = m.querySelector(".sy-erro");
-    m.querySelector("#exp_cancelar").onclick = fecharModal;
     const bTrocar = m.querySelector("#exp_trocar");
     if (bTrocar) bTrocar.onclick = () => trocarPastaDrive(err, abrirEscolhaExportar);
     m.querySelector("#exp_arquivo").onclick = () => { fecharModal(); exportarArquivo(); };
@@ -2042,10 +2040,8 @@
         ${window.Drive && Drive.disponivel() ? op("drive", "☁️", "Google Drive", `um backup salvo pelo sistema na pasta “${Drive.nomePasta()}” do seu Drive — substitui os dados atuais (pede confirmação)`) : ""}
         ${op("inputImportarPdf", "🟣", "Nubank", "Extrato de Custódia (PDF): investimentos e ações")}
         ${op("inputImportarRelatorio", "🟠", "ICL", "relatório do Instituto Conhecimento Liberta (PDF): atualiza a guia Bolsa")}
-      </div>
-      <div class="modal-acoes"><button class="btn" id="imp_cancelar">Cancelar</button></div>`);
+      </div>`);
     const m = document.getElementById("modal");
-    m.querySelector("#imp_cancelar").onclick = fecharModal;
     if (window.Drive) Drive.preparar();
     m.querySelectorAll(".imp-opcao").forEach((b) => { b.onclick = () => {
       if (b.dataset.input === "drive") { abrirImportarDrive(); return; }
@@ -2058,10 +2054,8 @@
       <p class="campo ajuda" style="margin-top:0" id="imp_drive_pasta">Backups na pasta “${esc(Drive.nomePasta())}” do seu Drive.</p>
       <div class="imp-opcoes" id="imp_drive_lista"><p class="dim">Buscando os backups…</p></div>
       ${linhaPastaDrive("imp_trocar")}
-      <p class="sy-erro" role="alert"></p>
-      <div class="modal-acoes"><button class="btn" id="imp_cancelar">Cancelar</button></div>`);
+      <p class="sy-erro" role="alert"></p>`);
     const m = document.getElementById("modal"), lista = m.querySelector("#imp_drive_lista"), err = m.querySelector(".sy-erro");
-    m.querySelector("#imp_cancelar").onclick = fecharModal;
     const bTrocarImp = m.querySelector("#imp_trocar");
     if (bTrocarImp) bTrocarImp.onclick = () => trocarPastaDrive(m.querySelector(".sy-erro"), abrirImportarDrive);
     const erro = (e) => {
@@ -9705,11 +9699,9 @@
         ${comDrive ? op("pdf_drive", "☁️", "Salvar no Google Drive", textoPastaDrive()) : op("pdf_baixar", "💾", "Baixar PDF", "salva o arquivo neste aparelho")}
       </div>
       ${comDrive ? linhaPastaDrive("pdf_trocar") : ""}
-      <p class="sy-erro" role="alert"></p>
-      <div class="modal-acoes"><button class="btn" id="pdf_cancelar">Cancelar</button></div>`);
+      <p class="sy-erro" role="alert"></p>`);
     const m = document.getElementById("modal"), err = m.querySelector(".sy-erro");
     const mesEscolhido = () => m.querySelector("#f_mesPdf").value || mes;
-    m.querySelector("#pdf_cancelar").onclick = fecharModal;
     const bTrocar = m.querySelector("#pdf_trocar");
     if (bTrocar) bTrocar.onclick = () => trocarPastaDrive(err, abrirExportarPdf);
     const bBaixar = m.querySelector("#pdf_baixar");
