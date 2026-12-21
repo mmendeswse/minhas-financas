@@ -761,53 +761,58 @@
   // Preço Atual e Preço Compra no eixo (gráfico de velas)
   // obstaculos (velas): retângulos { x1, x2, y1, y2 } em pixels que a caixa não
   // pode cobrir — a posição do traço e da caixa é escolhida para evitá-los
-  // conta: { qtd, compra, atual, rotCompra } → a caixa vira uma pequena conta,
-  // com os totais alinhados à direita:
-  //   Compra      10 × 27,67 = 276,70
-  //   Atual       10 × 29,95 = 299,50
-  //   Resultado +8,2%         +22,80
-  // (ações: cotas × preço; investimentos: cotas × valor da cota, ou só os
-  // valores quando não há cotas)
+  // conta: { qtd, compra, atual, rotCompra } → a caixa vira uma pequena
+  // tabela, com as colunas alinhadas à direita:
+  //            Compra      Hoje   Resultado +10,0%
+  //     1 ×     33,10     36,42      +3,32      ← uma unidade
+  //   300 ×  9.930,00 10.926,00    +996,00      ← a quantidade toda
+  // (ações: por ação; investimentos: por cota, ou só os totais sem cotas)
   function linhasResultado(precoAtual, precoMedio, qtdDif, conta, ponto) {
     var n = function (v) { return ponto ? v.toFixed(2) : moeda(v); };
     var dif = precoAtual - precoMedio, pctDif = precoMedio ? (dif / precoMedio) * 100 : 0;
     var sinal = dif >= 0 ? "+" : "−";
+    var sn = function (v) { return sinal + n(Math.abs(v)); };
     var q = conta && conta.qtd > 0 ? conta.qtd : 0;
     var qTxt = q ? (Number.isInteger(q) ? String(q) : q.toLocaleString("pt-BR", { maximumFractionDigits: 4 })) : "";
-    var expr = function (unit, total) { return q ? qTxt + " × " + n(unit) + " = " + n(total) : n(total); };
-    var linhas = [
-      { rot: (conta && conta.rotCompra) || "Compra", txt: q ? expr(conta.compra, q * conta.compra) : expr(0, precoMedio) },
-      { rot: "Atual", txt: q ? expr(conta.atual, q * conta.atual) : expr(0, precoAtual) }
-    ];
-    var total = Math.abs(qtdDif > 0 ? dif * qtdDif : dif);
-    linhas.push({ rot: "Resultado " + sinal + Math.abs(pctDif).toFixed(1).replace(".", ",") + "%", txt: sinal + n(total), forte: true });
-    return linhas;
+    var cab = ["", (conta && conta.rotCompra) || "Compra", "Hoje", "Resultado " + sinal + Math.abs(pctDif).toFixed(1).replace(".", ",") + "%"];
+    var linhas = [];
+    if (qtdDif > 0) {
+      // ações: preços por ação; a 2ª linha multiplica pela quantidade
+      linhas.push(["1 ×", n(precoMedio), n(precoAtual), sn(dif)]);
+      linhas.push([qTxt + " ×", n(precoMedio * qtdDif), n(precoAtual * qtdDif), sn(dif * qtdDif)]);
+    } else if (q && conta.compra > 0 && conta.atual > 0) {
+      // investimentos com cotas: valores já são totais; a 1ª linha é por cota
+      linhas.push(["1 ×", n(conta.compra), n(conta.atual), sn(conta.atual - conta.compra)]);
+      linhas.push([qTxt + " ×", n(precoMedio), n(precoAtual), sn(dif)]);
+    } else {
+      linhas.push(["Total", n(precoMedio), n(precoAtual), sn(dif)]);
+    }
+    return { cab: cab, linhas: linhas };
   }
-  // desenha as linhas (rótulo à esquerda, valor à direita) dentro da caixa
-  // xb..xb+larg, centradas em ym; devolve nada
-  var FONTE_RES = "600 9.5px 'Segoe UI', Roboto, sans-serif", FONTE_RES_F = "800 10.5px 'Segoe UI', Roboto, sans-serif", ALT_LINHA = 13;
-  function medirLinhas(c, linhas) {
-    var r = 0, v = 0;
-    linhas.forEach(function (l) {
-      c.font = l.forte ? FONTE_RES_F : FONTE_RES;
-      r = Math.max(r, c.measureText(l.rot).width); v = Math.max(v, c.measureText(l.txt).width);
+  var FONTE_RES = "600 9.5px 'Segoe UI', Roboto, sans-serif", FONTE_RES_F = "800 10.5px 'Segoe UI', Roboto, sans-serif",
+    FONTE_RES_CAB = "600 8.5px 'Segoe UI', Roboto, sans-serif", ALT_LINHA = 13, ESP_COL = 10;
+  // a última linha (a quantidade toda) vai em negrito; o cabeçalho, pequeno
+  function fonteLinha(t, i) { return i < 0 ? FONTE_RES_CAB : (i === t.linhas.length - 1 ? FONTE_RES_F : FONTE_RES); }
+  function medirLinhas(c, t) {
+    var cols = [0, 0, 0, 0];
+    [t.cab].concat(t.linhas).forEach(function (l, i) {
+      c.font = fonteLinha(t, i - 1);
+      l.forEach(function (x, k) { cols[k] = Math.max(cols[k], c.measureText(x).width); });
     });
-    return { larg: r + v + 14 + 16, alt: linhas.length * ALT_LINHA + 8 };
+    t.cols = cols;
+    return { larg: cols.reduce(function (a, b) { return a + b; }, 0) + ESP_COL * 3 + 16, alt: (t.linhas.length + 1) * ALT_LINHA + 6 };
   }
-  function escreverLinhas(c, linhas, xb, larg, ym) {
-    var y0 = ym - (linhas.length - 1) * ALT_LINHA / 2;
-    c.textBaseline = "middle";
-    linhas.forEach(function (l, i) {
-      var y = y0 + i * ALT_LINHA + 0.5;
-      c.font = l.forte ? FONTE_RES_F : FONTE_RES;
-      c.globalAlpha = l.forte ? 1 : 0.9;
-      c.textAlign = "left"; c.fillText(l.rot, xb + 8, y);
-      c.textAlign = "right"; c.fillText(l.txt, xb + larg - 8, y);
+  function escreverLinhas(c, t, xb, larg, ym) {
+    var todas = [t.cab].concat(t.linhas);
+    var y0 = ym - (todas.length - 1) * ALT_LINHA / 2;
+    c.textBaseline = "middle"; c.textAlign = "right";
+    todas.forEach(function (l, i) {
+      var y = y0 + i * ALT_LINHA + 0.5, x = xb + 8;
+      c.font = fonteLinha(t, i - 1);
+      c.globalAlpha = i === 0 ? 0.7 : (i === todas.length - 1 ? 1 : 0.9);
+      l.forEach(function (txt, k) { x += t.cols[k] + (k ? ESP_COL : 0); c.fillText(txt, x, y); });
     });
     c.globalAlpha = 1;
-    // fio separando o resultado das duas contas
-    var yf = Math.round(y0 + (linhas.length - 1.5) * ALT_LINHA) + 0.5;
-    c.globalAlpha = 0.35; c.fillRect(xb + 6, yf, larg - 12, 1); c.globalAlpha = 1;
   }
   function desenharDiferencaCompra(grafico, precoAtual, precoMedio, qtd, soTotal, obstaculos, conta) {
     var ca = grafico.chartArea, esc = grafico.scales.y;
