@@ -3915,3 +3915,5 @@ button.la-mes.futuro { cursor: pointer; }
    ocupa a largura da janela e nunca passa da borda */
 #modal .pdf-mes { margin: 0 0 10px; }
 #modal .pdf-mes select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+/* patrimônio no período logo depois do seletor de período (Receitas x despesas do Dashboard) */
+.card header .pill-periodo.pill-depois { margin: 0 0 0 8px; }

@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.818";
+  const VERSAO_APP = "3.6.819";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -4856,7 +4856,7 @@
       <!-- Receitas x despesas na largura toda -->
       <div class="grid">
         <div class="c12">${card("", "Receitas x despesas", mesDash && mesDash.slice(0, 4) === String(anoRD) && +mesDash.slice(5, 7) < mesesRD ? `até ${rotMes(mesDash)} de ${anoRD}` : `${mesesRD} ${mesesRD === 1 ? "mês" : "meses"} de ${anoRD}`,
-          `<div class="filtro-mes">${LEGENDA_RD}${abasMeses("periodo-rd", mesesRD, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}</div>`, `<div class="grafico-cheio" style="padding:8px 14px 12px;height:280px;flex:none"><div class="grafico-cheio-area"><canvas id="graf-receitas-despesas"></canvas></div></div>`)}</div>
+          `<div class="filtro-mes">${LEGENDA_RD}${abasMeses("periodo-rd", mesesRD, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}${pillPeriodoEvo(histEvolucao(d, mesesRD, anoRD, false), mesesRD, anoRD, false, "pill-depois")}</div>`, `<div class="grafico-cheio" style="padding:8px 14px 12px;height:280px;flex:none"><div class="grafico-cheio-area"><canvas id="graf-receitas-despesas"></canvas></div></div>`)}</div>
       </div>
 
       ${stripKpis([
@@ -9336,13 +9336,20 @@
     const fx = intervaloAnoMeses(ano, meses);
     return h.filter((x) => x.data >= fx.ini && x.data <= fx.fim);
   }
+  // valor do patrimônio no período (quanto mudou do começo ao fim), clicável:
+  // abre o detalhe mês a mês. Usado na Evolução patrimonial e no Receitas x
+  // despesas do Dashboard (com o período escolhido em cada quadro)
+  function pillPeriodoEvo(hist, meses, ano, anoTodo, classeExtra) {
+    if (hist.length < 2) return "";
+    const varPer = hist[hist.length - 1].valor - hist[0].valor;
+    return `<button class="pill-periodo clicavel ${corSinal(varPer)}${classeExtra ? " " + classeExtra : ""}" data-acao="explicar-periodo-evo" data-meses="${meses || 0}" data-ano="${esc(String(ano || ""))}" data-anotodo="${anoTodo ? 1 : 0}" title="Ver como o patrimônio mudou no período">${brlSinal(varPer)}</button>`;
+  }
   // sem cfg.idAno (Dashboard) o quadro não tem seletor de ano: usa sempre o ano atual
   function cardEvolucaoPatrimonial(d, cfg) {
     const hist = histEvolucao(d, cfg.meses, cfg.ano, !!cfg.idAno);
-    const varPer = hist.length >= 2 ? hist[hist.length - 1].valor - hist[0].valor : 0;
     const periodo = cfg.meses ? cfg.meses + " meses de " + cfg.ano : cfg.idAno ? "ano inteiro de " + cfg.ano : "todo histórico";
     return card("", "Evolução patrimonial", `patrimônio líquido · ${periodo}`,
-      (hist.length >= 2 ? `<button class="pill-periodo clicavel ${corSinal(varPer)}" data-acao="explicar-periodo-evo" data-meses="${cfg.meses || 0}" data-ano="${esc(String(cfg.ano || ""))}" data-anotodo="${cfg.idAno ? 1 : 0}" title="Ver como o patrimônio mudou no período">${brlSinal(varPer)}</button>` : "") +
+      pillPeriodoEvo(hist, cfg.meses, cfg.ano, !!cfg.idAno) +
       `<div class="filtro-mes">${cfg.idAno ? seletorAnoDash(cfg.idAno, cfg.ano, anosDashboard(d)) : ""}${abasMeses(cfg.acao, cfg.meses, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}</div>`,
       hist.length >= 2
         ? `<div${cfg.classe ? ` class="${cfg.classe}"` : ""} style="padding:8px 16px 12px;height:280px"><canvas id="${cfg.canvas}"></canvas></div>`
