@@ -4856,7 +4856,7 @@
       <!-- Receitas x despesas na largura toda -->
       <div class="grid">
         <div class="c12">${card("", "Receitas x despesas", mesDash && mesDash.slice(0, 4) === String(anoRD) && +mesDash.slice(5, 7) < mesesRD ? `até ${rotMes(mesDash)} de ${anoRD}` : `${mesesRD} ${mesesRD === 1 ? "mês" : "meses"} de ${anoRD}`,
-          `<div class="filtro-mes">${LEGENDA_RD}${abasMeses("periodo-rd", mesesRD, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}${pillPeriodoEvo(histEvolucao(d, mesesRD, anoRD, false), mesesRD, anoRD, false, "pill-depois")}</div>`, `<div class="grafico-cheio" style="padding:8px 14px 12px;height:280px;flex:none"><div class="grafico-cheio-area"><canvas id="graf-receitas-despesas"></canvas></div></div>`)}</div>
+          `<div class="filtro-mes">${LEGENDA_RD}${abasMeses("periodo-rd", mesesRD, [{ meses: 3, rotulo: "3m" }, { meses: 6, rotulo: "6m" }, { meses: 12, rotulo: "12m" }])}${pillPeriodoEvo(histEvolucao(d, mesesGraficoRD(), anoRD, false), mesesGraficoRD(), anoRD, false, "pill-depois")}</div>`, `<div class="grafico-cheio" style="padding:8px 14px 12px;height:280px;flex:none"><div class="grafico-cheio-area"><canvas id="graf-receitas-despesas"></canvas></div></div>`)}</div>
       </div>
 
       ${stripKpis([
@@ -9262,13 +9262,14 @@
   }
 
   // anos com dados, para os seletores dos quadros do dashboard
+  // meses que o gráfico Receitas x despesas mostra: o período escolhido, mas se
+  // houver um mês escolhido na linha dos meses (no ano do gráfico), vai só até ele
+  function mesesGraficoRD() {
+    return mesDash && mesDash.slice(0, 4) === String(anoRD) ? Math.min(mesesRD, +mesDash.slice(5, 7)) : mesesRD;
+  }
   function serieRD(d) {
     const fx = intervaloAnoMeses(anoRD, mesesRD);
-    // mês escolhido na linha dos meses, no ano do gráfico: o gráfico vai até ele
-    if (mesDash && mesDash.slice(0, 4) === String(anoRD)) {
-      const ult = Math.min(mesesRD, +mesDash.slice(5, 7));
-      fx.fim = isoLocal(new Date(+anoRD, ult, 0));
-    }
+    if (mesesGraficoRD() !== mesesRD) fx.fim = isoLocal(new Date(+anoRD, mesesGraficoRD(), 0));
     return serieMensalPeriodo(d, fx.ini, fx.fim);
   }
 
