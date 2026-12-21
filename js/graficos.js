@@ -768,7 +768,8 @@
   //   300 ×  9.930,00 10.926,00    +996,00      ← a quantidade toda
   // (ações: por ação; investimentos: por cota, ou só os totais sem cotas)
   function linhasResultado(precoAtual, precoMedio, qtdDif, conta, ponto) {
-    var n = function (v) { return ponto ? v.toFixed(2) : moeda(v); };
+    // sempre em reais com o cifrão (R$ 33,10), também no gráfico de velas
+    var n = function (v) { return moeda(v); };
     var dif = precoAtual - precoMedio, pctDif = precoMedio ? (dif / precoMedio) * 100 : 0;
     var sinal = dif >= 0 ? "+" : "−";
     var sn = function (v) { return sinal + n(Math.abs(v)); };
@@ -800,16 +801,23 @@
     FONTE_ICONE = "11px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
   // a última linha (a quantidade toda) vai em negrito mais forte
   function fonteLinha(t, i) { return i < 0 ? FONTE_RES_CAB : (i === t.linhas.length - 1 ? FONTE_RES_F : FONTE_RES); }
+  // "+R$ 768,63" → ["+R$", "768,63"]: o cifrão vai numa coluna própria, para os
+  // R$ ficarem alinhados uns embaixo dos outros (o número continua à direita)
+  var RE_CIFRAO = /^([+\u2212-]?R\$)[\s\u00a0]*(.*)$/;
   function medirLinhas(c, t) {
-    var cols = [0, 0, 0, 0];
+    var cols = [0, 0, 0, 0], pre = [0, 0, 0, 0], num = [0, 0, 0, 0], gap = 0;
     [t.cab].concat(t.linhas).forEach(function (l, i) {
       c.font = fonteLinha(t, i - 1);
+      if (i && !gap) gap = c.measureText(" ").width;
       l.forEach(function (x, k) {
         if (i === 0 && k === 0) { c.font = FONTE_ICONE; cols[0] = Math.max(cols[0], c.measureText(x).width); c.font = fonteLinha(t, -1); return; }
-        cols[k] = Math.max(cols[k], c.measureText(x).width);
+        var m = i && k ? RE_CIFRAO.exec(x) : null;
+        if (m) { pre[k] = Math.max(pre[k], c.measureText(m[1]).width); num[k] = Math.max(num[k], c.measureText(m[2]).width); }
+        else cols[k] = Math.max(cols[k], c.measureText(x).width);
       });
     });
-    t.cols = cols;
+    for (var k = 1; k < 4; k++) if (pre[k]) cols[k] = Math.max(cols[k], pre[k] + gap + num[k]);
+    t.cols = cols; t.pre = pre; t.num = num; t.gap = gap;
     return { larg: cols.reduce(function (a, b) { return a + b; }, 0) + ESP_COL * 3 + 16, alt: (t.linhas.length + 1) * ALT_LINHA + 6 };
   }
   function escreverLinhas(c, t, xb, larg, ym) {
@@ -829,7 +837,13 @@
           return;
         }
         c.globalAlpha = i === 0 ? 0.7 : (i === todas.length - 1 ? 1 : 0.9);
-        c.fillText(txt, x, y);
+        var m = i && k && t.pre && t.pre[k] ? RE_CIFRAO.exec(txt) : null;
+        if (m) {
+          // "R$" (com o sinal na frente) logo antes do número mais largo da coluna,
+          // todos na mesma posição; o número alinhado à direita
+          c.fillText(m[1], x - t.num[k] - t.gap, y);
+          c.fillText(m[2], x, y);
+        } else c.fillText(txt, x, y);
       });
     });
     c.globalAlpha = 1;
@@ -844,6 +858,16 @@
     var c = grafico.ctx;
     c.save();
     var med = medirLinhas(c, linhas);
+    // tela estreita (celular): se a caixa não couber na largura do gráfico,
+    // tudo nela diminui na mesma proporção (letras, colunas e altura)
+    var red = Math.min(1, (ca.width - 8) / med.larg);
+    var escrever = function (x0, larg0, ym) {
+      if (red >= 1) { escreverLinhas(c, linhas, x0, larg0, ym); return; }
+      c.save(); c.translate(x0, ym); c.scale(red, red);
+      escreverLinhas(c, linhas, 0, larg0 / red, 0);
+      c.restore();
+    };
+    med = { larg: med.larg * red, alt: med.alt * red };
     if (soTotal) {
       // gráfico de velas: caixa cheia na cor do resultado, números com ponto
       // como as etiquetas do eixo (ex.: "36.42"), perto da borda direita,
@@ -898,7 +922,7 @@
       // caixa cheia na cor do resultado, texto escuro
       c.fillRect(Math.round(xs - lt / 2), yt - meia, lt, altC);
       c.fillStyle = "#0B1420";
-      escreverLinhas(c, linhas, Math.round(xs - lt / 2), lt, yt);
+      escrever(Math.round(xs - lt / 2), lt, yt);
       c.restore();
       return;
     }
@@ -917,7 +941,7 @@
     c.fillStyle = dif >= 0 ? "rgba(34,227,154,0.14)" : "rgba(255,77,122,0.16)"; c.fillRect(xb, ym - alt / 2, larg, alt);
     c.strokeStyle = cor; c.lineWidth = 1; c.strokeRect(xb + 0.5, ym - alt / 2 + 0.5, larg - 1, alt - 1);
     c.fillStyle = cor;
-    escreverLinhas(c, linhas, xb, larg, ym);
+    escrever(xb, larg, ym);
     c.restore();
   }
 
