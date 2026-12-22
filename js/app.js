@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.832";
+  const VERSAO_APP = "3.6.833";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -425,9 +425,34 @@
   // ordem escolhida pela pessoa (arrastando as linhas), por guia e por mês:
   // DADOS.config.ordemManual = { despesas: { "2026-11": [chave…] }, entradas: {…} }
   const chaveLinha = (x, lista) => `${lista === "entradas" ? "e" : x.origem || "d"}:${x.id}:${x.data}`;
+  // a mesma conta em meses diferentes (repetição/recorrência) tem a mesma origem e o mesmo id
+  const chaveBase = (k) => String(k).split(":").slice(0, 2).join(":");
+  // o mês sem ordem própria segue a ordem do mês mais perto que tem uma: o
+  // anterior mais recente (ou, se não houver, o seguinte mais perto). Assim,
+  // reordenar dezembro já vale para janeiro, fevereiro... sem reordenar cada mês
+  function ordemModelo(nome, mes) {
+    const om = ((DADOS.config || {}).ordemManual || {})[nome] || {};
+    const meses = Object.keys(om).filter((m) => /^\d{4}-\d{2}$/.test(m) && Array.isArray(om[m]) && om[m].length).sort();
+    const antes = meses.filter((m) => m < mes), depois = meses.filter((m) => m > mes);
+    const doMes = antes.length ? antes[antes.length - 1] : depois[0];
+    return doMes ? om[doMes] : null;
+  }
   function aplicarOrdemManual(lista, nome, mes) {
     const salvo = (((DADOS.config || {}).ordemManual || {})[nome] || {})[mes];
-    if (!Array.isArray(salvo) || !salvo.length) return lista;
+    if (!Array.isArray(salvo) || !salvo.length) {
+      // sem ordem própria: segue a do mês-modelo, pela conta (sem olhar a data)
+      const modelo = ordemModelo(nome, mes);
+      if (!modelo) return lista;
+      const posB = new Map();
+      modelo.forEach((k, i) => { const b = chaveBase(k); if (!posB.has(b)) posB.set(b, i); });
+      const conhecidos = lista.filter((x) => posB.has(chaveBase(chaveLinha(x, nome))))
+        .sort((a1, b1) => posB.get(chaveBase(chaveLinha(a1, nome))) - posB.get(chaveBase(chaveLinha(b1, nome))) || (a1.data || "").localeCompare(b1.data || ""));
+      lista.filter((x) => !posB.has(chaveBase(chaveLinha(x, nome)))).forEach((x) => {
+        const i = conhecidos.findIndex((y) => (y.data || "") > (x.data || ""));
+        conhecidos.splice(i < 0 ? conhecidos.length : i, 0, x);
+      });
+      return conhecidos;
+    }
     const pos = new Map(salvo.map((k, i) => [k, i]));
     const conhecidos = lista.filter((x) => pos.has(chaveLinha(x, nome))).sort((a1, b1) => pos.get(chaveLinha(a1, nome)) - pos.get(chaveLinha(b1, nome)));
     // lançamentos novos (ainda sem lugar escolhido) entram pela data
@@ -437,10 +462,14 @@
     });
     return conhecidos;
   }
+  // reordenar um mês vira o modelo dos meses seguintes: a ordem própria que
+  // eles tinham é apagada e eles passam a seguir este mês
   function salvarOrdemManual(nome, mes, chaves) {
     DADOS.config = DADOS.config || {};
     const om = DADOS.config.ordemManual = DADOS.config.ordemManual || {};
-    (om[nome] = om[nome] || {})[mes] = chaves;
+    const daLista = om[nome] = om[nome] || {};
+    Object.keys(daLista).forEach((m) => { if (m > mes) delete daLista[m]; });
+    daLista[mes] = chaves;
     salvarEAtualizar();
   }
 
