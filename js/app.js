@@ -1111,16 +1111,19 @@
       return n >= 1 && n <= total ? ` ${String(n).padStart(2, "0")}/${String(total).padStart(2, "0")}` : "";
     };
     const add = (x) => { if (!x.data || vistos[x.chave]) return; vistos[x.chave] = true; lista.push(x); };
+    // a agenda não depende da ordem escolhida nas tabelas (arrastar as linhas):
+    // os lançamentos de cada mês entram sempre na mesma ordem (data, origem, id)
+    const fixa = (l) => l.slice().sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")) || String(a.origem || "").localeCompare(String(b.origem || "")) || String(a.id).localeCompare(String(b.id)));
     // marcar como pago / recebido NÃO tira o evento da agenda (nem pede para
     // atualizá-la): o evento continua igual, com a mesma chave. Ficam de fora
     // só as despesas lançadas direto como pagas (compras do dia a dia) e as
     // receitas lançadas já recebidas, que nunca foram previstas.
-    if (itens.contas) meses.forEach((m) => listaDespesasTodasMes(d, m).forEach((x) => {
+    if (itens.contas) meses.forEach((m) => fixa(listaDespesasTodasMes(d, m)).forEach((x) => {
       if (x.acao === "tornar-pendente") return;
       add({ chave: `pg:${x.id}:${x.data}`, titulo: `💸 ${x.descricao || "Conta"}${parcela(x.id, x.data)} — ${brl(x.valor)}`, data: x.data, hora: "09:00", duracao: 30, alertas: ALERTA_LANC,
         descricao: ["Conta a pagar", x.categoria, x.banco && x.banco !== "—" ? x.banco : ""].filter(Boolean).join(" · "), cor: "11" });
     }));
-    if (itens.receitas) meses.forEach((m) => listaEntradasTodasMes(d, m).forEach((x) => {
+    if (itens.receitas) meses.forEach((m) => fixa(listaEntradasTodasMes(d, m)).forEach((x) => {
       // o status (Prevista/Recebida) não muda nada na agenda: toda receita do mês vira
       // evento, então trocar o status de uma entrada não pede para atualizar
       // ⚠️ quando o dinheiro já pode ser resgatado no sábado (o mesmo aviso da guia Entradas)
