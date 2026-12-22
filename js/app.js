@@ -428,8 +428,9 @@
   // a mesma conta em meses diferentes (repetição/recorrência) tem a mesma origem e o mesmo id
   const chaveBase = (k) => String(k).split(":").slice(0, 2).join(":");
   // o mês sem ordem própria segue a ordem do mês mais perto que tem uma: o
-  // anterior mais recente (ou, se não houver, o seguinte mais perto). Assim,
-  // reordenar dezembro já vale para janeiro, fevereiro... sem reordenar cada mês
+  // anterior mais recente (ou, se não houver, o seguinte mais perto). Como
+  // reordenar um mês apaga a ordem dos outros, todos os meses seguem o último
+  // reordenado, para frente e para trás
   function ordemModelo(nome, mes) {
     const om = ((DADOS.config || {}).ordemManual || {})[nome] || {};
     const meses = Object.keys(om).filter((m) => /^\d{4}-\d{2}$/.test(m) && Array.isArray(om[m]) && om[m].length).sort();
@@ -462,13 +463,13 @@
     });
     return conhecidos;
   }
-  // reordenar um mês vira o modelo dos meses seguintes: a ordem própria que
-  // eles tinham é apagada e eles passam a seguir este mês
+  // reordenar um mês vira o modelo de todos os meses, para frente e para trás:
+  // a ordem própria que os outros meses tinham é apagada e eles passam a seguir este
   function salvarOrdemManual(nome, mes, chaves) {
     DADOS.config = DADOS.config || {};
     const om = DADOS.config.ordemManual = DADOS.config.ordemManual || {};
     const daLista = om[nome] = om[nome] || {};
-    Object.keys(daLista).forEach((m) => { if (m > mes) delete daLista[m]; });
+    Object.keys(daLista).forEach((m) => { if (m !== mes) delete daLista[m]; });
     daLista[mes] = chaves;
     salvarEAtualizar();
   }
