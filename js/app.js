@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.833";
+  const VERSAO_APP = "3.6.834";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -425,8 +425,23 @@
   // ordem escolhida pela pessoa (arrastando as linhas), por guia e por mês:
   // DADOS.config.ordemManual = { despesas: { "2026-11": [chave…] }, entradas: {…} }
   const chaveLinha = (x, lista) => `${lista === "entradas" ? "e" : x.origem || "d"}:${x.id}:${x.data}`;
-  // a mesma conta em meses diferentes (repetição/recorrência) tem a mesma origem e o mesmo id
-  const chaveBase = (k) => String(k).split(":").slice(0, 2).join(":");
+  // A mesma conta em meses diferentes precisa ser reconhecida como "a mesma" para
+  // a ordem passar de um mês para o outro. Nas repetições simples o id é o mesmo
+  // em todo mês; nas séries "Personalizar" e nas contas a pagar recorrentes cada
+  // mês ganha um registro próprio (id novo), ligado ao original por
+  // origemRecorrente. Por isso a conta é reconhecida pela série (origemRecorrente
+  // ou o próprio id) e, se não bater, pela descrição.
+  function identificadorConta(nome) {
+    const d = DADOS, regs = new Map();
+    (nome === "entradas" ? d.entradas || [] : [...(d.despesas || []), ...(d.contasPagar || [])]).forEach((r) => { if (r && r.id != null) regs.set(String(r.id), r); });
+    const txt = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    const deChave = (k) => {
+      const id = String(k).split(":")[1], r = regs.get(String(id));
+      return { serie: "s:" + String((r && r.origemRecorrente) || id), desc: r && r.descricao ? "t:" + txt(r.descricao) : null };
+    };
+    const deItem = (x) => { const r = regs.get(String(x.id)); return { serie: "s:" + String((r && r.origemRecorrente) || x.id), desc: x.descricao || (r && r.descricao) ? "t:" + txt(x.descricao || r.descricao) : null }; };
+    return { deChave, deItem };
+  }
   // o mês sem ordem própria segue a ordem do mês mais perto que tem uma: o
   // anterior mais recente (ou, se não houver, o seguinte mais perto). Como
   // reordenar um mês apaga a ordem dos outros, todos os meses seguem o último
@@ -441,14 +456,16 @@
   function aplicarOrdemManual(lista, nome, mes) {
     const salvo = (((DADOS.config || {}).ordemManual || {})[nome] || {})[mes];
     if (!Array.isArray(salvo) || !salvo.length) {
-      // sem ordem própria: segue a do mês-modelo, pela conta (sem olhar a data)
+      // sem ordem própria: segue a do mês-modelo, pela conta (série ou descrição),
+      // sem olhar a data
       const modelo = ordemModelo(nome, mes);
       if (!modelo) return lista;
-      const posB = new Map();
-      modelo.forEach((k, i) => { const b = chaveBase(k); if (!posB.has(b)) posB.set(b, i); });
-      const conhecidos = lista.filter((x) => posB.has(chaveBase(chaveLinha(x, nome))))
-        .sort((a1, b1) => posB.get(chaveBase(chaveLinha(a1, nome))) - posB.get(chaveBase(chaveLinha(b1, nome))) || (a1.data || "").localeCompare(b1.data || ""));
-      lista.filter((x) => !posB.has(chaveBase(chaveLinha(x, nome)))).forEach((x) => {
+      const ident = identificadorConta(nome), posB = new Map();
+      modelo.forEach((k, i) => { const c = ident.deChave(k); if (!posB.has(c.serie)) posB.set(c.serie, i); if (c.desc && !posB.has(c.desc)) posB.set(c.desc, i); });
+      const posDe = (x) => { const c = ident.deItem(x); return posB.has(c.serie) ? posB.get(c.serie) : (c.desc && posB.has(c.desc) ? posB.get(c.desc) : null); };
+      const comPos = lista.map((x) => ({ x, p: posDe(x) }));
+      const conhecidos = comPos.filter((o) => o.p !== null).sort((o1, o2) => o1.p - o2.p || (o1.x.data || "").localeCompare(o2.x.data || "")).map((o) => o.x);
+      comPos.filter((o) => o.p === null).forEach(({ x }) => {
         const i = conhecidos.findIndex((y) => (y.data || "") > (x.data || ""));
         conhecidos.splice(i < 0 ? conhecidos.length : i, 0, x);
       });
@@ -471,7 +488,10 @@
     const daLista = om[nome] = om[nome] || {};
     Object.keys(daLista).forEach((m) => { if (m !== mes) delete daLista[m]; });
     daLista[mes] = chaves;
-    salvarEAtualizar();
+    // só a ordem na tabela mudou (nenhuma data ou valor): grava e sincroniza os
+    // aparelhos, mas não mexe no Google Agenda
+    A.salvarDados(DADOS);
+    agendarEnvioSync();
   }
 
   function comparar(a, b, campo, dir) {
