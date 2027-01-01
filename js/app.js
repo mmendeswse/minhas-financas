@@ -23,7 +23,7 @@
   // Categorias fixas usadas nos formulários (conforme especificação)
   // a cada atualização, suba este número junto com o ?v= do index.html e do sw.js:
   // é a mudança dele que faz o iPad baixar a versão nova
-  const VERSAO_APP = "3.6.835";
+  const VERSAO_APP = "3.6.836";
   // nome do programa (título, logotipo e rodapé): o nome do perfil (avatar no
   // topo › Editar avatar). Sem nome no perfil, vale o nome escolhido antes neste
   // aparelho (a antiga lista em Configurações › Senha Acesso) ou "Muller Mendes".
@@ -3623,10 +3623,12 @@
       // sem feriado no mês: bolinha cinza com zero
       const selo = `<span class="la-qtd${nFer ? "" : " zero"}" data-mi="${i}" role="button" title="Ver o calendário de feriados" aria-label="${nFer ? `${nFer} feriado${nFer > 1 ? "s" : ""} e pontos facultativos` : "Nenhum feriado no mês"}"><b>${nFer}</b></span>`;
       if (fase === "futuro") {
+        // mês que ainda não chegou vale zero, no mesmo formato dos outros meses
+        const valZero = brl(0).replace(/R\$\s?/, () => '<span class="la-rs">R$\u00a0</span>');
         // com feriado, o mês futuro abre a lista dos feriados
         return fers.length
-          ? `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${esc(`${nome} de ${ano}${dicaFer}`)}"><span class="la-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${enf(i)}<span class="la-rot">${rot}${selo}</span><span class="la-barra">${marcas}</span><span class="la-val">—</span></button>`
-          : `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${nome} de ${ano}"><span class="la-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${enf(i)}<span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">—</span></button>`;
+          ? `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${esc(`${nome} de ${ano}${dicaFer}`)}"><span class="la-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${enf(i)}<span class="la-rot">${rot}${selo}</span><span class="la-barra">${marcas}</span><span class="la-val">${valZero}</span></button>`
+          : `<button type="button" class="la-mes futuro${sel(i)}" data-fer-mes="${i}" title="${nome} de ${ano}"><span class="la-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${enf(i)}<span class="la-rot">${rot}</span><span class="la-barra"></span><span class="la-val">${valZero}</span></button>`;
       }
       const sobra = s.entradas - s.despesas;
       const pct = fase === "atual" ? (dia / diasMes) * 100 : 100;
